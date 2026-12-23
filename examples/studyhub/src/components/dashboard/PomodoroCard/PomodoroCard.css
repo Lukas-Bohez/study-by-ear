@@ -1,0 +1,69 @@
+@layer components {
+  /* The panel fills the height of the row (as high as Weekly goals); the content sits in the
+     middle, so no empty strip stays below the timer when the list grows. */
+  #pomodoro {
+    grid-template-rows: auto 1fr;
+  }
+
+  .pomodoro {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--space-4);
+  }
+
+  /* Four blocks, one per session: finished (filled), running (half) or to do (empty). */
+  .pomodoro__steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+    inline-size: min(100%, 14rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pomodoro__step {
+    block-size: 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--color-chart-track);
+    transition: background-color var(--duration-base) var(--ease-out);
+
+    &[data-status='finished'] {
+      background: var(--color-brand-primary);
+    }
+
+    &[data-status='running'] {
+      background: color-mix(in oklab, var(--color-brand-primary) 45%, var(--color-chart-track));
+    }
+  }
+
+  .pomodoro__next {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--color-text-secondary);
+  }
+
+  .pomodoro__time {
+    font-size: var(--text-3xl);
+    font-weight: var(--weight-semibold);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pomodoro__phase {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .pomodoro__actions {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .pomodoro__help {
+    font-size: var(--text-xs);
+    color: var(--color-text-tertiary);
+    text-align: center;
+  }
+}

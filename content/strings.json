@@ -1,0 +1,44 @@
+{
+  "en": {
+    "tagline": "web development lessons that read themselves aloud",
+    "siteDescription": "Free, open source lessons on interaction design, full stack and back-end development. Press play once and keep listening.",
+    "skip": "Skip to the content", "main": "Main", "voicePage": "Voice", "search": "Search", "source": "Source",
+    "foot": "Lessons under {ccby}, code under MIT, by {author}. The voice is computer generated with {pocket} by Kyutai.",
+    "noVoice": "Turn on JavaScript for the quiz.", "quizTitle": "Check yourself", "tryTitle": "Try it in an app", "openApp": "Open StudyHub", "readCode": "Read the code",
+    "lessonsNav": "Lessons", "previous": "Previous", "next": "Next", "again": "Start again", "time": "{hours} hours and {minutes} minutes",
+    "notFound": "Not found", "notFoundTitle": "This page does not exist", "notFoundText": "Search for the subject, or go back to the {link}.", "notFoundLink": "list of lessons",
+    "app": {
+      "player": "Player", "place": "Place in the lesson", "back": "Back", "backLabel": "Previous sentence", "skipOne": "Skip", "skipLabel": "Next sentence",
+      "speed": "Speed", "voice": "Voice", "recorded": "Recorded", "browser": "Browser", "then": "Then", "all": "Keep going", "course": "This course", "stop": "Stop",
+      "sentence": "Sentence {n} of {all}", "play": "Play", "pause": "Pause", "hearAnswer": "Hear the answer", "listen": "Listen", "keepListening": "Keep listening",
+      "paused": "Paused", "answerFirstStatus": "Answer it yourself first", "playing": "Playing", "playingLive": "Playing with Pocket TTS", "playingBrowser": "Playing with your browser’s voice",
+      "pressPlay": "Press Play to continue", "recordingFailed": "The recording did not load. Your browser’s voice takes over", "cannotSpeak": "This browser cannot read aloud",
+      "finished": "Finished", "offline": "No connection. Press Play to try again", "ready": "Ready where you stopped", "doubleClick": "Double-click any sentence to start there", "doubleTap": "Double-tap any sentence to start there",
+      "answerFirst": "Let me answer first", "showAnswer": "Show the answer",
+      "repeatMissed": "Repeat {n} missed", "startAgain": "Start again", "score": "{right} of {all} right.", "right": "Right.", "wrong": "Not quite.", "seeScore": "See your score", "nextQuestion": "Next question", "question": "Question {n} of {all}",
+      "continue": "Continue: {title}", "searchAll": "Search all lessons", "close": "Close", "searchOffline": "Search needs a connection the first time.", "nothing": "Nothing found. Try one word, or another name for it.", "lesson": "Lesson",
+      "light": "Light mode", "dark": "Dark mode"
+    }
+  },
+  "nl": {
+    "tagline": "lessen webontwikkeling die zichzelf voorlezen",
+    "siteDescription": "Gratis open source lessen over interaction design, full stack en back-end. Druk één keer op afspelen en blijf luisteren.",
+    "skip": "Naar de inhoud", "main": "Hoofdmenu", "voicePage": "Stem (Engels)", "search": "Zoeken", "source": "Broncode",
+    "foot": "Lessen onder {ccby}, code onder MIT, door {author}. De stem is door een computer gemaakt met {pocket} van Kyutai.",
+    "noVoice": "Zet JavaScript aan voor de quiz.", "quizTitle": "Test jezelf", "tryTitle": "Probeer het in een app", "openApp": "Open StudyHub (Engels)", "readCode": "Lees de code",
+    "lessonsNav": "Lessen", "previous": "Vorige", "next": "Volgende", "again": "Opnieuw beginnen", "time": "{hours} uur en {minutes} minuten",
+    "notFound": "Niet gevonden", "notFoundTitle": "Deze pagina bestaat niet", "notFoundText": "Zoek op het onderwerp, of ga terug naar de {link}.", "notFoundLink": "lijst met lessen",
+    "app": {
+      "player": "Speler", "place": "Plaats in de les", "back": "Terug", "backLabel": "Vorige zin", "skipOne": "Verder", "skipLabel": "Volgende zin",
+      "speed": "Snelheid", "voice": "Stem", "recorded": "Opname", "browser": "Browser", "then": "Daarna", "all": "Doorgaan", "course": "Dit vak", "stop": "Stoppen",
+      "sentence": "Zin {n} van {all}", "play": "Afspelen", "pause": "Pauze", "hearAnswer": "Hoor het antwoord", "listen": "Luisteren", "keepListening": "Verder luisteren",
+      "paused": "Gepauzeerd", "answerFirstStatus": "Antwoord eerst zelf", "playing": "Speelt af", "playingLive": "Speelt af met Pocket TTS", "playingBrowser": "Speelt af met de stem van je browser",
+      "pressPlay": "Druk op Afspelen om verder te gaan", "recordingFailed": "De opname laadde niet. De stem van je browser neemt over", "cannotSpeak": "Deze browser kan niet voorlezen",
+      "finished": "Klaar", "offline": "Geen verbinding. Druk op Afspelen om opnieuw te proberen", "ready": "Klaar waar je stopte", "doubleClick": "Dubbelklik op een zin om daar te beginnen", "doubleTap": "Tik twee keer op een zin om daar te beginnen",
+      "answerFirst": "Laat mij eerst antwoorden", "showAnswer": "Toon het antwoord",
+      "repeatMissed": "Herhaal {n} gemiste", "startAgain": "Opnieuw beginnen", "score": "{right} van de {all} juist.", "right": "Juist.", "wrong": "Niet helemaal.", "seeScore": "Bekijk je score", "nextQuestion": "Volgende vraag", "question": "Vraag {n} van {all}",
+      "continue": "Verder met: {title}", "searchAll": "Zoek in alle lessen", "close": "Sluiten", "searchOffline": "De eerste keer heeft zoeken een verbinding nodig.", "nothing": "Niets gevonden. Probeer één woord, of een andere naam.", "lesson": "Les",
+      "light": "Lichte modus", "dark": "Donkere modus"
+    }
+  }
+}

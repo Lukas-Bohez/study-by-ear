@@ -1,0 +1,11 @@
+{
+  "name": "Study by Ear",
+  "short_name": "Study by Ear",
+  "description": "Web development lessons that read themselves aloud",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf9f1",
+  "theme_color": "#24553f",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

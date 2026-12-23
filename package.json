@@ -1,0 +1,18 @@
+{
+  "name": "study-by-ear",
+  "version": "1.0.0",
+  "description": "Free web development lessons that read themselves aloud. A static site with recorded lessons, live highlighting and quizzes.",
+  "license": "MIT",
+  "author": "Lukas Bohez",
+  "homepage": "https://quizthespire.com/",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node scripts/build.mjs && node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "example": "npm --prefix examples/studyhub ci && npm --prefix examples/studyhub run build:pages",
+    "voice": "node scripts/voice.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "check": "npm test && node scripts/build.mjs --strict"
+  }
+}

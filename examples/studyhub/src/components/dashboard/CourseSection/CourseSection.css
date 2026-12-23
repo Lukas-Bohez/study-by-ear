@@ -1,0 +1,100 @@
+@layer components {
+  .courses {
+    display: grid;
+    gap: var(--space-4);
+    scroll-margin-block-start: var(--space-5);
+  }
+
+  .courses__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .courses__title {
+    font-size: var(--text-xl);
+  }
+
+  /* On a desktop "All courses" is a button with a border, on a phone a plain link, and the
+     title is smaller on a phone (18 px instead of 22 px). */
+  @media (min-width: 52rem) {
+    .courses__link {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-2) var(--space-4);
+      border: var(--border-width) solid var(--color-border-default);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-card);
+      color: var(--color-text-primary);
+
+      &:hover {
+        border-color: var(--color-border-strong);
+        background: var(--color-surface-hover);
+        text-decoration: none;
+      }
+    }
+  }
+
+  @media (max-width: 52rem) {
+    .courses__title {
+      font-size: var(--text-lg);
+    }
+  }
+
+  .tabs {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  /* 35 px high: line 21 + 2 × 6 + underline 2. */
+  .tab {
+    min-block-size: 2.1875rem;
+    padding: 0.375rem var(--space-3);
+    border: 0;
+    border-block-end: var(--border-width-focus) solid transparent;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .tab:hover {
+    color: var(--color-text-primary);
+  }
+
+  /* Active: underlined and bold, not only a colour. */
+  .tab[aria-pressed='true'] {
+    border-block-end-color: var(--color-brand-primary);
+    color: var(--color-text-primary);
+    font-weight: var(--weight-semibold);
+  }
+
+  .courses__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-5);
+    /* Every card is as high as its content. Without this, all cards in a row are stretched to
+       the same height. */
+    align-items: start;
+
+    /* On a wide screen, four equal columns that fill the full width. auto-fill made 5 or 6
+       columns there and left the cards small, with empty space on the right. */
+    @media (min-width: 85rem) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .courses__empty {
+    grid-column: 1 / -1;
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-inset);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+  }
+}

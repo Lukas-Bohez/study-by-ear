@@ -1,0 +1,162 @@
+/* One working example of each modern CSS feature and interaction. */
+
+/* 01 · Container query. Make Today narrower than 18rem: the label moves to the text column.
+   The condition measures the card, also in a wide window. */
+@layer components {
+  .panel {
+    container: panel / inline-size;
+  }
+
+  @container panel (inline-size < 18rem) {
+    .calendar-item {
+      grid-template-columns: 3rem minmax(0, 1fr);
+    }
+
+    .calendar-item .chip {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+}
+
+/* 02 · :has(). Check off a goal in Study plan. The row reads the checkbox and updates the
+   box, the check mark and the text. */
+@layer components {
+  .task:has(.task__input:checked) .task__box {
+    border-color: var(--color-brand-primary);
+    background: var(--color-brand-primary);
+  }
+
+  .task:has(.task__input:checked) .task__check {
+    stroke-dashoffset: 0;
+  }
+
+  .task:has(.task__input:checked) .task__text {
+    color: var(--color-text-secondary);
+    font-weight: var(--weight-regular);
+  }
+}
+
+/* 03 · @starting-style. Save your profile: the message comes in from below. allow-discrete
+   keeps the popover visible until the exit animation is done. */
+@layer components {
+  .toast {
+    translate: -50% 0;
+    opacity: 1;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out),
+      display var(--duration-base) allow-discrete,
+      overlay var(--duration-base) allow-discrete;
+
+    @starting-style {
+      opacity: 0;
+      translate: -50% 1rem;
+    }
+
+    &:not(:popover-open) {
+      opacity: 0;
+      translate: -50% 1rem;
+    }
+  }
+}
+
+/* 04 · View transition. Open a course card under My courses. The card and the detail get
+   the same name. The browser animates the snapshots in 650 ms. */
+@layer components {
+  .course-card[data-view-source],
+  .shared-course {
+    view-transition-name: course-card;
+  }
+
+  ::view-transition-group(course-card) {
+    animation-duration: var(--duration-view);
+    animation-timing-function: var(--ease-out);
+  }
+
+  ::view-transition-old(course-card),
+  ::view-transition-new(course-card) {
+    animation-duration: var(--duration-view);
+    animation-timing-function: var(--ease-out);
+    animation-fill-mode: both;
+  }
+}
+
+/* 05 · Micro-interaction 1. Click the moon or sun. The icon springs in 510 ms. In the
+   native transition, the new image of the icon moves along. */
+@layer components {
+  ::view-transition-new(theme-glyph),
+  .theme-toggle__glyph[data-bop] {
+    animation: theme-bop var(--duration-bop) var(--ease-out) both;
+  }
+
+  @keyframes theme-bop {
+    0% {
+      transform: scale(0.84) rotate(-12deg);
+    }
+
+    56% {
+      transform: scale(1.13) rotate(5deg);
+    }
+  }
+}
+
+/* 06 · Micro-interaction 2. Choose Week or Semester in Results. React supplies --v. scaleY
+   scales every SVG bar from the bottom in 560 ms. */
+@layer components {
+  .bars__fill {
+    transform: scaleY(var(--v));
+    transform-origin: 50% 100%;
+    transform-box: fill-box;
+    transition: transform var(--duration-chart) var(--ease-out);
+  }
+}
+
+/* 07 · Keyboard focus. Press Tab. The outline shows which element has the focus. */
+@layer base {
+  :focus-visible {
+    outline: var(--border-width-focus) solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* 08 · Motion preference. Ask your device for less motion. Transitions become nearly
+   instant. The content and the visible state stay available. */
+@layer reset {
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* 09 · Error feedback. Submit an empty assignment. Browser validation or aria-invalid makes
+   the border red. Fields.jsx links the error text to the field. */
+@layer components {
+  .field__input:user-invalid,
+  .field__input[aria-invalid='true'] {
+    border-color: var(--color-status-error-text);
+    border-width: var(--border-width-focus);
+  }
+}
+
+/* 10 · CSS Grid. Compare a desktop with a phone. On a desktop the sidebar gets 16rem and
+   the content the rest. On a phone the content gets one column. */
+@layer layout {
+  .app {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    min-block-size: 100dvh;
+  }
+
+  @media (max-width: 52rem) {
+    .app {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

@@ -1,0 +1,32 @@
+@layer components {
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .course-group {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .course-group__title {
+    font-size: var(--text-xl);
+  }
+
+  .course-group__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-5);
+    /* Cards keep their own height. */
+    align-items: start;
+
+    /* On a wide screen, four equal columns that fill the full width. auto-fill made 5 or 6
+       columns there and left the cards small, with empty space on the right. */
+    @media (min-width: 85rem) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}

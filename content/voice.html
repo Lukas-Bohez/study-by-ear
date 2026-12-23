@@ -1,0 +1,31 @@
+<article class="lesson talk">
+<h1>Type it, hear it</h1>
+<p class="summary">This voice runs in your own browser. What you type stays on your device.</p>
+<div class="talk-form">
+<label for="talk-text">Your text, in English</label>
+<textarea id="talk-text" rows="7" maxlength="3000" spellcheck="true">A computer can read this out loud without sending it anywhere. Change the text, choose a voice, and listen.</textarea>
+<p id="talk-count" class="crumb"></p>
+<div class="actions">
+<button type="button" class="primary" id="talk-go">Read aloud</button>
+<label>Voice <select id="talk-voice"></select></label>
+</div>
+<progress id="talk-progress" aria-label="Download" hidden></progress>
+<p id="talk-status" role="status">The first time, this downloads the voice ({{size}} MB). After that it also works offline.</p>
+</div>
+<div id="talk-result" hidden><audio id="talk-again" controls aria-label="Hear it again"></audio><a id="talk-save" download="speech.wav">Save as WAV</a></div>
+<h2>What you may do with it</h2>
+<p>Use the sound in your own videos, lessons and apps, also commercial ones. Name the model, “Pocket TTS by Kyutai”, and the voice. Do not use it to pretend that a real person said something, to mislead people or to harass anyone.</p>
+<h2>Put it on your own site</h2>
+<p>Copy the <code>voice</code> folder to any web server. This is all the code you need:</p>
+<figure class="code"><figcaption>js</figcaption><pre tabindex="0"><code>import { Voice } from './voice/voice.js'
+
+const voice = new Voice()
+button.onclick = () => voice.speak('Hello from your own browser.')</code></pre></figure>
+<h2>Credits</h2>
+<p><a href="https://github.com/kyutai-labs/pocket-tts">Pocket TTS</a> is made by Kyutai, and its model is shared under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This page uses the English version with 18 million parameters, made smaller for the web. It runs on <a href="https://github.com/gradium-ai/xn-ptts">xn-ptts</a> by Gradium. All <a href="LICENSES.txt">licences in full</a> travel with the folder.</p>
+<ul>
+<li>George and Vera come from the VCTK Corpus of the University of Edinburgh, CC BY 4.0.</li>
+<li>Alba is voiced by Alba MacKenna, CC BY 4.0.</li>
+<li>Bill and Caro come from Voice-Zero, a selection of LibriVox readers, CC0.</li>
+</ul>
+</article>

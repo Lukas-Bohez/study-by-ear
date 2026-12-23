@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { LANGUAGES, loadCourses } from '../scripts/lessons.mjs'
+import { slugify } from '../scripts/markdown.mjs'
+
+const lessonsIn = (language) => loadCourses(language).flatMap((course) => course.lessons)
+const lessons = lessonsIn('en')
+
+for (const lesson of Object.keys(LANGUAGES).flatMap(lessonsIn)) test(`${lesson.language} ${lesson.path}`, () => {
+  assert.ok(lesson.title && lesson.summary, 'needs a title and a summary')
+  assert.ok(lesson.quiz.length >= 3, 'needs at least three quiz questions')
+  for (const item of lesson.quiz) {
+    assert.ok(item.why, `explain the answer: ${item.question}`)
+    assert.equal(new Set(item.options).size, item.options.length)
+    assert.ok(item.options.length >= 3, item.question)
+  }
+  const headings = lesson.blocks.filter((b) => b.type === 'heading').map((b) => slugify(b.text))
+  assert.equal(new Set(headings).size, headings.length, 'headings must be unique')
+  lesson.blocks.forEach((block, i) => {
+    if (block.type === 'question') assert.equal(lesson.blocks[i + 1]?.type, 'answer', `no answer after: ${block.text}`)
+  })
+  for (const { say } of lesson.script) {
+    assert.ok(say.length < 420, `too long for one breath: ${say}`)
+    assert.doesNotMatch(say, /[`{}<>*=\\]|\*\*|https?:/, `this cannot be spoken: ${say}`)
+  }
+})
+
+test('every example belongs to a lesson and points to a file that exists', () => {
+  const examples = JSON.parse(readFileSync(new URL('../content/examples.json', import.meta.url), 'utf8'))
+  for (const [path, example] of Object.entries(examples)) {
+    assert.ok(lessons.some((lesson) => lesson.path === path), `no lesson at ${path}`)
+    assert.ok(existsSync(new URL(`../examples/studyhub/${example.code}`, import.meta.url)), example.code)
+  }
+})
+
+// The player keeps its place by block when somebody changes the language, and quiz results are shared.
+for (const language of Object.keys(LANGUAGES).filter((id) => id !== 'en')) test(`the lessons in ${language} have the same shape as in English`, () => {
+  const shape = (lesson) => ({
+    path: lesson.path,
+    blocks: lesson.blocks.map((b) => b.type === 'code' ? b.code : `${b.type}${b.items?.length ?? ''}`),
+    quiz: lesson.quiz.map((q) => q.options.length),
+  })
+  assert.deepEqual(lessonsIn(language).map(shape), lessons.map(shape))
+})
+
+test('every language has every text of the interface', () => {
+  const strings = JSON.parse(readFileSync(new URL('../content/strings.json', import.meta.url), 'utf8'))
+  const names = (texts) => Object.entries(texts).flatMap(([key, value]) => typeof value === 'object' ? names(value).map((k) => `${key}.${k}`) : `${key} ${(value.match(/\{\w+\}/g) ?? []).sort()}`).sort()
+  for (const language of Object.keys(LANGUAGES)) assert.deepEqual(names(strings[language]), names(strings.en), language)
+  const app = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8')
+  for (const [, key] of app.matchAll(/\bt\('(\w+)'/g)) assert.ok(strings.en.app[key], `no text for ${key}`)
+})

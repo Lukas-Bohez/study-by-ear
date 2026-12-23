@@ -1,0 +1,128 @@
+// The small part of Markdown the lessons use, split into chunks that can be spoken and highlighted.
+import { speakCode, speakTerms } from './speech.mjs'
+import { speakCodeNl, speakTermsNl } from './speech-nl.mjs'
+
+const VOICES = { en: { code: speakCode, terms: speakTerms }, nl: { code: speakCodeNl, terms: speakTermsNl } }
+
+export const escapeHtml = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+export const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+// `code`{how to say it} | `code` | [text](url) | **bold** | *italic*
+const INLINE = /`([^`]+)`(?:\{([^}]+)\})?|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g
+
+function walk(text, plain, token) {
+  let out = '', last = 0
+  for (const match of text.matchAll(INLINE)) {
+    out += plain(text.slice(last, match.index)) + token(match)
+    last = match.index + match[0].length
+  }
+  return out + plain(text.slice(last))
+}
+
+export function inlineHtml(text) {
+  return walk(text, escapeHtml, ([, code, , label, url, bold, italic]) => {
+    if (code) return `<code>${escapeHtml(code)}</code>`
+    if (label) return `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`
+    return bold ? `<strong>${inlineHtml(bold)}</strong>` : `<em>${inlineHtml(italic)}</em>`
+  })
+}
+
+export function spoken(text, language = 'en') {
+  const { code: sayCode, terms } = VOICES[language]
+  const raw = walk(text, terms, ([, code, say, label, , bold, italic]) =>
+    code ? say ?? terms(sayCode(code)) : spoken(label ?? bold ?? italic, language))
+  return raw.replace(/\s+/g, ' ').replace(/ ([.,:;?!])/g, '$1').trim()
+}
+
+const SHORT = 28
+const LONG = 210
+
+// Sentences are joined up to a comfortable length, so the voice keeps its rhythm and "No." never stands alone.
+export function chunks(text) {
+  const sentences = []
+  let start = 0, code = false, depth = 0
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (c === '`') code = !code
+    else if (code) continue
+    else if (c === '[' || c === '(' || c === '{') depth++
+    else if (c === ']' || c === ')' || c === '}') depth--
+    else if (/[.?!]/.test(c) && depth === 0 && /^[.?!]["”)*]* +["“`*(]*[A-Z0-9`]/.test(text.slice(i, i + 12)) && !/^[.?!]\*\*/.test(text.slice(i))) {
+      const end = i + text.slice(i).search(/ /)
+      sentences.push(text.slice(start, end))
+      start = end + 1
+      i = end
+    }
+  }
+  sentences.push(text.slice(start))
+  const joined = []
+  for (const sentence of sentences) {
+    const last = joined.at(-1)
+    const room = last && last.length + sentence.length < LONG
+    if (last && (last.length < SHORT || sentence.length < SHORT || (room && last.length + sentence.length < 130))) joined[joined.length - 1] = `${last} ${sentence}`
+    else joined.push(sentence)
+  }
+  return joined
+}
+
+export function parseQuiz(source) {
+  const quiz = []
+  for (const line of source.split('\n').map((l) => l.trim()).filter(Boolean)) {
+    const text = line.slice(1).trim(), item = quiz.at(-1)
+    if (line[0] === '?') quiz.push({ question: text, options: [], why: '' })
+    else if (line[0] === '+') item.options.unshift(text)
+    else if (line[0] === '-') item.options.push(text)
+    else if (line[0] === '!') item.why = text
+    else throw new Error(`Unknown quiz line: ${line}`)
+  }
+  return quiz
+}
+
+export function parseLesson(source) {
+  const lesson = { title: '', summary: '', blocks: [], quiz: [] }
+  const lines = source.replace(/\r\n/g, '\n').split('\n')
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (!line.trim()) continue
+    const fence = line.match(/^```(\w*)/)
+    if (fence) {
+      const body = []
+      while (++i < lines.length && !lines[i].startsWith('```')) body.push(lines[i])
+      if (fence[1] === 'quiz') lesson.quiz = parseQuiz(body.join('\n'))
+      else lesson.blocks.push({ type: 'code', lang: fence[1], code: body.join('\n') })
+    } else if (line.startsWith('# ')) lesson.title = line.slice(2).trim()
+    else if (line.startsWith('> ')) lesson.summary = line.slice(2).trim()
+    else if (line.startsWith('## ')) lesson.blocks.push({ type: 'heading', text: line.slice(3).trim() })
+    else if (/^(- |\d+\. )/.test(line)) {
+      const ordered = /^\d/.test(line), items = []
+      for (; i < lines.length && /^(- |\d+\. )/.test(lines[i]); i++) items.push(lines[i].replace(/^(- |\d+\. )/, ''))
+      i--
+      lesson.blocks.push({ type: 'list', ordered, items })
+    } else {
+      let text = line.trim()
+      while (lines[i + 1]?.trim() && !/^(#|>|```|- |\d+\. )/.test(lines[i + 1])) text += ` ${lines[++i].trim()}`
+      const question = text.match(/^\*\*Q\.\*\* (.+)$/)
+      const asked = lesson.blocks.at(-1)?.type === 'question'
+      lesson.blocks.push(question ? { type: 'question', text: question[1] } : { type: asked ? 'answer' : 'paragraph', text })
+    }
+  }
+  return lesson
+}
+
+// Everything the voice says, in order. The build and the recorder share this list, so they cannot drift apart.
+export function script(lesson, language = 'en') {
+  const said = [{ kind: 'title', text: lesson.title }]
+  if (lesson.summary) for (const text of chunks(lesson.summary)) said.push({ kind: 'paragraph', text })
+  for (const block of lesson.blocks) {
+    if (block.type === 'code') continue
+    if (block.type === 'heading') said.push({ kind: 'heading', text: block.text })
+    else for (const [n, part] of (block.type === 'list' ? block.items : [block.text]).entries()) {
+      const parts = chunks(part)
+      parts.forEach((text, i) => said.push({ kind: block.type, text, first: i === 0, last: i === parts.length - 1, item: n }))
+    }
+  }
+  return said.map((chunk) => {
+    const say = spoken(chunk.text, language)
+    return { ...chunk, say: /[.?!:]$/.test(say) ? say : `${say}.` }
+  })
+}

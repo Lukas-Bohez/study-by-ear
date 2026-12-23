@@ -1,0 +1,478 @@
+const $ = (selector, from = document) => from.querySelector(selector)
+const $$ = (selector, from = document) => [...from.querySelectorAll(selector)]
+// `site` holds the pages of this language, `top` the files that every language shares.
+const site = new URL($('#main').dataset.base, location.href)
+const top = new URL($('#main').dataset.top, location.href)
+const language = document.documentElement.lang
+const strings = JSON.parse($('#strings').textContent)
+const t = (key, values = {}) => strings[key].replace(/\{(\w+)\}/g, (_, name) => values[name])
+const local = ['localhost', '127.0.0.1'].includes(location.hostname)
+
+const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(`sbe:${key}`)) ?? fallback } catch { return fallback } },
+  set(key, value) { try { localStorage.setItem(`sbe:${key}`, JSON.stringify(value)) } catch { /* private mode: nothing is remembered */ } },
+}
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props)
+  node.append(...children)
+  return node
+}
+
+/* ---------- player ---------- */
+
+const audio = new Audio()
+audio.preload = 'auto'
+const player = { playing: false, index: 0, chunks: [], mode: 'recorded', run: 0, waiting: false, lesson: '' }
+let lessonsList
+const lessons = () => lessonsList ??= fetch(new URL('lessons.json', site)).then((r) => r.json())
+
+const bar = el('section', { className: 'player', hidden: true })
+bar.setAttribute('aria-label', t('player'))
+bar.innerHTML = `
+<input type="range" id="seek" min="0" value="0" aria-label="${t('place')}">
+<div class="controls">
+<button type="button" data-do="back" aria-label="${t('backLabel')}">${t('back')}</button>
+<button type="button" data-do="toggle" class="primary">${t('play')}</button>
+<button type="button" data-do="forward" aria-label="${t('skipLabel')}">${t('skipOne')}</button>
+<p class="now"><strong></strong><span role="status"></span></p>
+<label>${t('speed')} <select id="speed">${[0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2].map((v) => `<option value="${v}">${v}×</option>`).join('')}</select></label>
+<label>${t('voice')} <select id="voice"><option value="auto">${t('recorded')}</option><option value="browser">${t('browser')}</option></select></label>
+<label>${t('then')} <select id="then"><option value="all">${t('all')}</option><option value="course">${t('course')}</option><option value="stop">${t('stop')}</option></select></label>
+</div>`
+document.body.append(bar)
+const seek = $('#seek'), speed = $('#speed'), voice = $('#voice'), then = $('#then')
+speed.value = String(store.get('speed', 1))
+voice.value = store.get('voice', 'auto')
+then.value = store.get('then', 'all')
+if (!speed.value) speed.value = '1'
+
+const say = (text) => { $('.now span', bar).textContent = text }
+const cue = (i) => Number(player.chunks[i]?.dataset.t)
+const isQuestion = (i) => Boolean(player.chunks[i]?.closest('.question'))
+const asksHere = (i) => store.get('answerFirst', false) && isQuestion(i) && !isQuestion(i + 1)
+
+function pickMode() {
+  if (voice.value === 'browser') return 'browser'
+  return $('#main').dataset.audio ? 'recorded' : local && language === 'en' && player.liveVoice ? 'live' : 'browser'
+}
+
+// Both languages have the same blocks but not the same sentences, so a block is the place they share.
+const BLOCK = 'h1, h2, p, li'
+const blocks = () => $$(BLOCK, $('.lesson')).filter((block) => $('.say', block))
+
+function savedIndex(place) {
+  if (place?.path !== player.lesson) return 0
+  if (place.language !== language) return Number($('.say', blocks()[place.block] ?? document)?.dataset.i ?? 0)
+  return place.index < player.chunks.length ? place.index : 0
+}
+
+function mark(i, scroll = true) {
+  $('.say.now-said')?.classList.remove('now-said')
+  player.index = i
+  const chunk = player.chunks[i]
+  if (!chunk) return
+  chunk.classList.add('now-said')
+  seek.value = String(i)
+  seek.setAttribute('aria-valuetext', t('sentence', { n: i + 1, all: player.chunks.length }))
+  store.set('place', { path: player.lesson, index: i, language, block: blocks().indexOf(chunk.closest(BLOCK)) })
+  if (scroll && player.playing) {
+    const { top, bottom } = chunk.getBoundingClientRect()
+    if (top < 90 || bottom > innerHeight - bar.offsetHeight - 40) chunk.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
+}
+
+function paint() {
+  const button = $('[data-do=toggle]', bar)
+  button.textContent = player.playing ? t('pause') : player.waiting ? t('hearAnswer') : t('play')
+  const listen = $('[data-play]')
+  if (listen && player.lesson) listen.textContent = player.playing ? t('pause') : player.index > 0 ? t('keepListening') : t('listen')
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = player.playing ? 'playing' : 'paused'
+}
+
+function halt() {
+  player.run++
+  player.playing = false
+  audio.pause()
+  if ('speechSynthesis' in window) speechSynthesis.cancel()
+}
+
+function pause() { halt(); say(t('paused')); paint() }
+
+function waitForAnswer() {
+  const next = player.index + 1
+  halt()
+  player.waiting = true
+  mark(next, false)
+  say(t('answerFirstStatus'))
+  paint()
+}
+
+function play(i = player.index) {
+  halt()
+  if (!player.chunks.length) return
+  if (player.waiting || i !== player.index) reveal(i)
+  player.waiting = false
+  player.playing = true
+  player.mode = pickMode()
+  bar.hidden = false
+  document.body.classList.add('has-player')
+  const at = Math.min(Math.max(i, 0), player.chunks.length - 1)
+  mark(at)
+  say(t(player.mode === 'recorded' ? 'playing' : player.mode === 'live' ? 'playingLive' : 'playingBrowser'))
+  if (player.mode === 'recorded') playRecording(at)
+  else playSentences(at)
+  if ('mediaSession' in navigator && 'MediaMetadata' in window) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: $('h1').textContent, artist: 'Study by Ear', album: $('#main').dataset.course })
+  }
+  paint()
+}
+
+function playRecording(i) {
+  const run = player.run
+  const url = new URL($('#main').dataset.audio, location.href).href
+  if (audio.src !== url) audio.src = url
+  const start = () => {
+    if (run !== player.run) return
+    audio.currentTime = cue(i)
+    audio.playbackRate = Number(speed.value)
+    audio.play().catch((error) => {
+      if (run !== player.run || error.name === 'AbortError') return
+      if (error.name === 'NotAllowedError') { pause(); say(t('pressPlay')) }
+      else recordingFailed(run)
+    })
+  }
+  if (audio.readyState >= 1) start()
+  else audio.addEventListener('loadedmetadata', start, { once: true })
+}
+
+function recordingFailed(run) {
+  if (run !== player.run || !player.playing || player.mode !== 'recorded') return
+  player.mode = 'browser'
+  say(t('recordingFailed'))
+  player.run++
+  audio.pause()
+  playSentences(player.index)
+}
+audio.addEventListener('error', () => recordingFailed(player.run))
+
+audio.addEventListener('timeupdate', () => {
+  if (!player.playing || player.mode !== 'recorded' || audio.seeking) return
+  const now = audio.currentTime
+  let i = player.index
+  if (asksHere(i) && now >= cue(i + 1) - 0.95) return waitForAnswer()
+  while (i + 1 < player.chunks.length && now >= cue(i + 1) - 0.05) i++
+  if (i !== player.index) mark(i)
+})
+audio.addEventListener('ended', () => { if (player.playing && player.mode === 'recorded') finished() })
+
+async function playSentences(from) {
+  const run = player.run
+  const next = {}
+  for (let i = from; i < player.chunks.length; i++) {
+    if (run !== player.run) return
+    mark(i)
+    const text = player.chunks[i].dataset.say ?? player.chunks[i].textContent
+    try {
+      if (player.mode === 'live') {
+        const clip = next[i] ?? liveClip(i)
+        if (i + 1 < player.chunks.length) next[i + 1] = liveClip(i + 1)
+        await playClip(await clip, run)
+        delete next[i]
+      } else await speak(text)
+    } catch {
+      if (run !== player.run) return
+      if (player.mode === 'live') { player.mode = 'browser'; say(t('playingBrowser')); i--; continue }
+      halt(); say(t('cannotSpeak')); paint(); return
+    }
+    if (run !== player.run) return
+    if (asksHere(i)) return waitForAnswer()
+    await new Promise((done) => setTimeout(done, isQuestion(i) && !isQuestion(i + 1) ? 900 : 220))
+  }
+  if (run === player.run) finished()
+}
+
+function liveClip(i) {
+  const chunk = player.chunks[i]
+  const clip = fetch(new URL('api/tts', top), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: chunk.dataset.say ?? chunk.textContent }) })
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob() })
+  clip.catch(() => {}) // Handled when its turn comes.
+  return clip
+}
+
+function playClip(blob, run) {
+  return new Promise((done, failed) => {
+    const url = URL.createObjectURL(blob), clip = new Audio(url)
+    clip.playbackRate = Number(speed.value)
+    const stop = setInterval(() => { if (run !== player.run) { clip.pause(); end(done) } else clip.playbackRate = Number(speed.value) }, 80)
+    const end = (settle) => { clearInterval(stop); URL.revokeObjectURL(url); settle() }
+    clip.onended = () => end(done)
+    clip.onerror = () => end(failed)
+    clip.play().catch(() => end(failed))
+  })
+}
+
+function speak(text) {
+  return new Promise((done, failed) => {
+    if (!('speechSynthesis' in window)) return failed()
+    const line = new SpeechSynthesisUtterance(text)
+    const voices = speechSynthesis.getVoices().filter((v) => v.lang.startsWith(language))
+    line.voice = voices.find((v) => /natural/i.test(v.name)) ?? voices.find((v) => v.default) ?? voices[0] ?? null
+    line.lang = line.voice?.lang ?? (language === 'en' ? 'en-GB' : language)
+    line.rate = Number(speed.value)
+    line.onend = done
+    line.onerror = (event) => ['canceled', 'interrupted'].includes(event.error) ? done() : failed()
+    speechSynthesis.speak(line)
+  })
+}
+
+async function finished() {
+  const list = await lessons()
+  const done = new Set(store.get('done', []))
+  store.set('done', [...done.add(player.lesson)])
+  const here = list.findIndex((l) => l.path === player.lesson)
+  const pool = then.value === 'course' ? list.filter((l) => l.course === list[here].course) : list
+  if (then.value === 'stop' || here < 0) { halt(); player.index = 0; mark(0, false); say(t('finished')); return paint() }
+  // A lesson that does not load is passed, so listening never stops on one broken page.
+  for (let step = 1, at = pool.findIndex((l) => l.path === player.lesson); step <= pool.length; step++) {
+    const next = pool[(at + step) % pool.length]
+    if (await go(new URL(next.path, site), { listen: true })) return
+  }
+  halt(); say(t('offline')); paint()
+}
+
+const actions = {
+  toggle: () => player.playing ? pause() : play(),
+  back: () => play(Math.max(0, player.index - 1)),
+  forward: () => player.index + 1 < player.chunks.length ? play(player.index + 1) : finished(),
+}
+bar.addEventListener('click', (event) => actions[event.target.closest('[data-do]')?.dataset.do]?.())
+seek.addEventListener('change', () => player.playing ? play(Number(seek.value)) : mark(Number(seek.value), false))
+speed.addEventListener('change', () => { store.set('speed', Number(speed.value)); audio.playbackRate = Number(speed.value) })
+voice.addEventListener('change', () => { store.set('voice', voice.value); if (player.playing) play() })
+then.addEventListener('change', () => store.set('then', then.value))
+if ('mediaSession' in navigator) {
+  for (const [name, run] of [['play', () => play()], ['pause', pause], ['previoustrack', actions.back], ['nexttrack', actions.forward]]) {
+    try { navigator.mediaSession.setActionHandler(name, run) } catch { /* not every browser knows every action */ }
+  }
+}
+
+/* ---------- answer first ---------- */
+
+function reveal(upTo) {
+  for (const answer of $$('.answer.hidden-answer')) {
+    const first = Number($('.say', answer)?.dataset.i)
+    if (first <= upTo) answer.classList.remove('hidden-answer')
+  }
+}
+
+function answerFirst(on) {
+  store.set('answerFirst', on)
+  $('#answer-first')?.setAttribute('aria-pressed', String(on))
+  $$('.answer').forEach((answer) => {
+    answer.classList.toggle('hidden-answer', on)
+    $('.show-answer', answer)?.remove()
+    if (on) answer.prepend(el('button', { type: 'button', className: 'show-answer', textContent: t('showAnswer') }))
+  })
+}
+
+/* ---------- quiz ---------- */
+
+function startQuiz(box, items, onlyMissed = false) {
+  const path = player.lesson
+  const missed = () => new Set(store.get('missed', {})[path] ?? [])
+  const remember = (n, wrong) => {
+    const all = store.get('missed', {}), mine = new Set(all[path] ?? [])
+    if (wrong) mine.add(n)
+    else mine.delete(n)
+    all[path] = [...mine]
+    store.set('missed', all)
+  }
+  const order = items.map((item, n) => ({ ...item, n })).filter(({ n }) => !onlyMissed || missed().has(n))
+  let at = 0, right = 0
+  const show = () => {
+    if (at === order.length) {
+      const again = missed().size
+      const buttons = el('p', { className: 'actions' }, el('button', { type: 'button', textContent: t('startAgain'), onclick: () => startQuiz(box, items) }))
+      if (again) buttons.prepend(el('button', { type: 'button', className: 'primary', textContent: t('repeatMissed', { n: again }), onclick: () => startQuiz(box, items, true) }))
+      box.replaceChildren(el('p', { className: 'score', tabIndex: -1, textContent: t('score', { right, all: order.length }) }), buttons)
+      return $('.score', box).focus()
+    }
+    const item = order[at]
+    const question = el('p', { className: 'quiz-question', tabIndex: -1, innerHTML: item.question })
+    const list = el('div', { className: 'options' })
+    const options = item.options.map((html, n) => ({ html, good: n === 0 })).sort(() => Math.random() - 0.5)
+    const result = el('div', { className: 'result' })
+    result.setAttribute('role', 'status')
+    for (const option of options) {
+      list.append(el('button', { type: 'button', innerHTML: option.html, onclick: (event) => {
+        const buttons = $$('button', list)
+        buttons.forEach((button, n) => { button.disabled = true; if (options[n].good) button.classList.add('good') })
+        if (!option.good) event.currentTarget.classList.add('bad')
+        else right++
+        remember(item.n, !option.good)
+        result.replaceChildren(el('p', { innerHTML: `<strong>${t(option.good ? 'right' : 'wrong')}</strong> ${item.why}` }))
+        const next = el('button', { type: 'button', className: 'primary', textContent: t(at + 1 === order.length ? 'seeScore' : 'nextQuestion'), onclick: () => { at++; show() } })
+        result.after(next)
+        next.focus({ preventScroll: true })
+      } }))
+    }
+    box.replaceChildren(el('p', { className: 'crumb', textContent: t('question', { n: at + 1, all: order.length }) }), question, list, result)
+    if (at > 0 || onlyMissed) question.focus({ preventScroll: true })
+  }
+  show()
+}
+
+/* ---------- pages ---------- */
+
+function setup() {
+  const main = $('#main')
+  player.lesson = main.dataset.lesson ?? ''
+  player.chunks = $$('.say', main)
+  player.waiting = false
+  const place = store.get('place', null)
+  player.index = savedIndex(place)
+  bar.hidden = !player.lesson
+  document.body.classList.toggle('has-player', Boolean(player.lesson))
+  if (player.lesson) {
+    seek.max = String(player.chunks.length - 1)
+    seek.value = String(player.index)
+    $('.now strong', bar).textContent = $('h1').textContent
+    say(player.index ? t('ready') : t(matchMedia('(pointer: coarse)').matches ? 'doubleTap' : 'doubleClick'))
+    answerFirst(store.get('answerFirst', false))
+    if (player.index) mark(player.index, false)
+    const quiz = $('#quiz-data')
+    if (quiz) startQuiz($('#quiz'), JSON.parse(quiz.textContent))
+  } else {
+    const done = new Set(store.get('done', []))
+    for (const link of $$('[data-path]', main)) link.classList.toggle('done', done.has(link.dataset.path))
+    const again = $('#continue', main)
+    if (again && place) {
+      again.hidden = false
+      lessons().then((list) => {
+        const lesson = list.find((l) => l.path === place.path)
+        if (!lesson) { again.hidden = true; return }
+        again.href = new URL(lesson.path, site).href
+        again.textContent = t('continue', { title: lesson.title })
+      }).catch(() => { again.hidden = true })
+    }
+  }
+  if ($('.talk', main)) voicePage().then((page) => { if (main.isConnected) page.start() })
+  paint()
+}
+
+const voicePage = () => import(new URL('voice/page.js', top).href)
+
+async function go(url, { listen = false, push = true } = {}) {
+  let next
+  try {
+    const response = await fetch(url)
+    if (!response.ok) throw new Error(String(response.status))
+    next = new DOMParser().parseFromString(await response.text(), 'text/html')
+  } catch {
+    if (!listen) location.href = url
+    return false
+  }
+  halt()
+  if ($('.talk')) voicePage().then((page) => page.stop())
+  if (push) history.pushState({}, '', url)
+  document.title = next.title
+  $('#languages').replaceWith(document.adoptNode($('#languages', next)))
+  $('#main').replaceWith(document.adoptNode($('#main', next)))
+  setup()
+  if (listen) { player.index = 0; scrollTo(0, 0); play(0) }
+  else {
+    const target = url.hash && document.getElementById(url.hash.slice(1))
+    if (target) target.scrollIntoView()
+    else scrollTo(0, 0)
+    $('#main').focus({ preventScroll: true })
+  }
+  return true
+}
+
+document.addEventListener('click', (event) => {
+  if (event.target.closest('[data-play]')) {
+    const link = event.target.closest('a[data-play]')
+    if (!link) return actions.toggle()
+    event.preventDefault()
+    return void go(new URL(link.href), { listen: !link.matches('#continue') }).then((ok) => { if (ok && link.matches('#continue')) play() })
+  }
+  if (event.target.closest('#answer-first')) return answerFirst(!store.get('answerFirst', false))
+  const shown = event.target.closest('.show-answer')
+  if (shown) return shown.parentElement.classList.remove('hidden-answer')
+  const link = event.target.closest('a[href]')
+  if (link?.hreflang) { store.set('language', link.hreflang); return } // Another language is another set of texts: load it whole.
+  if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || link.target) return
+  const url = new URL(link.href)
+  if (url.origin !== site.origin || !url.pathname.startsWith(site.pathname) || (url.pathname === location.pathname && url.hash)) return
+  event.preventDefault()
+  finder.close()
+  go(url)
+})
+document.addEventListener('dblclick', (event) => {
+  const chunk = event.target.closest('.say')
+  if (chunk) { getSelection()?.removeAllRanges(); play(Number(chunk.dataset.i)) }
+})
+let shownPath = location.pathname
+addEventListener('popstate', () => { if (location.pathname !== shownPath) go(new URL(location.href), { push: false }) })
+new MutationObserver(() => { shownPath = location.pathname }).observe(document.body, { childList: true })
+
+/* ---------- search ---------- */
+
+const finder = el('dialog', { className: 'finder' })
+finder.innerHTML = `<form method="dialog"><label for="query">${t('searchAll')}</label><div><input id="query" type="search" autocomplete="off"><button>${t('close')}</button></div></form><ul id="found"></ul>`
+document.body.append(finder)
+let index
+const words = (text) => text.toLowerCase().match(/[\p{L}\p{N}#+]+/gu) ?? []
+
+async function find() {
+  const query = words($('#query').value), box = $('#found')
+  if (!query.length) return box.replaceChildren()
+  try { index ??= await fetch(new URL('search.json', site)).then((r) => r.json()) }
+  catch { return box.replaceChildren(el('li', { textContent: t('searchOffline') })) }
+  const hits = index.map((section) => {
+    const title = `${section.heading || section.lesson}`.toLowerCase(), text = section.text.toLowerCase()
+    let score = 0
+    for (const word of query) {
+      const inTitle = title.includes(word), inText = text.includes(word)
+      if (!inTitle && !inText) return null
+      score += (inTitle ? 5 : 0) + (inText ? 1 : 0) + (new RegExp(`(^|[^a-z0-9])${word.replace(/\+/g, '\\+')}([^a-z0-9]|$)`).test(`${title} ${text}`) ? 3 : 0)
+    }
+    return { section, score }
+  }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 12)
+  if (!hits.length) return box.replaceChildren(el('li', { textContent: t('nothing') }))
+  box.replaceChildren(...hits.map(({ section }) => {
+    const at = Math.max(0, section.text.toLowerCase().indexOf(query[0]) - 40)
+    return el('li', {}, el('a', { href: new URL(section.url, site).href }, el('strong', { textContent: section.heading || section.lesson }), el('small', { textContent: section.heading ? section.lesson : t('lesson') }), el('span', { textContent: `${at ? '…' : ''}${section.text.slice(at, at + 130).trim()}…` })))
+  }))
+}
+$('#query').addEventListener('input', find)
+$('#open-search').addEventListener('click', () => { finder.showModal(); $('#query').select() })
+
+/* ---------- theme and keys ---------- */
+
+const theme = $('#theme')
+const dark = () => (document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'
+const nameTheme = () => { theme.textContent = t(dark() ? 'light' : 'dark') }
+theme.addEventListener('click', () => {
+  document.documentElement.dataset.theme = dark() ? 'light' : 'dark'
+  try { localStorage.setItem('sbe:theme', document.documentElement.dataset.theme) } catch { /* not remembered */ }
+  nameTheme()
+})
+nameTheme()
+
+addEventListener('keydown', (event) => {
+  if (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); return $('#open-search').click() }
+  if (event.ctrlKey || event.metaKey || event.altKey || finder.open || event.target.closest('input, select, textarea, button, a, pre')) return
+  if (!player.lesson) return
+  const key = { ' ': 'toggle', ArrowLeft: 'back', ArrowRight: 'forward' }[event.key]
+  if (key) { event.preventDefault(); actions[key]() }
+})
+
+// English is the default. Whoever chose another language before gets it again on the first page.
+const chosen = $(`#languages [hreflang="${store.get('language', 'en')}"]`)
+if (chosen && !player.lesson && language === 'en' && !document.referrer.startsWith(site.href)) location.replace(chosen.href)
+
+setup()
+if (local) fetch(new URL('api/voice', top)).then((r) => r.ok ? r.json() : null).then((state) => { player.liveVoice = state?.ready }).catch(() => {})
+if ('serviceWorker' in navigator && !local) navigator.serviceWorker.register(new URL('sw.js', top)).catch(() => {})
