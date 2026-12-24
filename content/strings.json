@@ -1,7 +1,8 @@
 {
   "en": {
-    "tagline": "Learn French, Japanese and web development by listening",
-    "siteDescription": "Free audio courses you can follow while you walk, cook or travel: French and Japanese for beginners, and web development from zero. No account, no ads.",
+    "tagline": "Free audio courses: languages, code and the world",
+    "siteDescription": "Free audio courses you can follow while you walk, cook or travel: French, Japanese and kanji, Python, web and AI agents, history, geography and geology.",
+    "groups": { "languages": "Languages", "code": "Learn to code", "world": "The world", "deeper": "For developers who want to go deeper" },
     "skip": "Skip to the content",
     "main": "Main",
     "voicePage": "Voice",
@@ -129,8 +130,9 @@
     }
   },
   "nl": {
-    "tagline": "Leer Frans, Japans en webontwikkeling door te luisteren",
-    "siteDescription": "Gratis audiocursussen voor onderweg, in de keuken of op de trein: Frans en Japans voor beginners, en webontwikkeling vanaf nul. Geen account, geen reclame.",
+    "tagline": "Gratis audiocursussen: talen, code en de wereld",
+    "siteDescription": "Gratis audiocursussen voor onderweg, bij het koken of op de trein: Frans, Japans en kanji, Python, web en AI-agents, geschiedenis, aardrijkskunde en geologie.",
+    "groups": { "languages": "Talen", "code": "Leren programmeren", "world": "De wereld", "deeper": "Voor ontwikkelaars die dieper willen gaan" },
     "skip": "Naar de inhoud",
     "main": "Hoofdmenu",
     "voicePage": "Stem (Engels)",

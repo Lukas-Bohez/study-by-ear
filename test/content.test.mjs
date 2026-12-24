@@ -36,10 +36,12 @@ test('every example belongs to a lesson and points to a file that exists', () =>
 
 // The player keeps its place by block when somebody changes the language, and quiz results are shared.
 for (const language of Object.keys(LANGUAGES).filter((id) => id !== 'en')) test(`the lessons in ${language} have the same shape as in English`, () => {
+  // Beginners read names in their own language, so there only the shape of the code has to be the same.
+  const code = (lesson, text) => lesson.course === 'python' ? text.split('\n').map((line) => line.search(/\S|$/)).join() : text
   const shape = (lesson) => ({
     path: lesson.path,
     japanese: JSON.stringify([lesson.blocks, lesson.quiz]).match(/\{[^{}|"]+\|[^{}"]+\}/g),
-    blocks: lesson.blocks.map((b) => b.type === 'code' ? b.code : `${b.type}${b.items?.length ?? ''}`),
+    blocks: lesson.blocks.map((b) => b.type === 'code' ? code(lesson, b.code) : `${b.type}${b.items?.length ?? ''}`),
     quiz: lesson.quiz.map((q) => q.options.length),
   })
   assert.deepEqual(lessonsIn(language).map(shape), lessons.map(shape))

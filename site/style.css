@@ -159,10 +159,12 @@ code { font: .88em/1.4 var(--mono); background: var(--code); padding: .1em .35em
 .taste h2 { margin: 0 0 .8rem; font-size: 1.05rem; letter-spacing: 0; color: var(--soft); }
 .home h1 { max-width: 16ch; font-size: clamp(2.5rem, 7.5vw, 4.6rem); }
 .home .lead { max-width: 56ch; font: 1.25rem/1.6 var(--read); color: var(--soft); }
-.courses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.5rem clamp(1.5rem, 4vw, 3rem); margin: 3.5rem 0; }
-.course h2 { margin: 0 0 .4rem; font-size: 1.5rem; }
-.course h2 a { color: inherit; text-decoration-color: transparent; }
-.course h2 a:hover { text-decoration-color: currentcolor; }
+.courses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.5rem), 1fr)); gap: 2.5rem clamp(1.5rem, 3vw, 2.5rem); margin: 3.5rem 0; }
+.home .group { margin: 3.5rem 0 0; padding-bottom: .5rem; border-bottom: 2px solid var(--line); font-size: clamp(1.7rem, 4vw, 2.2rem); scroll-margin-top: 5rem; }
+.group + .courses { margin-top: 1.5rem; }
+.course h3 { margin: 0 0 .4rem; font-size: 1.5rem; }
+.course h3 a { color: inherit; text-decoration-color: transparent; }
+.course h3 a:hover { text-decoration-color: currentcolor; }
 .course > p { margin: 0 0 1rem; color: var(--soft); }
 .course .actions { gap: .6rem 1.2rem; margin: 0 0 .7rem; }
 .course summary { padding: .7rem 0; border-top: 1px solid var(--line); color: var(--soft); cursor: pointer; }

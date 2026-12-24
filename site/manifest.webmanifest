@@ -1,7 +1,7 @@
 {
   "name": "Study by Ear",
   "short_name": "Study by Ear",
-  "description": "French, Japanese and web development courses that you follow by listening",
+  "description": "Free courses that you follow by listening: languages, code, history and the earth",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
