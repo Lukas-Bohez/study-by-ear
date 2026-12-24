@@ -1,5 +1,6 @@
 [
   { "id": "interaction-design", "title": "Interaction Design", "about": "From a user’s problem to an interface that is clear, accessible and pleasant to use, built with modern CSS and React." },
   { "id": "full-stack", "title": "Full Stack Development", "about": "One feature through every layer: Vue, GraphQL, NestJS, MongoDB, permissions, real time and Docker." },
-  { "id": "back-end", "title": "Back-End Development", "about": "Services in .NET: APIs, databases, speed, tests, GraphQL, gRPC, SignalR and security." }
+  { "id": "back-end", "title": "Back-End Development", "about": "Services in .NET: APIs, databases, speed, tests, GraphQL, gRPC, SignalR and security." },
+  { "id": "japanese", "title": "Japanese for Beginners", "about": "Speak from the first lesson. A Japanese voice says every phrase slowly and at normal speed, and leaves you time to repeat it." }
 ]

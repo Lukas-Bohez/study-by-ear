@@ -1,4 +1,5 @@
 import { Player, toWav, Voice, VOICES } from './voice.js'
+import { LOUDEST } from './louder.js'
 import { stretched } from './stretch.js'
 
 const $ = (id) => document.getElementById(id)
@@ -21,7 +22,10 @@ export function start() {
   pace.replaceChildren(...SPEEDS.map((v) => new Option(`${v}×`, v)))
   pace.value = String(store.get('speed', 1))
   if (!pace.value) pace.value = '1'
+  loud.max = LOUDEST * 100
   loud.value = String(Math.round(store.get('volume', 1) * 100))
+  const tell = () => { $('talk-percent').textContent = `${loud.value}%`; loud.setAttribute('aria-valuetext', `${loud.value}%`) }
+  tell()
   const speed = () => Number(pace.value), volume = () => Number(loud.value) / 100
 
   const count = () => { $('talk-count').textContent = `${text.value.length} of ${text.maxLength}` }
@@ -59,7 +63,7 @@ export function start() {
 
   // All three are heard at once. Another voice has to say it again, so that one starts over.
   pace.addEventListener('change', () => { store.set('speed', speed()); for (const p of [speech, replay]) if (p) p.speed = speed() })
-  loud.addEventListener('input', () => { store.set('volume', volume()); for (const p of [speech, replay]) if (p) p.volume = volume() })
+  loud.addEventListener('input', () => { tell(); store.set('volume', volume()); for (const p of [speech, replay]) if (p) p.volume = volume() })
   who.addEventListener('change', () => { store.set('talkVoice', who.value); if (speech) read() })
 
   again.addEventListener('click', async () => {

@@ -36,20 +36,42 @@ bar.innerHTML = `
 <button type="button" data-do="toggle" class="primary">${t('play')}</button>
 <button type="button" data-do="forward" aria-label="${t('skipLabel')}">${t('skipOne')}</button>
 <p class="now"><strong></strong><span role="status"></span></p>
+<button type="button" id="settings" aria-expanded="false">${t('settings')}</button>
 <label>${t('speed')} <select id="speed">${[0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2].map((v) => `<option value="${v}">${v}×</option>`).join('')}</select></label>
-<label class="volume">${t('volume')} <input type="range" id="volume" min="0" max="100" step="5"></label>
+<label class="volume">${t('volume')} <input type="range" id="volume" min="0" max="800" step="10"> <output id="percent"></output></label>
 <label>${t('voice')} <select id="voice"></select></label>
-<label>${t('then')} <select id="then"><option value="all">${t('all')}</option><option value="course">${t('course')}</option><option value="stop">${t('stop')}</option></select></label>
+<label>${t('then')} <select id="then">${['all', 'course', 'lesson', 'part', 'stop'].map((v) => `<option value="${v}">${t(v)}</option>`).join('')}</select></label>
 </div>`
 document.body.append(bar)
+// On a phone the settings stay folded away, so that the lesson keeps the screen.
+$('#settings').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-expanded', String(bar.classList.toggle('open'))))
 const seek = $('#seek'), speed = $('#speed'), voice = $('#voice'), then = $('#then'), volume = $('#volume')
 speed.value = String(store.get('speed', 1))
 volume.value = String(Math.round(store.get('volume', 1) * 100))
 const loudness = () => Number(volume.value) / 100
-audio.volume = loudness()
-// Some phones leave the volume to their own buttons. A slider that does nothing has no place there.
-{ const probe = new Audio(); probe.volume = 0.5; volume.parentElement.hidden = probe.volume !== 0.5 }
+// Past 100%, and on phones that keep the volume of a page to themselves, the recording goes through an amplifier.
+const deaf = (() => { const probe = new Audio(); probe.volume = 0.5; return probe.volume !== 0.5 })()
+let amplifier = null
+function setVolume(clicked = false) {
+  const v = loudness()
+  $('#percent').textContent = `${volume.value}%`
+  volume.setAttribute('aria-valuetext', `${volume.value}%`)
+  if (!amplifier && clicked && (v > 1 || (deaf && v !== 1)) && 'AudioContext' in window) {
+    amplifier = 'loading'
+    import(new URL('voice/louder.js', top).href).then(({ louder }) => {
+      const context = new AudioContext(), out = louder(context, loudness())
+      context.createMediaElementSource(audio).connect(out.input)
+      amplifier = { context, out }
+      context.resume()
+      setVolume()
+    }).catch(() => { amplifier = null; audio.volume = Math.min(1, loudness()) })
+  }
+  if (amplifier?.out) { audio.volume = 1; amplifier.out.volume = v; if (clicked) amplifier.context.resume() }
+  else audio.volume = Math.min(1, v)
+}
+setVolume()
 then.value = store.get('then', 'all')
+if (!then.value) then.value = 'all'
 if (!speed.value) speed.value = '1'
 
 const say = (text) => { $('.now span', bar).textContent = text }
@@ -57,11 +79,38 @@ const cue = (i) => Number(player.chunks[i]?.dataset.t)
 const isQuestion = (i) => Boolean(player.chunks[i]?.closest('.question'))
 const asksHere = (i) => store.get('answerFirst', false) && isQuestion(i) && !isQuestion(i + 1)
 
-const recorded = () => $('#main').dataset.audio ? 'recorded' : local && language === 'en' && player.liveVoice ? 'live' : null
+// A part runs from one heading to the next. Listening to one part means that its last sentence leads back to its first.
+const opens = (i) => i === 0 || Boolean(player.chunks[i]?.closest('.lesson h2'))
+function partOf(i) {
+  let from = i, to = i + 1
+  while (from > 0 && !opens(from)) from--
+  while (to < player.chunks.length && !opens(to)) to++
+  return { from, to }
+}
+const endsPart = (i) => then.value === 'part' && i + 1 === partOf(i).to
+function again(from) {
+  if (store.get('answerFirst', false)) answerFirst(true) // The answers hide once more, or a second round asks nothing.
+  play(from)
+}
+const partName = () => player.chunks[partOf(player.index).from]?.textContent ?? ''
+const playingNow = () => {
+  if (then.value === 'course') return t('onlyThis', { name: $('#main').dataset.course })
+  if (then.value === 'part') return t('onlyThis', { name: partName() })
+  if (then.value === 'lesson') return t('onlyThis', { name: $('h1').textContent })
+  return t(player.mode === 'recorded' ? 'playing' : player.mode === 'live' ? 'playingLive' : 'playingBrowser')
+}
+function setThen(value) {
+  then.value = value
+  store.set('then', value)
+  if (player.playing) say(playingNow())
+  paint()
+}
+
+const recorded = () => $('#main').dataset.audio ? 'recorded' : local && language === 'en' && player.liveVoice && !$('.ja') ? 'live' : null
 const pickMode = () => voice.value === 'auto' && recorded() || 'browser'
 
 // The browser's own voices, by name, and only those that speak this language. No voice, no choice.
-const spoken = () => 'speechSynthesis' in window ? speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(language)) : []
+const spoken = (tongue = language) => 'speechSynthesis' in window ? speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(tongue)) : []
 const bestVoice = (list) => list.find((v) => /natural/i.test(v.name)) ?? list.find((v) => v.default) ?? list[0] ?? null
 function listVoices() {
   const list = spoken()
@@ -103,6 +152,8 @@ function paint() {
   button.textContent = player.playing ? t('pause') : player.waiting ? t('hearAnswer') : t('play')
   const listen = $('[data-play]')
   if (listen && player.lesson) listen.textContent = player.playing ? t('pause') : player.index > 0 ? t('keepListening') : t('listen')
+  const part = then.value === 'part' ? partOf(player.index).from : -1
+  for (const button of $$('.only-part')) button.setAttribute('aria-pressed', String(Number($('.say', button.parentElement).dataset.i) === part))
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = player.playing ? 'playing' : 'paused'
 }
 
@@ -127,6 +178,7 @@ function waitForAnswer() {
 function play(i = player.index) {
   halt()
   if (!player.chunks.length) return
+  setVolume(true)
   if (player.waiting || i !== player.index) reveal(i)
   player.waiting = false
   player.playing = true
@@ -135,7 +187,7 @@ function play(i = player.index) {
   document.body.classList.add('has-player')
   const at = Math.min(Math.max(i, 0), player.chunks.length - 1)
   mark(at)
-  say(t(player.mode === 'recorded' ? 'playing' : player.mode === 'live' ? 'playingLive' : 'playingBrowser'))
+  say(playingNow())
   if (player.mode === 'recorded') playRecording(at)
   else playSentences(at)
   if ('mediaSession' in navigator && 'MediaMetadata' in window) {
@@ -177,7 +229,10 @@ audio.addEventListener('timeupdate', () => {
   const now = audio.currentTime
   let i = player.index
   if (asksHere(i) && now >= cue(i + 1) - 0.95) return waitForAnswer()
-  while (i + 1 < player.chunks.length && now >= cue(i + 1) - 0.05) i++
+  while (i + 1 < player.chunks.length && now >= cue(i + 1) - 0.05) {
+    if (endsPart(i)) return again(partOf(i).from)
+    i++
+  }
   if (i !== player.index) mark(i)
 })
 audio.addEventListener('ended', () => { if (player.playing && player.mode === 'recorded') finished() })
@@ -203,6 +258,7 @@ async function playSentences(from) {
     }
     if (run !== player.run) return
     if (asksHere(i)) return waitForAnswer()
+    if (endsPart(i)) return again(partOf(i).from)
     await new Promise((done) => setTimeout(done, isQuestion(i) && !isQuestion(i + 1) ? 900 : 220))
   }
   if (run === player.run) finished()
@@ -219,7 +275,7 @@ function liveClip(i) {
 function playClip(blob, run) {
   return new Promise((done, failed) => {
     const url = URL.createObjectURL(blob), clip = new Audio(url)
-    const set = () => { clip.playbackRate = Number(speed.value); clip.volume = loudness() }
+    const set = () => { clip.playbackRate = Number(speed.value); clip.volume = Math.min(1, loudness()) }
     set()
     const stop = setInterval(() => { if (run !== player.run) { clip.pause(); end(done) } else set() }, 80)
     const end = (settle) => { clearInterval(stop); URL.revokeObjectURL(url); settle() }
@@ -236,7 +292,16 @@ function sayAgain() {
   if (player.playing && player.mode === 'browser') sayTimer = setTimeout(() => sayRest?.(), 150)
 }
 
-function speak(text) {
+// Between these brackets is Japanese, and that needs a voice that knows it.
+async function speak(text) {
+  const run = player.run
+  for (const [n, part] of text.split(/⟨([^⟩]+)⟩/).entries()) {
+    if (run !== player.run) return
+    if (/[\p{L}\p{N}]/u.test(part)) await speakPart(n % 2 ? part.replace(/\([^)]+\)/g, '') : part, n % 2 ? 'ja' : language)
+  }
+}
+
+function speakPart(text, tongue) {
   const run = player.run
   return new Promise((done, failed) => {
     if (!('speechSynthesis' in window)) return failed()
@@ -244,11 +309,11 @@ function speak(text) {
     const end = (settle) => { if (sayRest === rest) sayRest = null; settle() }
     const start = () => {
       const line = current = new SpeechSynthesisUtterance(text.slice(at)), from = at
-      const voices = spoken()
+      const voices = spoken(tongue)
       line.voice = voices.find((v) => v.voiceURI === voice.value) ?? bestVoice(voices)
-      line.lang = line.voice?.lang ?? (language === 'en' ? 'en-GB' : language)
+      line.lang = line.voice?.lang ?? { en: 'en-GB', ja: 'ja-JP' }[tongue] ?? tongue
       line.rate = Number(speed.value)
-      line.volume = loudness()
+      line.volume = Math.min(1, loudness()) // A browser's own voice goes no louder than this.
       line.onboundary = (event) => { if (current === line && event.name !== 'sentence') at = from + event.charIndex }
       line.onend = () => { if (current === line) end(done) }
       line.onerror = (event) => { if (current === line) end(['canceled', 'interrupted'].includes(event.error) ? done : failed) }
@@ -270,6 +335,8 @@ async function finished() {
   const done = new Set(store.get('done', []))
   store.set('done', [...done.add(player.lesson)])
   const here = list.findIndex((l) => l.path === player.lesson)
+  if (then.value === 'lesson') return again(0)
+  if (then.value === 'part') return again(partOf(player.index).from)
   const pool = then.value === 'course' ? list.filter((l) => l.course === list[here].course) : list
   if (then.value === 'stop' || here < 0) { halt(); player.index = 0; mark(0, false); say(t('finished')); return paint() }
   // A lesson that does not load is passed, so listening never stops on one broken page.
@@ -283,14 +350,15 @@ async function finished() {
 const actions = {
   toggle: () => player.playing ? pause() : play(),
   back: () => play(Math.max(0, player.index - 1)),
-  forward: () => player.index + 1 < player.chunks.length ? play(player.index + 1) : finished(),
+  forward: () => endsPart(player.index) ? again(partOf(player.index).from) : player.index + 1 < player.chunks.length ? play(player.index + 1) : finished(),
 }
 bar.addEventListener('click', (event) => actions[event.target.closest('[data-do]')?.dataset.do]?.())
 seek.addEventListener('change', () => player.playing ? play(Number(seek.value)) : mark(Number(seek.value), false))
 speed.addEventListener('change', () => { store.set('speed', Number(speed.value)); audio.playbackRate = audio.defaultPlaybackRate = Number(speed.value); sayAgain() })
-volume.addEventListener('input', () => { store.set('volume', loudness()); audio.volume = loudness(); sayAgain() })
+volume.addEventListener('input', () => { store.set('volume', loudness()); setVolume(true); if (heard !== Math.min(1, loudness())) { heard = Math.min(1, loudness()); sayAgain() } })
+let heard = Math.min(1, loudness())
 voice.addEventListener('change', () => { store.set('voice', voice.value); if (player.playing) play() })
-then.addEventListener('change', () => store.set('then', then.value))
+then.addEventListener('change', () => setThen(then.value))
 if ('mediaSession' in navigator) {
   for (const [name, run] of [['play', () => play()], ['pause', pause], ['previoustrack', actions.back], ['nexttrack', actions.forward]]) {
     try { navigator.mediaSession.setActionHandler(name, run) } catch { /* not every browser knows every action */ }
@@ -371,6 +439,12 @@ function setup() {
   player.chunks = $$('.say', main)
   listVoices()
   player.waiting = false
+  for (const heading of $$('.lesson h2', main)) {
+    if (!$('.say', heading)) continue
+    const only = el('button', { type: 'button', className: 'only-part', textContent: t('onlyPart'), title: t('partHelp') })
+    only.setAttribute('aria-label', t('onlyThis', { name: heading.textContent }))
+    heading.append(only)
+  }
   const place = store.get('place', null)
   player.index = savedIndex(place)
   bar.hidden = !player.lesson
@@ -438,7 +512,14 @@ document.addEventListener('click', (event) => {
     const link = event.target.closest('a[data-play]')
     if (!link) return actions.toggle()
     event.preventDefault()
+    if (link.dataset.then) setThen(link.dataset.then)
     return void go(new URL(link.href), { listen: !link.matches('#continue') }).then((ok) => { if (ok && link.matches('#continue')) play() })
+  }
+  const only = event.target.closest('.only-part')
+  if (only) {
+    if (only.getAttribute('aria-pressed') === 'true') return setThen('all')
+    setThen('part')
+    return play(Number($('.say', only.parentElement).dataset.i))
   }
   if (event.target.closest('#answer-first')) return answerFirst(!store.get('answerFirst', false))
   const shown = event.target.closest('.show-answer')
@@ -486,7 +567,7 @@ async function find() {
   if (!hits.length) return box.replaceChildren(el('li', { textContent: t('nothing') }))
   box.replaceChildren(...hits.map(({ section }) => {
     const at = Math.max(0, section.text.toLowerCase().indexOf(query[0]) - 40)
-    return el('li', {}, el('a', { href: new URL(section.url, site).href }, el('strong', { textContent: section.heading || section.lesson }), el('small', { textContent: section.heading ? section.lesson : t('lesson') }), el('span', { textContent: `${at ? '…' : ''}${section.text.slice(at, at + 130).trim()}…` })))
+    return el('li', {}, el('a', { href: new URL(section.url, site).href }, el('strong', { textContent: section.heading || section.lesson }), el('small', { textContent: section.heading ? section.lesson : t('inLesson') }), el('span', { textContent: `${at ? '…' : ''}${section.text.slice(at, at + 130).trim()}…` })))
   }))
 }
 $('#query').addEventListener('input', find)

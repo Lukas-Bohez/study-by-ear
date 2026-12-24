@@ -1,7 +1,7 @@
 {
   "name": "study-by-ear",
   "version": "1.0.0",
-  "description": "Free web development lessons that read themselves aloud. A static site with recorded lessons, live highlighting and quizzes.",
+  "description": "Free web development and Japanese lessons that read themselves aloud. A static site with recorded lessons, live highlighting and quizzes.",
   "license": "MIT",
   "author": "Lukas Bohez",
   "homepage": "https://quizthespire.com/",

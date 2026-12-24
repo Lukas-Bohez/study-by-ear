@@ -1,7 +1,7 @@
 {
   "name": "Study by Ear",
   "short_name": "Study by Ear",
-  "description": "Web development lessons that read themselves aloud",
+  "description": "Web development and Japanese lessons that read themselves aloud",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

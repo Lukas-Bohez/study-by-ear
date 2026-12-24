@@ -25,6 +25,14 @@ You cannot record? Send the text anyway. A lesson without an up-to-date recordin
 ! Why the right answer is right
 ```
 
+## Japanese in a lesson
+
+- `{食(た)べます|tabemasu}` is Japanese, with the reading behind the kanji and the sound in Latin letters. The page shows the reading above the kanji, and the Japanese voice says it.
+- `{は|wa|わ}` has a third part for a word that is not said the way it is written.
+- `@ {水(みず)|mizu} Water.` is a phrase to repeat. The voice gives the meaning, then the phrase slowly and at normal speed, with a silence after each.
+
+A test compares the Latin letters with the reading, in every lesson.
+
 ## Add a language
 
 Add it to `LANGUAGES` in `scripts/lessons.mjs`, translate `content/strings.json`, and make a folder in `content/` with the lessons, `courses.json` and `home.html`. Its pronunciation goes in a file next to `scripts/speech-nl.mjs`.

@@ -5,10 +5,18 @@ import { speakCodeNl, speakLabelNl, speakTermsNl } from './speech-nl.mjs'
 const VOICES = { en: { code: speakCode, terms: speakTerms, label: (text) => text }, nl: { code: speakCodeNl, terms: speakTermsNl, label: speakLabelNl } }
 
 export const escapeHtml = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+export const plain = (text) => text.replace(/`([^`]+)`(?:\{[^}]+\})?/g, '$1').replace(/\{([^{}|]+)\|([^{}|]+)(?:\|[^{}|]+)?\}/g, (_, japanese, romaji) => `${written(japanese)} (${romaji})`).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*+/g, '')
 export const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-// `code`{how to say it} | `code` | [text](url) | **bold** | *italic*
-const INLINE = /`([^`]+)`(?:\{([^}]+)\})?|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g
+// `code`{how to say it} | `code` | [text](url) | **bold** | *italic* | {日本(にほん)|nihon} | {は|wa|わ}
+const INLINE = /`([^`]+)`(?:\{([^}]+)\})?|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*|\{([^{}|]+)\|([^{}|]+)(?:\|([^{}|]+))?\}/g
+
+// Japanese is written with its reading behind the kanji. The page shows that above them.
+const READING = /([\p{Script=Han}々]+)\(([\p{Script=Hiragana}ー]+)\)/gu
+export const written = (japanese) => japanese.replace(READING, '$1')
+export const reading = (japanese) => japanese.replace(READING, '$2')
+// In spoken text these brackets hold what the Japanese voice says.
+export const JAPANESE = /⟨([^⟩]+)⟩/
 
 function walk(text, plain, token) {
   let out = '', last = 0
@@ -20,7 +28,8 @@ function walk(text, plain, token) {
 }
 
 export function inlineHtml(text) {
-  return walk(text, escapeHtml, ([, code, , label, url, bold, italic]) => {
+  return walk(text, escapeHtml, ([, code, , label, url, bold, italic, japanese, romaji]) => {
+    if (japanese) return `<span class="ja" lang="ja">${escapeHtml(japanese).replace(READING, '<ruby>$1<rp>(</rp><rt>$2</rt><rp>)</rp></ruby>')}</span> <span class="romaji" lang="ja-Latn">${escapeHtml(romaji)}</span>`
     if (code) return `<code>${escapeHtml(code)}</code>`
     if (label) return `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`
     return bold ? `<strong>${inlineHtml(bold)}</strong>` : `<em>${inlineHtml(italic)}</em>`
@@ -29,8 +38,8 @@ export function inlineHtml(text) {
 
 export function spoken(text, language = 'en') {
   const { code: sayCode, terms, label: sayLabel } = VOICES[language]
-  const raw = walk(text, terms, ([, code, say, label, , bold, italic]) =>
-    code ? say ? sayLabel(say) : terms(sayCode(code)) : spoken(label ?? bold ?? italic, language))
+  const raw = walk(text, terms, ([, code, say, label, , bold, italic, japanese, , aloud]) =>
+    japanese ? `⟨${aloud ?? japanese}⟩` : code ? say ? sayLabel(say) : terms(sayCode(code)) : spoken(label ?? bold ?? italic, language))
   return raw.replace(/\s+/g, ' ').replace(/ ([.,:;?!])/g, '$1').trim()
 }
 
@@ -93,14 +102,19 @@ export function parseLesson(source) {
     } else if (line.startsWith('# ')) lesson.title = line.slice(2).trim()
     else if (line.startsWith('> ')) lesson.summary = line.slice(2).trim()
     else if (line.startsWith('## ')) lesson.blocks.push({ type: 'heading', text: line.slice(3).trim() })
-    else if (/^(- |\d+\. )/.test(line)) {
+    else if (line.startsWith('@ ')) {
+      const items = []
+      for (; lines[i]?.startsWith('@ '); i++) items.push(lines[i].slice(2).trim())
+      i--
+      lesson.blocks.push({ type: 'phrases', items })
+    } else if (/^(- |\d+\. )/.test(line)) {
       const ordered = /^\d/.test(line), items = []
       for (; i < lines.length && /^(- |\d+\. )/.test(lines[i]); i++) items.push(lines[i].replace(/^(- |\d+\. )/, ''))
       i--
       lesson.blocks.push({ type: 'list', ordered, items })
     } else {
       let text = line.trim()
-      while (lines[i + 1]?.trim() && !/^(#|>|```|- |\d+\. )/.test(lines[i + 1])) text += ` ${lines[++i].trim()}`
+      while (lines[i + 1]?.trim() && !/^(#|>|```|- |@ |\d+\. )/.test(lines[i + 1])) text += ` ${lines[++i].trim()}`
       const question = text.match(/^\*\*Q\.\*\* (.+)$/)
       const asked = lesson.blocks.at(-1)?.type === 'question'
       lesson.blocks.push(question ? { type: 'question', text: question[1] } : { type: asked ? 'answer' : 'paragraph', text })
@@ -116,6 +130,7 @@ export function script(lesson, language = 'en') {
   for (const block of lesson.blocks) {
     if (block.type === 'code') continue
     if (block.type === 'heading') said.push({ kind: 'heading', text: block.text })
+    else if (block.type === 'phrases') block.items.forEach((text, n) => said.push({ kind: 'phrase', text, first: true, last: true, item: n }))
     else for (const [n, part] of (block.type === 'list' ? block.items : [block.text]).entries()) {
       const parts = chunks(part)
       parts.forEach((text, i) => said.push({ kind: block.type, text, first: i === 0, last: i === parts.length - 1, item: n }))
@@ -123,6 +138,8 @@ export function script(lesson, language = 'en') {
   }
   return said.map((chunk) => {
     const say = spoken(chunk.text, language)
+    // What it means, then the phrase twice: slowly, and as people say it. The recorder leaves room to repeat it.
+    if (chunk.kind === 'phrase') return { ...chunk, say: say.replace(/^(⟨[^⟩]+⟩) (.+)$/, '$2 $1 $1') }
     return { ...chunk, say: /[.?!:]$/.test(say) ? say : `${say}.` }
   })
 }

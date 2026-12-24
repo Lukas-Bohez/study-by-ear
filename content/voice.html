@@ -9,7 +9,7 @@
 <button type="button" class="primary" id="talk-go" disabled>Read aloud</button>
 <label>Voice <select id="talk-voice"></select></label>
 <label>Speed <select id="talk-speed"></select></label>
-<label class="volume">Volume <input type="range" id="talk-volume" min="0" max="100" step="5"></label>
+<label class="volume">Volume <input type="range" id="talk-volume" min="0" max="100" step="10"> <output id="talk-percent"></output></label>
 </div>
 <progress id="talk-progress" aria-label="Download" hidden></progress>
 <p id="talk-status" role="status">The first time, this downloads the voice ({{size}} MB). After that it also works offline.</p>

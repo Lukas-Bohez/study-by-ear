@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFil
 import { createHash } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { LANGUAGES, loadCourses, recording, root } from './lessons.mjs'
-import { escapeHtml, inlineHtml, slugify } from './markdown.mjs'
+import { escapeHtml, inlineHtml, plain, slugify } from './markdown.mjs'
 
 const NAME = 'Study by Ear'
 const REPO = 'https://github.com/Lukas-Bohez/study-by-ear'
@@ -18,7 +18,7 @@ const minutes = (seconds) => Math.max(1, Math.round(seconds / 60))
 // Without a recording, assume the pace of the recorded voice: about 150 words a minute.
 const length = (lesson) => lesson.audio?.duration ?? lesson.script.reduce((n, c) => n + c.say.split(' ').length, 0) / 2.5
 
-const assets = ['app.js', 'style.css', 'voice/page.js', 'voice/voice.js', 'voice/stretch.js', 'voice/worker.js', 'voice/engine.js']
+const assets = ['app.js', 'style.css', 'voice/page.js', 'voice/voice.js', 'voice/stretch.js', 'voice/louder.js', 'voice/worker.js', 'voice/engine.js']
 const version = createHash('sha256').update(assets.map((f) => readFileSync(join(root, 'site', f))).join('')).digest('hex').slice(0, 8)
 
 // `base` leads to the pages of this language, `top` to the root of the site with the files every language shares.
@@ -59,7 +59,7 @@ function page({ language = 'en', title, description, base, here = '', body, attr
 <main id="main" tabindex="-1" data-base="${base}" data-top="${top}"${attributes}>
 ${body}
 </main>
-<footer class="foot"><p>${fill(t.foot, { ccby: '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>', author: '<a href="https://quizthespire.com/LukasBohez/">Lukas Bohez</a>', pocket: '<a href="https://github.com/kyutai-labs/pocket-tts">Pocket TTS</a>' })}</p></footer>
+<footer class="foot"><p>${fill(t.foot, { ccby: '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>', author: '<a href="https://quizthespire.com/LukasBohez/">Lukas Bohez</a>', pocket: '<a href="https://github.com/kyutai-labs/pocket-tts">Pocket TTS</a>', kokoro: '<a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a>' })}</p></footer>
 </body>
 </html>
 `
@@ -82,6 +82,7 @@ function lessonBody(lesson, index, lessons) {
   const blocks = lesson.blocks.map((block) => {
     if (block.type === 'code') return `<figure class="code"><figcaption>${escapeHtml(block.lang || 'text')}</figcaption><pre tabindex="0"><code>${escapeHtml(block.code)}</code></pre></figure>`
     if (block.type === 'heading') return `<h2 id="${slugify(block.text)}">${take()}</h2>`
+    if (block.type === 'phrases') return `<ul class="phrases">${block.items.map(() => `<li>${take()}</li>`).join('')}</ul>`
     if (block.type === 'list') {
       const tag = block.ordered ? 'ol' : 'ul'
       return `<${tag}>${block.items.map(() => `<li>${run(rest)}</li>`).join('')}</${tag}>`
@@ -125,8 +126,6 @@ writeFileSync(join(dist, 'voice', 'index.html'), page({
   body: readFileSync(join(root, 'content', 'voice.html'), 'utf8').replace('{{size}}', Math.round(size / 1e6)),
 }))
 
-const plain = (text) => text.replace(/`([^`]+)`(?:\{[^}]+\})?/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*+/g, '')
-
 const everything = []
 let contentHash = ''
 for (const [language, { folder }] of Object.entries(LANGUAGES)) {
@@ -162,6 +161,7 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
     .replace('{{courses}}', courses.map((course) => `<section class="course" id="${course.id}">
 <h2>${escapeHtml(course.title)}</h2>
 <p>${escapeHtml(course.about)}</p>
+<p class="actions"><a class="only" href="${lessons.find((l) => l.course === course.id).path}" data-play data-then="course">${t.onlyCourse}</a></p>
 <ol>${lessons.filter((l) => l.course === course.id).map((l) => `<li><a href="${l.path}" data-path="${l.path}"><span>${escapeHtml(l.title)}</span><small>${minutes(length(l))} min</small></a></li>`).join('')}</ol>
 </section>`).join('\n'))
   writeFileSync(join(out, 'index.html'), page({ language, title: `${NAME} · ${t.tagline}`, description: t.siteDescription, base: './', body: home }))
@@ -171,7 +171,7 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
     const sections = [{ url: lesson.path, lesson: lesson.title, heading: '', text: plain(lesson.summary) }]
     for (const block of lesson.blocks) {
       if (block.type === 'heading') sections.push({ url: `${lesson.path}#${slugify(block.text)}`, lesson: lesson.title, heading: plain(block.text), text: '' })
-      else sections.at(-1).text += ` ${block.type === 'code' ? block.code.replace(/\s+/g, ' ') : plain(block.type === 'list' ? block.items.join(' ') : block.text)}`
+      else sections.at(-1).text += ` ${block.type === 'code' ? block.code.replace(/\s+/g, ' ') : plain(block.items?.join(' ') ?? block.text)}`
     }
     return sections
   })))
@@ -181,7 +181,7 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
   console.log(`${LANGUAGES[language].name}: ${lessons.length} lessons, ${Math.round(total / 60)} minutes, ${recorded} recorded`)
 }
 
-const shell = [`app.js?${version}`, `style.css?${version}`, 'icon.svg', 'manifest.webmanifest', 'voice/', 'voice/page.js', 'voice/voice.js', 'voice/stretch.js', 'voice/worker.js', 'voice/engine.js', './', 'search.json', 'lessons.json', ...everything.filter((l) => l.language === 'en').map((l) => l.path)]
+const shell = [`app.js?${version}`, `style.css?${version}`, 'icon.svg', 'manifest.webmanifest', 'voice/', 'voice/page.js', 'voice/voice.js', 'voice/stretch.js', 'voice/louder.js', 'voice/worker.js', 'voice/engine.js', './', 'search.json', 'lessons.json', ...everything.filter((l) => l.language === 'en').map((l) => l.path)]
 const worker = readFileSync(join(root, 'site', 'sw.js'), 'utf8')
 const contentVersion = createHash('sha256').update(version + contentHash).digest('hex').slice(0, 10)
 writeFileSync(join(dist, 'sw.js'), worker.replace("'__VERSION__'", JSON.stringify(contentVersion)).replace("['__SHELL__']", JSON.stringify(shell)))

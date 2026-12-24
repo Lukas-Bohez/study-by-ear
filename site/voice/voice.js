@@ -7,6 +7,7 @@
 // The first use downloads the model (about 28 MB). It is kept, so later visits work without a connection.
 // The text never leaves the device.
 
+import { louder } from './louder.js'
 import { Stretch } from './stretch.js'
 
 export const VOICES = [
@@ -48,9 +49,7 @@ export class Player {
 
   constructor(sampleRate, { speed = 1, volume = 1, context = new AudioContext() } = {}) {
     this.#context = context
-    this.#gain = context.createGain()
-    this.#gain.connect(context.destination)
-    this.#gain.gain.value = volume
+    this.#gain = louder(context, volume)
     this.#speed = speed
     if (sampleRate) this.sampleRate = sampleRate
     this.finished = new Promise((done) => { this.#done = done })
@@ -59,7 +58,8 @@ export class Player {
   set sampleRate(rate) { this.#stretch ??= new Stretch(rate) }
   set speed(value) { this.#speed = value }
   get speed() { return this.#speed }
-  set volume(value) { this.#gain.gain.setTargetAtTime(value, this.#context.currentTime, 0.02) }
+  /** 1 is as it was made, up to 8 is louder. */
+  set volume(value) { this.#gain.volume = value }
 
   push(samples) { this.#stretch.push(samples) }
   end() { this.#stretch?.end(); if (!this.#playing) this.start() }
@@ -86,7 +86,7 @@ export class Player {
       parts.forEach((part, i) => buffer.copyToChannel(part, 0, i * size))
       const source = this.#context.createBufferSource()
       source.buffer = buffer
-      source.connect(this.#gain)
+      source.connect(this.#gain.input)
       this.#at = Math.max(this.#at, this.#context.currentTime + 0.04)
       source.start(this.#at)
       this.#at += buffer.duration

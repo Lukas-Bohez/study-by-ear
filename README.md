@@ -1,8 +1,10 @@
 # Study by Ear
 
-Free web development lessons that read themselves aloud. Press play once and keep listening: the text lights up while you hear it, and the next lesson starts by itself.
+Free lessons that read themselves aloud: web development, and Japanese for beginners. Press play once and keep listening: the text lights up while you hear it, and the next lesson starts by itself.
 
-- **26 lessons in three courses:** interaction design, full stack development and back-end development.
+- **34 lessons in four courses:** interaction design, full stack development, back-end development, and Japanese for beginners.
+- **Listen only to what you need.** One course, one lesson or one part of a lesson, on repeat.
+- **Japanese in a second, Japanese voice,** also made by a computer. You hear every phrase slowly and at normal speed, with a silence to say it back.
 - **English by default, Dutch with one click.** The lesson continues at the same paragraph.
 - **Answer first.** The voice waits after every question until you ask for the answer.
 - **A quiz after every lesson,** with the reason behind each answer.
@@ -38,11 +40,21 @@ npm run voice           # records what changed
 npm run voice -- nl/    # only the Dutch lessons
 ```
 
+The Japanese comes from another voice, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), which runs in Python:
+
+```sh
+python3 -m venv kokoro && kokoro/bin/pip install kokoro-onnx 'misaki[ja]'
+# put kokoro-v1.0.onnx and voices-v1.0.bin from the kokoro-onnx releases in one folder
+JAPANESE_TTS=kokoro/bin/python KOKORO=path/to/that/folder npm run voice -- japanese
+```
+
 Everything happens on your own computer, without a graphics card. Settings are environment variables:
 
 | Name | Meaning |
 | --- | --- |
 | `POCKET_TTS` | Path to the program, if it is not on your PATH. Without it, `uvx pocket-tts` is tried too. |
+| `JAPANESE_TTS` | The Python that has `kokoro-onnx` and `misaki[ja]`. Only for lessons with Japanese in them. |
+| `KOKORO` | The folder with the Kokoro model and its voices. |
 | `FFMPEG` | Command for ffmpeg, for example `wsl ffmpeg`. |
 | `VOICE_WORKERS` | How many sentences are recorded at the same time. |
 

@@ -1,5 +1,6 @@
 [
   { "id": "interaction-design", "title": "Interaction Design", "about": "Van het probleem van een gebruiker tot een interface die duidelijk, toegankelijk en prettig is, gebouwd met moderne CSS en React." },
   { "id": "full-stack", "title": "Full Stack Development", "about": "Eén functie door elke laag: Vue, GraphQL, NestJS, MongoDB, rechten, realtime en Docker." },
-  { "id": "back-end", "title": "Back-End Development", "about": "Services in .NET: API’s, databases, snelheid, tests, GraphQL, gRPC, SignalR en beveiliging." }
+  { "id": "back-end", "title": "Back-End Development", "about": "Services in .NET: API’s, databases, snelheid, tests, GraphQL, gRPC, SignalR en beveiliging." },
+  { "id": "japanese", "title": "Japans voor beginners", "about": "Spreken vanaf de eerste les. Een Japanse stem zegt elke zin traag en op gewone snelheid, en geeft je tijd om hem na te zeggen." }
 ]

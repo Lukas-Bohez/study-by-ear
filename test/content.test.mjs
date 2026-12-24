@@ -38,6 +38,7 @@ test('every example belongs to a lesson and points to a file that exists', () =>
 for (const language of Object.keys(LANGUAGES).filter((id) => id !== 'en')) test(`the lessons in ${language} have the same shape as in English`, () => {
   const shape = (lesson) => ({
     path: lesson.path,
+    japanese: JSON.stringify([lesson.blocks, lesson.quiz]).match(/\{[^{}|"]+\|[^{}"]+\}/g),
     blocks: lesson.blocks.map((b) => b.type === 'code' ? b.code : `${b.type}${b.items?.length ?? ''}`),
     quiz: lesson.quiz.map((q) => q.options.length),
   })

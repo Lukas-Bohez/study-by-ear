@@ -80,7 +80,7 @@ export function plausible(text, pcm) {
   return seconds > count * 0.17 && seconds < 3 + count * 0.85
 }
 
-async function say(upstream, voice, text, signal = AbortSignal.timeout(90_000)) {
+async function say(upstream, voice, text, signal = AbortSignal.timeout(600_000)) {
   let pcm
   for (let attempt = 0; attempt < 4; attempt++) {
     const response = await fetch(`${upstream}/tts`, { method: 'POST', body: new URLSearchParams({ text, voice_url: voice }), signal })
