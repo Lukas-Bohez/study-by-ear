@@ -80,11 +80,14 @@ const isQuestion = (i) => Boolean(player.chunks[i]?.closest('.question'))
 const asksHere = (i) => store.get('answerFirst', false) && isQuestion(i) && !isQuestion(i + 1)
 
 // A part runs from one heading to the next. Listening to one part means that its last sentence leads back to its first.
-const opens = (i) => i === 0 || Boolean(player.chunks[i]?.closest('.lesson h2'))
+// The title and the introduction are no part: from there you hear on into the first one, and that one is repeated.
+const opens = (i) => Boolean(player.chunks[i]?.closest('.lesson h2'))
 function partOf(i) {
-  let from = i, to = i + 1
+  const last = player.chunks.length
+  let from = i, to
   while (from > 0 && !opens(from)) from--
-  while (to < player.chunks.length && !opens(to)) to++
+  if (!opens(from)) from = Math.max(0, player.chunks.findIndex((_, n) => opens(n)))
+  for (to = from + 1; to < last && !opens(to);) to++
   return { from, to }
 }
 const endsPart = (i) => then.value === 'part' && i + 1 === partOf(i).to
