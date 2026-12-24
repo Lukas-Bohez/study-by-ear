@@ -357,6 +357,8 @@ function setup() {
       }).catch(() => { again.hidden = true })
     }
   }
+  // These are off in the HTML: a click before the script is there would do nothing.
+  for (const button of $$('button[data-play], #answer-first', main)) button.disabled = false
   if ($('.talk', main)) voicePage().then((page) => { if (main.isConnected) page.start() })
   paint()
 }

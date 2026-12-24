@@ -101,7 +101,7 @@ function lessonBody(lesson, index, lessons) {
 <p class="crumb"><a href="${base}#${lesson.course}">${escapeHtml(lesson.courseTitle)}</a> · ${minutes(length(lesson))} min</p>
 <h1>${title}</h1>
 <p class="summary">${summary}</p>
-<div class="actions"><button type="button" class="primary" data-play>${t.app.listen}</button><button type="button" id="answer-first" aria-pressed="false">${t.app.answerFirst}</button></div>
+<div class="actions"><button type="button" class="primary" data-play disabled>${t.app.listen}</button><button type="button" id="answer-first" aria-pressed="false" disabled>${t.app.answerFirst}</button></div>
 ${blocks}
 ${tryIt}
 ${quiz}

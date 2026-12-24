@@ -40,6 +40,7 @@ export function start() {
       if (speech === mine) idle(`That did not work: ${error.message}`)
     }
   })
+  button.disabled = false // Off in the HTML: a click before this point would do nothing.
 }
 
 export const stop = () => speech?.stop()
