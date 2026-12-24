@@ -1,0 +1,14 @@
+{
+  "tu es": {"lead": "Bonjour !", "speed": 0.8},
+  "tu": {"lead": "Bonjour !", "speed": 0.8},
+  "un thé avec du lait": {"lead": "Bonjour ! Alors,", "speed": 0.85},
+  "l'eau": {"lead": "", "speed": 1.05},
+  "mon ami": {"lead": "", "speed": 0.8},
+  "mes parents": {"lead": "", "speed": 1.05},
+  "vingt-deux": {"lead": "", "speed": 1.05},
+  "vingt heures": {"lead": "", "speed": 1.05},
+  "à gauche": {"lead": "", "speed": 1.05},
+  "le menu": {"lead": "", "speed": 1.05},
+  "Quelle cuisson?": {"lead": "Bonjour !", "speed": 0.8},
+  "à point": {"lead": "", "speed": 1.05}
+}
