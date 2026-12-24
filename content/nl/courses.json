@@ -1,6 +1,6 @@
 [
   {
-    "id": "french", "title": "Frans voor beginners", "speaks": "fr", "level": "Beginner",
+    "id": "french", "title": "Frans voor beginners", "group": "languages", "speaks": "fr", "level": "Beginner",
     "about": "Spreken vanaf de eerste les. Een Franse stem zegt elke zin traag en op gewone snelheid, en geeft je tijd om hem na te zeggen.",
     "search": "Frans leren door te luisteren: gratis audiocursus",
     "description": "Een gratis cursus Frans die je met je oren volgt. Twaalf korte lessen, elke zin traag en op gewone snelheid. Zonder account en zonder reclame.",
@@ -13,7 +13,7 @@
     ]
   },
   {
-    "id": "japanese", "title": "Japans voor beginners", "speaks": "ja", "level": "Beginner",
+    "id": "japanese", "title": "Japans voor beginners", "group": "languages", "speaks": "ja", "level": "Beginner",
     "about": "Spreken vanaf de eerste les. Een Japanse stem zegt elke zin traag en op gewone snelheid, en geeft je tijd om hem na te zeggen.",
     "search": "Japans leren door te luisteren: gratis audiocursus",
     "description": "Een gratis cursus Japans die je met je oren volgt. Twaalf korte lessen, elke zin traag en op gewone snelheid, in Japans schrift en in onze letters.",
@@ -26,7 +26,33 @@
     ]
   },
   {
-    "id": "web-basics", "title": "Webontwikkeling vanaf nul", "level": "Beginner",
+    "id": "kanji", "title": "Kanji: hoe ze werken", "group": "languages", "speaks": "ja", "level": "Beginner",
+    "about": "Hoe Japanse tekens gebouwd zijn, waarom één teken twee klanken heeft, en de populaire kanji op straat, op menukaarten en in anime.",
+    "search": "Hoe kanji werken: populaire kanji voor beginners, met geluid",
+    "description": "Een gratis cursus kanji met geluid. Leer hoe de tekens gebouwd zijn, waarom ze twee lezingen hebben, en meer dan honderd populaire kanjiwoorden van borden, menukaarten en anime.",
+    "learn": ["De tekeningen en delen in een kanji zien", "Weten wanneer je welke van de twee klanken gebruikt", "Getallen, prijzen en de dagen van de week lezen", "De uitgang, het toilet en een open restaurant vinden", "Een menukaart lezen: vlees, vis, rijst en thee", "De titels van bekende films en reeksen uit elkaar halen"],
+    "phraseList": {"title": "{n} populaire kanjiwoorden met geluid", "description": "Hoor en oefen {n} populaire kanjiwoorden met hun lezing: natuur, getallen, dagen, borden, eten, manga en filmtitels. Gratis kaartjes, zonder account."},
+    "faq": [
+      ["Kun je kanji leren met een audiocursus?", "De redenen en de klanken wel. Voor de vormen heb je je ogen nodig, dus elk teken staat op de pagina met de lezing erboven. Luister eerst, kijk dan, en schrijf het daarna enkele keren."],
+      ["Hoeveel kanji heb ik nodig?", "Japan heeft een lijst van 2.136 kanji voor dagelijks gebruik. Met de eerste honderd vind je al je weg in een station, een winkel en een restaurant."],
+      ["Moet ik eerst Japans kennen?", "Nee, maar Japans voor beginners helpt bij de klanken. Je kunt beide cursussen naast elkaar volgen."],
+      ["Welke anime gebruiken jullie als voorbeeld?", "Bekende titels voor een breed publiek, zoals Spirited Away, Your Name en Demon Slayer."]
+    ]
+  },
+  {
+    "id": "python", "title": "Python voor beginners", "group": "code", "level": "Beginner",
+    "about": "Je eerste programma’s in Python: keuzes, lussen, lijsten, functies, bestanden en pakketten, en op het einde een hulpmiddel dat je echt gebruikt.",
+    "search": "Python leren door te luisteren: gratis cursus voor beginners",
+    "description": "Acht gratis audiolessen over Python voor wie nog nooit programmeerde: variabelen, if, lussen, lijsten, functies, bestanden en pakketten. Luister eerst, probeer dan de code.",
+    "learn": ["Een programma schrijven dat vraagt en antwoordt", "Een programma laten kiezen en herhalen", "Dingen bewaren in lijsten en dictionaries", "Een probleem opdelen in functies", "Bestanden lezen en schrijven, en fouten opvangen", "Een script bouwen dat je downloads ordent"],
+    "faq": [
+      ["Kan ik Python leren zonder computer bij de hand?", "De ideeën leer je door te luisteren. De code staat op de pagina, dus probeer ze daarna uit. Python werkt op elke computer, en ook in de browser."],
+      ["Welke versie van Python is dit?", "Python 3. Alles in de cursus werkt met elke versie die nog updates krijgt."],
+      ["Wat komt er na deze cursus?", "AI-agents bouwen gebruikt dezelfde Python. Webontwikkeling vanaf nul toont hoe een website werkt."]
+    ]
+  },
+  {
+    "id": "web-basics", "title": "Webontwikkeling vanaf nul", "group": "code", "level": "Beginner",
     "about": "Wat er gebeurt als je een pagina opent, en daarna elk onderdeel ervan: HTML, CSS, JavaScript, Git en een eerste database. Voorkennis is niet nodig.",
     "search": "Webontwikkeling leren vanaf nul: gratis audiocursus",
     "description": "Acht gratis audiolessen die HTML, CSS, JavaScript, Git en SQL in gewone woorden uitleggen. Voor wie nog niets kent. Luister onderweg, lees de code later.",
@@ -38,7 +64,53 @@
     ]
   },
   {
-    "id": "interaction-design", "title": "Interaction Design", "level": "Gevorderd",
+    "id": "ai-agents", "title": "AI-agents bouwen", "group": "code", "level": "Gevorderd",
+    "about": "Hoe een taalmodel een programma wordt dat dingen doet: de lus, tools, context, MCP, veiligheid en tests.",
+    "search": "AI-agents bouwen: gratis audiocursus over tools, MCP en evals",
+    "description": "Zes gratis audiolessen over AI-agents bouwen: de lus, tools, context, het Model Context Protocol, prompt injection, testen en kosten. Met code in Python.",
+    "learn": ["Uitleggen wat een agent is, en wanneer je er geen nodig hebt", "Tools schrijven die een model goed gebruikt", "Beslissen wat het model te zien krijgt", "Apps verbinden met het Model Context Protocol", "Een agent beschermen tegen verborgen bevelen", "Meten of het werkt, en wat het kost"],
+    "faq": [
+      ["Heb ik voor deze cursus een bepaald AI-model nodig?", "Nee. De ideeën en de code werken met elk model dat tools kan gebruiken."],
+      ["Moet ik kunnen programmeren?", "Een beetje Python helpt. Python voor beginners volstaat om de voorbeelden te volgen."],
+      ["Is deze cursus actueel?", "Hij gaat over wat niet elke maand verandert: de lus, tools, context en veiligheid. Zoek de exacte vorm van een bibliotheek op in haar eigen documentatie."]
+    ]
+  },
+  {
+    "id": "history", "title": "Wereldgeschiedenis", "group": "world", "level": "Beginner",
+    "about": "Van de eerste boeren tot de val van de Berlijnse Muur, en hoe we dat weten. Acht verhalen, elk met een raadsel om op te lossen.",
+    "search": "Wereldgeschiedenis om te beluisteren: acht gratis lessen",
+    "description": "Wereldgeschiedenis in acht gratis audiolessen: de eerste steden, Grieken en Romeinen, de middeleeuwen, 1492, de revoluties, twee wereldoorlogen en de Koude Oorlog.",
+    "learn": ["Een bron ondervragen als een historicus", "Uitleggen waarom mensen begonnen te boeren en te schrijven", "De middeleeuwen buiten Europa zien", "Begrijpen wat 1492 aan beide kanten betekende", "Revoluties, fabrieken en rechten verbinden", "Oorzaken en vonken onderscheiden bij de wereldoorlogen"],
+    "faq": [
+      ["Is dit de hele geschiedenis van de wereld?", "Nee, dat kan niemand in acht lessen. Het is een lijn om je aan vast te houden, zodat je weet waar een nieuw verhaal thuishoort."],
+      ["Gaat de cursus alleen over Europa?", "Nee. Bagdad, China, Mexico, Haïti, India en Congo hebben er allemaal hun plaats in."],
+      ["Is het geschikt voor kinderen?", "Vanaf ongeveer twaalf jaar. De lessen over slavernij en de wereldoorlogen zijn eerlijk over wat er gebeurde, zonder details die nodeloos choqueren."]
+    ]
+  },
+  {
+    "id": "geography", "title": "Aardrijkskunde: waarom daar?", "group": "world", "level": "Beginner",
+    "about": "Waarom er woestijnen zijn, waarom steden liggen waar ze liggen en waarom grenzen recht zijn. De kaart, uitgelegd.",
+    "search": "Aardrijkskunde uitgelegd: gratis audiolessen voor iedereen",
+    "description": "Zes gratis audiolessen over aardrijkskunde: kaarten, seizoenen en wind, rivieren en ijs, steden, grenzen en wereldhandel. Je leert waarom dingen liggen waar ze liggen.",
+    "learn": ["Elke plaats vinden met twee getallen", "Seizoenen, passaatwinden en de moesson uitleggen", "Aan een dal zien wie het maakte", "Op de kaart lezen waarom een stad er ligt", "Weten hoe grenzen getekend zijn", "Een ontbijt de wereld rond volgen"],
+    "faq": [
+      ["Moet ik hoofdsteden uit het hoofd leren?", "Nee. Deze cursus gaat over waarom. Weet je eenmaal waarom een stad ergens ligt, dan onthoud je ze vanzelf."],
+      ["Kan ik dit voor school gebruiken?", "Ja. De onderwerpen zijn die van het secundair onderwijs, en elke les eindigt met vragen en een quiz."]
+    ]
+  },
+  {
+    "id": "geology", "title": "Geologie: stenen en tijd", "group": "world", "level": "Beginner",
+    "about": "Raap een steen op en lees zijn verhaal. Gesteenten, platen, vulkanen, aardbevingen, fossielen en de schatten in de grond.",
+    "search": "Geologie voor beginners: gesteenten, vulkanen en diepe tijd",
+    "description": "Zes gratis audiolessen over geologie: een steen lezen, waarom continenten bewegen, vulkanen, aardbevingen, fossielen en hoe goud, diamant en zout ontstonden.",
+    "learn": ["De drie soorten gesteente herkennen", "Uitleggen waarom continenten bewegen", "Weten waarom de ene vulkaan vloeit en de andere ontploft", "Magnitude begrijpen, en weten wat te doen bij een beving", "De leeftijd van de aarde in één jaar zetten", "Een mineraal testen met een nagel en een tegel"],
+    "faq": [
+      ["Kun je over stenen leren door te luisteren?", "Heel goed, want elke steen is een verhaal. Raap er daarna een op en zoek de drie tekens uit de eerste les."],
+      ["Heb ik gereedschap nodig?", "Een vingernagel, een stalen spijker en een ongeglazuurde tegel volstaan om te beginnen."]
+    ]
+  },
+  {
+    "id": "interaction-design", "title": "Interaction Design", "group": "deeper", "level": "Gevorderd",
     "about": "Van het probleem van een gebruiker tot een interface die duidelijk, toegankelijk en prettig is, gebouwd met moderne CSS en React.",
     "search": "Interaction design leren: gratis audiolessen over UX, CSS en React",
     "description": "Acht gratis audiolessen over interaction design: van het probleem van een gebruiker tot toegankelijke interfaces, moderne CSS, beweging, grafieken en React.",
@@ -49,7 +121,7 @@
     ]
   },
   {
-    "id": "full-stack", "title": "Full Stack Development", "level": "Gevorderd",
+    "id": "full-stack", "title": "Full Stack Development", "group": "deeper", "level": "Gevorderd",
     "about": "Eén functie door elke laag: Vue, GraphQL, NestJS, MongoDB, rechten, realtime en Docker.",
     "search": "Full stack leren: Vue, GraphQL, NestJS en MongoDB met je oren",
     "description": "Negen gratis audiolessen die één functie door elke laag volgen: Vue, Pinia, GraphQL, NestJS, MongoDB, logins, realtime, Docker en pipelines.",
@@ -60,7 +132,7 @@
     ]
   },
   {
-    "id": "back-end", "title": "Back-End Development", "level": "Gevorderd",
+    "id": "back-end", "title": "Back-End Development", "group": "deeper", "level": "Gevorderd",
     "about": "Services in .NET: API’s, databases, snelheid, tests, GraphQL, gRPC, SignalR en beveiliging.",
     "search": "Back-end leren in .NET: gratis audiolessen over API’s en beveiliging",
     "description": "Negen gratis audiolessen over back-end in .NET: minimal API’s, Entity Framework, caching, tests, GraphQL, gRPC, SignalR en beveiliging.",

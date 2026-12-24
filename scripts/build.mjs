@@ -145,7 +145,8 @@ const taste = (courses, top) => TASTE.map(([id, words]) => {
   return phraseCard(lesson.phrases.find(said), lesson, top)
 }).join('')
 
-const phraseTitle = (course, language) => fill(strings[language].phraseTitle, { n: course.phrases.length, language: strings[language].tongues[course.speaks] })
+// A course may say itself what its phrase list is about.
+const phraseTitle = (course, language) => fill(course.phraseList?.title ?? strings[language].phraseTitle, { n: course.phrases.length, language: strings[language].tongues[course.speaks] })
 
 function phraseBody(course, language) {
   const t = strings[language]
@@ -242,7 +243,7 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
     const name = phraseTitle(course, language)
     put(`${course.id}/phrases/`, last)
     mkdirSync(join(out, course.id, 'phrases'), { recursive: true })
-    writeFileSync(join(out, course.id, 'phrases', 'index.html'), page({ language, title: titled(name), description: fill(t.phraseDescription, { n: course.phrases.length, language: t.tongues[course.speaks] }), base: '../../', here: `${course.id}/phrases/`, card: course.card, data: phrasePageData(course, name, base), body: phraseBody(course, language) }))
+    writeFileSync(join(out, course.id, 'phrases', 'index.html'), page({ language, title: titled(name), description: fill(course.phraseList?.description ?? t.phraseDescription, { n: course.phrases.length, language: t.tongues[course.speaks] }), base: '../../', here: `${course.id}/phrases/`, card: course.card, data: phrasePageData(course, name, base), body: phraseBody(course, language) }))
   }
 
   const total = lessons.reduce((sum, lesson) => sum + length(lesson), 0)
@@ -252,13 +253,16 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
     .replaceAll('{{first}}', lessons[0].path)
     .replace('{{taste}}', taste(courses, folder ? '../' : ''))
     .replaceAll('{{root}}', folder ? '../' : './')
-    .replace('{{courses}}', courses.map((course) => `<section class="course" id="${course.id}">
-<h2><a href="${course.id}/">${escapeHtml(course.title)}</a></h2>
+    .replace('{{courses}}', Object.entries(t.groups).map(([group, name]) => `<h2 class="group" id="${group}">${name}</h2>
+<div class="courses">
+${courses.filter((c) => c.group === group).map((course) => `<section class="course" id="${course.id}">
+<h3><a href="${course.id}/">${escapeHtml(course.title)}</a></h3>
 <p>${escapeHtml(course.about)}</p>
 <p class="actions"><a class="only" href="${course.lessons[0].path}" data-play data-then="course">${t.onlyCourse}</a>${course.speaks ? `<a href="${course.id}/phrases/">${t.practise}</a>` : ''}</p>
 <details><summary>${fill(t.size, { n: course.lessons.length, minutes: minutes(course.seconds) })}<span class="count"></span></summary>
 <ol>${course.lessons.map((l) => `<li><a href="${l.path}" data-path="${l.path}"><span>${escapeHtml(l.title)}</span><small>${minutes(length(l))} min</small></a></li>`).join('')}</ol></details>
-</section>`).join('\n'))
+</section>`).join('\n')}
+</div>`).join('\n'))
   put('', lessons.map((l) => l.when.last).sort().at(-1))
   writeFileSync(join(out, 'index.html'), page({ language, title: `${t.tagline} · ${NAME}`, description: t.siteDescription, base: './', data: homeData(courses, language, base, t.siteDescription), body: home }))
   writeFileSync(join(out, '404.html'), page({ language, title: `${t.notFound} · ${NAME}`, description: t.notFoundTitle, base: './', noindex: true, body: `<article class="lesson"><h1>${t.notFoundTitle}</h1><p>${fill(t.notFoundText, { link: `<a href="./">${t.notFoundLink}</a>` })}</p></article>` }))

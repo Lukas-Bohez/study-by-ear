@@ -1,7 +1,7 @@
 {
   "name": "study-by-ear",
   "version": "1.0.0",
-  "description": "Free French, Japanese and web development courses that you follow by listening. A static site with recorded lessons, live highlighting, phrase cards and quizzes.",
+  "description": "Free courses that you follow by listening: French, Japanese, kanji, Python, web development, AI agents, history, geography and geology. A static site with recorded lessons, live highlighting, phrase cards and quizzes.",
   "license": "MIT",
   "author": "Lukas Bohez",
   "homepage": "https://quizthespire.com/learn/",

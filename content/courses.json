@@ -1,6 +1,6 @@
 [
   {
-    "id": "french", "title": "French for Beginners", "speaks": "fr", "level": "Beginner",
+    "id": "french", "title": "French for Beginners", "group": "languages", "speaks": "fr", "level": "Beginner",
     "about": "Speak from the first lesson. A French voice says every phrase slowly and at normal speed, and leaves you time to repeat it.",
     "search": "Learn French by listening: free audio course for beginners",
     "description": "A free French course you follow with your ears. Twelve short lessons with every phrase spoken slowly and at normal speed. No account and no ads.",
@@ -13,7 +13,7 @@
     ]
   },
   {
-    "id": "japanese", "title": "Japanese for Beginners", "speaks": "ja", "level": "Beginner",
+    "id": "japanese", "title": "Japanese for Beginners", "group": "languages", "speaks": "ja", "level": "Beginner",
     "about": "Speak from the first lesson. A Japanese voice says every phrase slowly and at normal speed, and leaves you time to repeat it.",
     "search": "Learn Japanese by listening: free audio course for beginners",
     "description": "A free Japanese course you follow with your ears. Twelve short lessons with every phrase spoken slowly and at normal speed, in Japanese writing and in our letters.",
@@ -26,7 +26,33 @@
     ]
   },
   {
-    "id": "web-basics", "title": "Web Development from Zero", "level": "Beginner",
+    "id": "kanji", "title": "Kanji: How They Work", "group": "languages", "speaks": "ja", "level": "Beginner",
+    "about": "How Japanese signs are built, why one sign has two sounds, and the popular kanji on streets, menus and in anime.",
+    "search": "How kanji work: popular kanji for beginners, with audio",
+    "description": "A free kanji course with sound. Learn how the signs are built, why they have two readings, and more than a hundred popular kanji words from street signs, menus and anime.",
+    "learn": ["See the pictures and parts inside a kanji", "Know when to use which of the two sounds", "Read numbers, prices and the days of the week", "Find the exit, the toilet and an open restaurant", "Read a menu: meat, fish, rice and tea", "Take the titles of famous films and series apart"],
+    "phraseList": {"title": "{n} popular kanji words with sound", "description": "Hear and practise {n} popular kanji words with their reading: nature, numbers, days, signs, food, manga and film titles. Free cards, no account."},
+    "faq": [
+      ["Can you learn kanji with an audio course?", "The reasons and the sounds, yes. For the shapes you need your eyes, so every sign stands on the page with its reading above it. Listen first, then look, then write it a few times."],
+      ["How many kanji do I need?", "Japan lists 2,136 kanji for daily use. With the first hundred you can already find your way in a station, a shop and a restaurant."],
+      ["Do I need to know Japanese first?", "No, but Japanese for Beginners helps with the sounds. You can follow both courses side by side."],
+      ["Which anime do you use as examples?", "Well-known titles for a wide audience, such as Spirited Away, Your Name and Demon Slayer."]
+    ]
+  },
+  {
+    "id": "python", "title": "Python for Beginners", "group": "code", "level": "Beginner",
+    "about": "Your first programs in Python: choices, loops, lists, functions, files and packages, and at the end a tool that you really use.",
+    "search": "Learn Python by listening: free course for beginners",
+    "description": "Eight free audio lessons on Python for complete beginners: variables, if, loops, lists, functions, files and packages. Listen first, then try the code.",
+    "learn": ["Write a program that asks and answers", "Let a program choose and repeat", "Keep things in lists and dictionaries", "Split a problem into functions", "Read and write files, and handle errors", "Build a script that tidies your downloads"],
+    "faq": [
+      ["Can I learn Python without a computer at hand?", "You learn the ideas by listening. The code stands on the page, so try it afterwards. Python runs on every computer, and also in the browser."],
+      ["Which version of Python is this?", "Python 3. Everything in the course works with every version that still gets updates."],
+      ["What comes after this course?", "Building AI Agents uses the same Python. Web Development from Zero shows how a website works."]
+    ]
+  },
+  {
+    "id": "web-basics", "title": "Web Development from Zero", "group": "code", "level": "Beginner",
     "about": "What happens when you open a page, and then every part of it: HTML, CSS, JavaScript, Git and a first database. No experience needed.",
     "search": "Learn web development from zero: a free audio course",
     "description": "Eight free audio lessons that explain HTML, CSS, JavaScript, Git and SQL in plain words. For complete beginners. Listen while you walk, read the code later.",
@@ -38,7 +64,53 @@
     ]
   },
   {
-    "id": "interaction-design", "title": "Interaction Design", "level": "Intermediate",
+    "id": "ai-agents", "title": "Building AI Agents", "group": "code", "level": "Intermediate",
+    "about": "How a language model becomes a program that does things: the loop, tools, context, MCP, safety and tests.",
+    "search": "Building AI agents: free audio course on tools, MCP and evals",
+    "description": "Six free audio lessons on building AI agents: the agent loop, tools, context, the Model Context Protocol, prompt injection, testing and costs. With code in Python.",
+    "learn": ["Explain what an agent is, and when you do not need one", "Write tools that a model uses well", "Decide what the model gets to see", "Connect apps with the Model Context Protocol", "Protect an agent against hidden orders", "Measure whether it works, and what it costs"],
+    "faq": [
+      ["Do I need a certain AI model for this course?", "No. The ideas and the code work with every model that can use tools."],
+      ["Do I have to know how to program?", "A little Python helps. Python for Beginners is enough to follow the examples."],
+      ["Is this course up to date?", "It is about what does not change every month: the loop, tools, context and safety. For the exact form of a library, look in its own documentation."]
+    ]
+  },
+  {
+    "id": "history", "title": "World History", "group": "world", "level": "Beginner",
+    "about": "From the first farmers to the fall of the Berlin Wall, and how we know it. Eight stories, each with a riddle to solve.",
+    "search": "World history podcast course: eight free audio lessons",
+    "description": "World history in eight free audio lessons: the first cities, Greece and Rome, the Middle Ages, 1492, the revolutions, two world wars and the Cold War.",
+    "learn": ["Question a source like a historian", "Explain why people began to farm and write", "See the Middle Ages beyond Europe", "Understand what 1492 meant on both sides", "Connect revolutions, factories and rights", "Tell causes from sparks in the world wars"],
+    "faq": [
+      ["Is this the whole history of the world?", "No, nobody can do that in eight lessons. It is a line to hold on to, so that you know where a new story belongs."],
+      ["Is the course only about Europe?", "No. Baghdad, China, Mexico, Haiti, India and Congo all have their place in it."],
+      ["Is it suitable for children?", "From about twelve years on. The lessons on slavery and the world wars are honest about what happened, without details that shock for no reason."]
+    ]
+  },
+  {
+    "id": "geography", "title": "Geography: Why There?", "group": "world", "level": "Beginner",
+    "about": "Why there are deserts, why cities lie where they lie and why borders are straight. The map, explained.",
+    "search": "Geography explained: free audio lessons for everybody",
+    "description": "Six free audio lessons on geography: maps, seasons and wind, rivers and ice, cities, borders and world trade. You learn why things are where they are.",
+    "learn": ["Find any place with two numbers", "Explain seasons, trade winds and the monsoon", "See in a valley who made it", "Read on the map why a city lies there", "Know how borders were drawn", "Follow a breakfast around the world"],
+    "faq": [
+      ["Do I have to learn capitals by heart?", "No. This course is about why. Once you know why a city lies somewhere, you remember it by itself."],
+      ["Can I use this for school?", "Yes. The subjects are those of secondary school, and every lesson ends with questions and a quiz."]
+    ]
+  },
+  {
+    "id": "geology", "title": "Geology: Rocks and Time", "group": "world", "level": "Beginner",
+    "about": "Pick up a stone and read its story. Rocks, plates, volcanoes, earthquakes, fossils and the treasures in the ground.",
+    "search": "Geology for beginners: rocks, volcanoes and deep time",
+    "description": "Six free audio lessons on geology: how to read a stone, why continents move, volcanoes, earthquakes, fossils and how gold, diamonds and salt were made.",
+    "learn": ["Recognise the three kinds of rock", "Explain why continents move", "Know why one volcano flows and another explodes", "Understand magnitude, and what to do in a quake", "Put the age of the earth into one year", "Test a mineral with a nail and a tile"],
+    "faq": [
+      ["Can you learn about rocks by listening?", "Very well, because every stone is a story. After that, pick one up and look for the three signs from the first lesson."],
+      ["Do I need tools?", "A fingernail, a steel nail and an unglazed tile are enough to begin."]
+    ]
+  },
+  {
+    "id": "interaction-design", "title": "Interaction Design", "group": "deeper", "level": "Intermediate",
     "about": "From a user’s problem to an interface that is clear, accessible and pleasant to use, built with modern CSS and React.",
     "search": "Interaction design course: free audio lessons on UX, CSS and React",
     "description": "Eight free audio lessons on interaction design: from the problem of a user to accessible interfaces, modern CSS, motion, charts and React.",
@@ -49,7 +121,7 @@
     ]
   },
   {
-    "id": "full-stack", "title": "Full Stack Development", "level": "Intermediate",
+    "id": "full-stack", "title": "Full Stack Development", "group": "deeper", "level": "Intermediate",
     "about": "One feature through every layer: Vue, GraphQL, NestJS, MongoDB, permissions, real time and Docker.",
     "search": "Full stack course: Vue, GraphQL, NestJS and MongoDB by ear",
     "description": "Nine free audio lessons that follow one feature through every layer: Vue, Pinia, GraphQL, NestJS, MongoDB, logins, real time, Docker and pipelines.",
@@ -60,7 +132,7 @@
     ]
   },
   {
-    "id": "back-end", "title": "Back-End Development", "level": "Intermediate",
+    "id": "back-end", "title": "Back-End Development", "group": "deeper", "level": "Intermediate",
     "about": "Services in .NET: APIs, databases, speed, tests, GraphQL, gRPC, SignalR and security.",
     "search": "Back-end course in .NET: free audio lessons on APIs and security",
     "description": "Nine free audio lessons on back-end development in .NET: minimal APIs, Entity Framework, caching, tests, GraphQL, gRPC, SignalR and security.",
