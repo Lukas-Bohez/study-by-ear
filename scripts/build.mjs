@@ -18,7 +18,7 @@ const minutes = (seconds) => Math.max(1, Math.round(seconds / 60))
 // Without a recording, assume the pace of the recorded voice: about 150 words a minute.
 const length = (lesson) => lesson.audio?.duration ?? lesson.script.reduce((n, c) => n + c.say.split(' ').length, 0) / 2.5
 
-const assets = ['app.js', 'style.css', 'voice/page.js', 'voice/voice.js', 'voice/worker.js', 'voice/engine.js']
+const assets = ['app.js', 'style.css', 'voice/page.js', 'voice/voice.js', 'voice/stretch.js', 'voice/worker.js', 'voice/engine.js']
 const version = createHash('sha256').update(assets.map((f) => readFileSync(join(root, 'site', f))).join('')).digest('hex').slice(0, 8)
 
 // `base` leads to the pages of this language, `top` to the root of the site with the files every language shares.
@@ -181,7 +181,7 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
   console.log(`${LANGUAGES[language].name}: ${lessons.length} lessons, ${Math.round(total / 60)} minutes, ${recorded} recorded`)
 }
 
-const shell = [`app.js?${version}`, `style.css?${version}`, 'icon.svg', 'manifest.webmanifest', 'voice/', 'voice/page.js', 'voice/voice.js', 'voice/worker.js', 'voice/engine.js', './', 'search.json', 'lessons.json', ...everything.filter((l) => l.language === 'en').map((l) => l.path)]
+const shell = [`app.js?${version}`, `style.css?${version}`, 'icon.svg', 'manifest.webmanifest', 'voice/', 'voice/page.js', 'voice/voice.js', 'voice/stretch.js', 'voice/worker.js', 'voice/engine.js', './', 'search.json', 'lessons.json', ...everything.filter((l) => l.language === 'en').map((l) => l.path)]
 const worker = readFileSync(join(root, 'site', 'sw.js'), 'utf8')
 const contentVersion = createHash('sha256').update(version + contentHash).digest('hex').slice(0, 10)
 writeFileSync(join(dist, 'sw.js'), worker.replace("'__VERSION__'", JSON.stringify(contentVersion)).replace("['__SHELL__']", JSON.stringify(shell)))

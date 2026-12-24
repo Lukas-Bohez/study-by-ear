@@ -9,7 +9,7 @@
     "notFound": "Not found", "notFoundTitle": "This page does not exist", "notFoundText": "Search for the subject, or go back to the {link}.", "notFoundLink": "list of lessons",
     "app": {
       "player": "Player", "place": "Place in the lesson", "back": "Back", "backLabel": "Previous sentence", "skipOne": "Skip", "skipLabel": "Next sentence",
-      "speed": "Speed", "voice": "Voice", "recorded": "Recorded", "browser": "Browser", "then": "Then", "all": "Keep going", "course": "This course", "stop": "Stop",
+      "speed": "Speed", "volume": "Volume", "voice": "Voice", "recorded": "Recorded", "browser": "Browser", "then": "Then", "all": "Keep going", "course": "This course", "stop": "Stop",
       "sentence": "Sentence {n} of {all}", "play": "Play", "pause": "Pause", "hearAnswer": "Hear the answer", "listen": "Listen", "keepListening": "Keep listening",
       "paused": "Paused", "answerFirstStatus": "Answer it yourself first", "playing": "Playing", "playingLive": "Playing with Pocket TTS", "playingBrowser": "Playing with your browser’s voice",
       "pressPlay": "Press Play to continue", "recordingFailed": "The recording did not load. Your browser’s voice takes over", "cannotSpeak": "This browser cannot read aloud",
@@ -30,7 +30,7 @@
     "notFound": "Niet gevonden", "notFoundTitle": "Deze pagina bestaat niet", "notFoundText": "Zoek op het onderwerp, of ga terug naar de {link}.", "notFoundLink": "lijst met lessen",
     "app": {
       "player": "Speler", "place": "Plaats in de les", "back": "Terug", "backLabel": "Vorige zin", "skipOne": "Verder", "skipLabel": "Volgende zin",
-      "speed": "Snelheid", "voice": "Stem", "recorded": "Opname", "browser": "Browser", "then": "Daarna", "all": "Doorgaan", "course": "Dit vak", "stop": "Stoppen",
+      "speed": "Snelheid", "volume": "Volume", "voice": "Stem", "recorded": "Opname", "browser": "Browser", "then": "Daarna", "all": "Doorgaan", "course": "Dit vak", "stop": "Stoppen",
       "sentence": "Zin {n} van {all}", "play": "Afspelen", "pause": "Pauze", "hearAnswer": "Hoor het antwoord", "listen": "Luisteren", "keepListening": "Verder luisteren",
       "paused": "Gepauzeerd", "answerFirstStatus": "Antwoord eerst zelf", "playing": "Speelt af", "playingLive": "Speelt af met Pocket TTS", "playingBrowser": "Speelt af met de stem van je browser",
       "pressPlay": "Druk op Afspelen om verder te gaan", "recordingFailed": "De opname laadde niet. De stem van je browser neemt over", "cannotSpeak": "Deze browser kan niet voorlezen",

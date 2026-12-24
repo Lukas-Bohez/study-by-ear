@@ -8,11 +8,13 @@
 <div class="actions">
 <button type="button" class="primary" id="talk-go" disabled>Read aloud</button>
 <label>Voice <select id="talk-voice"></select></label>
+<label>Speed <select id="talk-speed"></select></label>
+<label class="volume">Volume <input type="range" id="talk-volume" min="0" max="100" step="5"></label>
 </div>
 <progress id="talk-progress" aria-label="Download" hidden></progress>
 <p id="talk-status" role="status">The first time, this downloads the voice ({{size}} MB). After that it also works offline.</p>
 </div>
-<div id="talk-result" hidden><audio id="talk-again" controls aria-label="Hear it again"></audio><a id="talk-save" download="speech.wav">Save as WAV</a></div>
+<div id="talk-result" hidden><button type="button" id="talk-again">Hear it again</button><a id="talk-save" href="#" download="speech.wav">Save as WAV</a><small>The file gets the speed you chose.</small></div>
 <h2>What you may do with it</h2>
 <p>Use the sound in your own videos, lessons and apps, also commercial ones. Name the model, “Pocket TTS by Kyutai”, and the voice. Do not use it to pretend that a real person said something, to mislead people or to harass anyone.</p>
 <h2>Put it on your own site</h2>
@@ -20,7 +22,11 @@
 <figure class="code"><figcaption>js</figcaption><pre tabindex="0"><code>import { Voice } from './voice/voice.js'
 
 const voice = new Voice()
-button.onclick = () => voice.speak('Hello from your own browser.')</code></pre></figure>
+let speech
+button.onclick = () => { speech = voice.speak('Hello from your own browser.', { speed: 1.25, volume: 0.8 }) }
+
+// Both can change while it reads:
+slider.oninput = () => { speech.volume = slider.value / 100 }</code></pre></figure>
 <h2>Credits</h2>
 <p><a href="https://github.com/kyutai-labs/pocket-tts">Pocket TTS</a> is made by Kyutai, and its model is shared under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This page uses the English version with 18 million parameters, made smaller for the web. It runs on <a href="https://github.com/gradium-ai/xn-ptts">xn-ptts</a> by Gradium. All <a href="LICENSES.txt">licences in full</a> travel with the folder.</p>
 <ul>

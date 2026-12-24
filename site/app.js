@@ -37,13 +37,18 @@ bar.innerHTML = `
 <button type="button" data-do="forward" aria-label="${t('skipLabel')}">${t('skipOne')}</button>
 <p class="now"><strong></strong><span role="status"></span></p>
 <label>${t('speed')} <select id="speed">${[0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2].map((v) => `<option value="${v}">${v}×</option>`).join('')}</select></label>
-<label>${t('voice')} <select id="voice"><option value="auto">${t('recorded')}</option><option value="browser">${t('browser')}</option></select></label>
+<label class="volume">${t('volume')} <input type="range" id="volume" min="0" max="100" step="5"></label>
+<label>${t('voice')} <select id="voice"></select></label>
 <label>${t('then')} <select id="then"><option value="all">${t('all')}</option><option value="course">${t('course')}</option><option value="stop">${t('stop')}</option></select></label>
 </div>`
 document.body.append(bar)
-const seek = $('#seek'), speed = $('#speed'), voice = $('#voice'), then = $('#then')
+const seek = $('#seek'), speed = $('#speed'), voice = $('#voice'), then = $('#then'), volume = $('#volume')
 speed.value = String(store.get('speed', 1))
-voice.value = store.get('voice', 'auto')
+volume.value = String(Math.round(store.get('volume', 1) * 100))
+const loudness = () => Number(volume.value) / 100
+audio.volume = loudness()
+// Some phones leave the volume to their own buttons. A slider that does nothing has no place there.
+{ const probe = new Audio(); probe.volume = 0.5; volume.parentElement.hidden = probe.volume !== 0.5 }
 then.value = store.get('then', 'all')
 if (!speed.value) speed.value = '1'
 
@@ -52,10 +57,21 @@ const cue = (i) => Number(player.chunks[i]?.dataset.t)
 const isQuestion = (i) => Boolean(player.chunks[i]?.closest('.question'))
 const asksHere = (i) => store.get('answerFirst', false) && isQuestion(i) && !isQuestion(i + 1)
 
-function pickMode() {
-  if (voice.value === 'browser') return 'browser'
-  return $('#main').dataset.audio ? 'recorded' : local && language === 'en' && player.liveVoice ? 'live' : 'browser'
+const recorded = () => $('#main').dataset.audio ? 'recorded' : local && language === 'en' && player.liveVoice ? 'live' : null
+const pickMode = () => voice.value === 'auto' && recorded() || 'browser'
+
+// The browser's own voices, by name, and only those that speak this language. No voice, no choice.
+const spoken = () => 'speechSynthesis' in window ? speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(language)) : []
+const bestVoice = (list) => list.find((v) => /natural/i.test(v.name)) ?? list.find((v) => v.default) ?? list[0] ?? null
+function listVoices() {
+  const list = spoken()
+  voice.replaceChildren(...(recorded() || !list.length ? [new Option(t('recorded'), 'auto')] : []), ...list.map((v) => new Option(v.name.replace(/^(Microsoft|Google) | Online.*$/g, ''), v.voiceURI)))
+  // "browser" is what an earlier version kept.
+  const chosen = store.get('voice', 'auto')
+  voice.value = chosen === 'browser' ? bestVoice(list)?.voiceURI ?? 'auto' : chosen
+  if (voice.selectedIndex < 0) voice.value = recorded() || !list.length ? 'auto' : bestVoice(list).voiceURI
 }
+if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', listVoices)
 
 // Both languages have the same blocks but not the same sentences, so a block is the place they share.
 const BLOCK = 'h1, h2, p, li'
@@ -135,7 +151,7 @@ function playRecording(i) {
   const start = () => {
     if (run !== player.run) return
     audio.currentTime = cue(i)
-    audio.playbackRate = Number(speed.value)
+    audio.playbackRate = audio.defaultPlaybackRate = Number(speed.value)
     audio.play().catch((error) => {
       if (run !== player.run || error.name === 'AbortError') return
       if (error.name === 'NotAllowedError') { pause(); say(t('pressPlay')) }
@@ -203,8 +219,9 @@ function liveClip(i) {
 function playClip(blob, run) {
   return new Promise((done, failed) => {
     const url = URL.createObjectURL(blob), clip = new Audio(url)
-    clip.playbackRate = Number(speed.value)
-    const stop = setInterval(() => { if (run !== player.run) { clip.pause(); end(done) } else clip.playbackRate = Number(speed.value) }, 80)
+    const set = () => { clip.playbackRate = Number(speed.value); clip.volume = loudness() }
+    set()
+    const stop = setInterval(() => { if (run !== player.run) { clip.pause(); end(done) } else set() }, 80)
     const end = (settle) => { clearInterval(stop); URL.revokeObjectURL(url); settle() }
     clip.onended = () => end(done)
     clip.onerror = () => end(failed)
@@ -212,17 +229,39 @@ function playClip(blob, run) {
   })
 }
 
+// A browser voice takes a new speed or volume only with a new line. So the rest of the sentence is said again, from the word it is at.
+let sayRest = null, sayTimer
+function sayAgain() {
+  clearTimeout(sayTimer)
+  if (player.playing && player.mode === 'browser') sayTimer = setTimeout(() => sayRest?.(), 150)
+}
+
 function speak(text) {
+  const run = player.run
   return new Promise((done, failed) => {
     if (!('speechSynthesis' in window)) return failed()
-    const line = new SpeechSynthesisUtterance(text)
-    const voices = speechSynthesis.getVoices().filter((v) => v.lang.startsWith(language))
-    line.voice = voices.find((v) => /natural/i.test(v.name)) ?? voices.find((v) => v.default) ?? voices[0] ?? null
-    line.lang = line.voice?.lang ?? (language === 'en' ? 'en-GB' : language)
-    line.rate = Number(speed.value)
-    line.onend = done
-    line.onerror = (event) => ['canceled', 'interrupted'].includes(event.error) ? done() : failed()
-    speechSynthesis.speak(line)
+    let current = null, at = 0
+    const end = (settle) => { if (sayRest === rest) sayRest = null; settle() }
+    const start = () => {
+      const line = current = new SpeechSynthesisUtterance(text.slice(at)), from = at
+      const voices = spoken()
+      line.voice = voices.find((v) => v.voiceURI === voice.value) ?? bestVoice(voices)
+      line.lang = line.voice?.lang ?? (language === 'en' ? 'en-GB' : language)
+      line.rate = Number(speed.value)
+      line.volume = loudness()
+      line.onboundary = (event) => { if (current === line && event.name !== 'sentence') at = from + event.charIndex }
+      line.onend = () => { if (current === line) end(done) }
+      line.onerror = (event) => { if (current === line) end(['canceled', 'interrupted'].includes(event.error) ? done : failed) }
+      speechSynthesis.speak(line)
+    }
+    const rest = () => {
+      if (run !== player.run) return
+      current = null
+      speechSynthesis.cancel()
+      setTimeout(() => { if (run === player.run) start(); else end(done) }, 40) // Right after a cancel, some browsers drop a new line.
+    }
+    sayRest = rest
+    start()
   })
 }
 
@@ -248,7 +287,8 @@ const actions = {
 }
 bar.addEventListener('click', (event) => actions[event.target.closest('[data-do]')?.dataset.do]?.())
 seek.addEventListener('change', () => player.playing ? play(Number(seek.value)) : mark(Number(seek.value), false))
-speed.addEventListener('change', () => { store.set('speed', Number(speed.value)); audio.playbackRate = Number(speed.value) })
+speed.addEventListener('change', () => { store.set('speed', Number(speed.value)); audio.playbackRate = audio.defaultPlaybackRate = Number(speed.value); sayAgain() })
+volume.addEventListener('input', () => { store.set('volume', loudness()); audio.volume = loudness(); sayAgain() })
 voice.addEventListener('change', () => { store.set('voice', voice.value); if (player.playing) play() })
 then.addEventListener('change', () => store.set('then', then.value))
 if ('mediaSession' in navigator) {
@@ -329,6 +369,7 @@ function setup() {
   const main = $('#main')
   player.lesson = main.dataset.lesson ?? ''
   player.chunks = $$('.say', main)
+  listVoices()
   player.waiting = false
   const place = store.get('place', null)
   player.index = savedIndex(place)
@@ -476,5 +517,5 @@ const chosen = $(`#languages [hreflang="${store.get('language', 'en')}"]`)
 if (chosen && !player.lesson && language === 'en' && !document.referrer.startsWith(site.href)) location.replace(chosen.href)
 
 setup()
-if (local) fetch(new URL('api/voice', top)).then((r) => r.ok ? r.json() : null).then((state) => { player.liveVoice = state?.ready }).catch(() => {})
+if (local) fetch(new URL('api/voice', top)).then((r) => r.ok ? r.json() : null).then((state) => { player.liveVoice = state?.ready; listVoices() }).catch(() => {})
 if ('serviceWorker' in navigator && !local) navigator.serviceWorker.register(new URL('sw.js', top)).catch(() => {})

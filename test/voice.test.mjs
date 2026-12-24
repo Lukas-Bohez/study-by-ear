@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { headStart, toWav, VOICES } from '../site/voice/voice.js'
+import { Stretch, stretched } from '../site/voice/stretch.js'
 import { convertModel, convertVoice, readSafetensors, toBf16, toF16, toQ8, writeSafetensors } from '../voice-engine/convert.mjs'
 
 const bytes = (...numbers) => Buffer.from(new Float32Array(numbers).buffer)
@@ -64,4 +65,32 @@ test('the voices on the page exist, and half their size loses almost nothing', (
   assert.ok(Math.abs(back[0] - 1.234) < 0.005)
   assert.equal(back[1], -0.5)
   assert.equal(toBf16(bytes(1)).length, 2)
+})
+
+const tone = (hz, seconds, rate = 24000) => Float32Array.from({ length: seconds * rate }, (_, i) => Math.sin(i / rate * hz * 2 * Math.PI) * 0.5)
+const crossings = (s) => { let n = 0; for (let i = 1; i < s.length; i++) if (s[i - 1] < 0 && s[i] >= 0) n++; return n }
+
+test('another speed changes how long it takes and not how high it sounds', () => {
+  const sound = tone(180, 3)
+  assert.equal(stretched(sound, 24000, 1), sound)
+  for (const speed of [0.75, 1.3, 2]) {
+    const out = stretched(sound, 24000, speed)
+    assert.ok(Math.abs(out.length / 24000 - 3 / speed) < 0.05, `${speed}: ${out.length / 24000} seconds`)
+    const hz = crossings(out) / (out.length / 24000)
+    assert.ok(Math.abs(hz - 180) < 5, `${speed}: ${hz} Hz`)
+    let loudest = 0, step = 0
+    for (let i = 1; i < out.length - 1000; i++) { loudest = Math.max(loudest, Math.abs(out[i])); step = Math.max(step, Math.abs(out[i] - out[i - 1])) }
+    assert.ok(loudest > 0.45 && loudest < 0.52, `${speed}: peak ${loudest}`)
+    assert.ok(step < 0.06, `${speed}: a click of ${step}`)
+  }
+})
+
+test('at normal speed the sound passes through untouched, also while it is still being made', () => {
+  const sound = tone(210, 1), stretch = new Stretch(24000), out = []
+  for (let i = 0; i < sound.length; i += 1920) { stretch.push(sound.subarray(i, i + 1920)); for (let part; (part = stretch.pull(1));) out.push(...part) }
+  assert.ok(!stretch.finished && out.length < sound.length, 'it waits for more')
+  stretch.end()
+  for (let part; (part = stretch.pull(1));) out.push(...part)
+  assert.ok(stretch.finished)
+  for (let i = 0; i < sound.length; i++) assert.ok(Math.abs(out[i] - sound[i]) < 1e-6, `sample ${i}`)
 })
