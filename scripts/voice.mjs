@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { dirname, join } from 'node:path'
-import { JAPANESE_VOICE, SLOW, level, startKokoro, stretch } from './kokoro.mjs'
+import { SLOW, startKokoro } from './kokoro.mjs'
 import { GUESTS, LANGUAGES, loadCourses, recording, root } from './lessons.mjs'
 import { tongues } from './markdown.mjs'
 import { startPocket } from './pocket.mjs'
@@ -27,34 +27,32 @@ function parts(chunk) {
     ? { tongue, text, tempo: chunk.kind === 'phrase' && foreign++ === 0 ? SLOW : 1 }
     : { text: text.replace(/^[\s.,:;?!]+/, '').trim() }).filter(({ text }) => /[\p{L}\p{N}]/u.test(text))
 }
-const kana = ({ text, tempo }) => join(cache, `${createHash('sha256').update(`kokoro|${JAPANESE_VOICE}|${tempo}|${text}`).digest('hex').slice(0, 24)}.pcm`)
+const phrase = ({ tongue, text, tempo }) => join(cache, `${createHash('sha256').update(`kokoro|${GUESTS[tongue].voice}|${tempo}|${text}`).digest('hex').slice(0, 24)}.pcm`)
 
-const foreign = new Map(lessons.flatMap((l) => l.script.flatMap(parts)).filter((p) => p.tongue === 'ja' && !existsSync(kana(p))).map((p) => [kana(p), p]))
-if (foreign.size) {
-  console.log(`Japanese: ${foreign.size} new clips`)
-  const voice = startKokoro()
+for (const [tongue, { voice }] of Object.entries(GUESTS)) {
+  const foreign = new Map(lessons.flatMap((l) => l.script.flatMap(parts)).filter((p) => p.tongue === tongue && !existsSync(phrase(p))).map((p) => [phrase(p), p]))
+  if (!foreign.size) continue
+  console.log(`${voice}: ${foreign.size} new clips`)
+  const guest = startKokoro(tongue)
   try {
     for (const [file, part] of foreign) {
-      const { pcm, said } = await voice.say(part.text, part.tempo)
+      const { pcm, said } = await guest.say(part.text, part.tempo)
       writeFileSync(file, pcm)
       if (part.text !== said && !part.text.includes('(')) console.log(`${part.text} read as ${said}`)
     }
-  } finally { voice.stop() }
+  } finally { guest.stop() }
 }
 
 const clip = ({ model, voice }, text) => join(cache, `${createHash('sha256').update(`${model}|${voice}|${text}`).digest('hex').slice(0, 24)}.pcm`)
 
-// The voices take turns, because each worker keeps a whole model in memory.
-const speakers = [
-  ...Object.entries(GUESTS).map(([tongue, settings]) => ({ settings, name: settings.model, mine: lessons, theirs: (p) => p.tongue === tongue })),
-  ...Object.entries(LANGUAGES).map(([language, settings]) => ({ settings, name: settings.name, mine: lessons.filter((l) => l.language === language), theirs: (p) => !p.tongue })),
-]
-for (const { settings, name, mine, theirs } of speakers) {
-  const queue = [...new Set(mine.flatMap((l) => l.script.flatMap(parts)).filter(theirs).map((p) => p.text))].filter((text) => !existsSync(clip(settings, text)))
+// Languages take turns, because each worker keeps a whole model in memory.
+for (const [language, settings] of Object.entries(LANGUAGES)) {
+  const mine = lessons.filter((l) => l.language === language)
+  const queue = [...new Set(mine.flatMap((l) => l.script.flatMap(parts)).filter((p) => !p.tongue).map((p) => p.text))].filter((text) => !existsSync(clip(settings, text)))
   const total = queue.length
   const count = Math.min(Number(process.env.VOICE_WORKERS) || Math.max(1, Math.floor(availableParallelism() / 4)), total)
   if (!total) continue
-  console.log(`${name}: ${total} new clips, ${count} workers`)
+  console.log(`${settings.name}: ${total} new clips, ${count} workers`)
 
   // The first worker may have to download the model. The others then find it ready.
   const workers = count ? [await startPocket(settings)] : []
@@ -63,8 +61,7 @@ for (const { settings, name, mine, theirs } of speakers) {
     let done = 0
     await Promise.all(workers.map(async (worker) => {
       for (let text; (text = queue.shift());) {
-        // A loose word needs a full stop, or the voice waits for the rest of the sentence.
-        writeFileSync(clip(settings, text), await worker.say(/[.?!]$/.test(text) ? text : `${text}.`))
+        writeFileSync(clip(settings, text), await worker.say(text))
         if (++done % 50 === 0 || done === total) console.log(`${done}/${total}`)
       }
     }))
@@ -85,8 +82,6 @@ function toMp3(pcm) {
   })
 }
 
-const guest = ({ tongue, text, tempo }) => { const pcm = readFileSync(clip(GUESTS[tongue], text)); return level(tempo === 1 ? pcm : stretch(pcm, tempo)) }
-
 for (const lesson of lessons) {
   const sound = [], cues = [], phrases = {}, settings = LANGUAGES[lesson.language]
   let bytes = 0
@@ -97,7 +92,7 @@ for (const lesson of lessons) {
     cues.push(now())
     const all = parts(chunk)
     for (const [n, part] of all.entries()) {
-      const pcm = !part.tongue ? readFileSync(clip(settings, part.text)) : part.tongue === 'ja' ? readFileSync(kana(part)) : guest(part)
+      const pcm = readFileSync(part.tongue ? phrase(part) : clip(settings, part.text))
       const start = now()
       add(pcm)
       // The phrase list plays only the phrase: slowly from the first time to the second, then as people say it.

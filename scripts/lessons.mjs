@@ -6,9 +6,9 @@ import { parseLesson, script } from './markdown.mjs'
 
 export const root = fileURLToPath(new URL('..', import.meta.url))
 
-// Whoever speaks the other language in a lesson. Japanese has a program of its own, see kokoro.mjs.
-// `fastest` is the least time a word takes: French runs its words together.
-export const GUESTS = { fr: { model: 'french', voice: 'estelle', fastest: 0.1 } }
+// Who speaks the other language in a lesson, see kokoro.mjs. A new voice means a new recording.
+// Japanese keeps its voice out of the hash, because those lessons were recorded before there was a second guest.
+export const GUESTS = { ja: { voice: 'jf_tebukuro', program: 'japanese.py' }, fr: { voice: 'ff_siwis', program: 'french.py' } }
 
 // English is the default and lives at the root of the site. Another language gets its own folder everywhere.
 export const LANGUAGES = {
@@ -16,7 +16,7 @@ export const LANGUAGES = {
   nl: { name: 'Nederlands', folder: 'nl/', model: 'dutch', voice: 'daan' },
 }
 
-const guests = (said) => Object.entries(GUESTS).filter(([tongue]) => said.some((c) => c.say.includes(`⟨${tongue}:`))).map(([, { model, voice }]) => ({ model, voice }))
+const guests = (said) => Object.entries(GUESTS).filter(([tongue]) => said.some((c) => c.say.includes(`⟨${tongue}:`))).map(([, { voice }]) => voice)
 
 export function loadCourses(language = 'en') {
   const { folder, model, voice } = LANGUAGES[language]

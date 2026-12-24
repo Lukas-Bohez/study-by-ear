@@ -83,3 +83,10 @@ test('the courses are described the same way in every language', () => {
   const shape = (language) => loadCourses(language).map(({ id, speaks, learn, faq, search, description, level, title, about }) => ({ id, speaks, learn: learn.length, faq: faq.length, complete: Boolean(search && description && level && title && about) }))
   for (const language of Object.keys(LANGUAGES)) assert.deepEqual(shape(language), shape('en'))
 })
+
+test('everything the offline mode wants to keep exists', () => {
+  const [, list] = readFileSync(join(out, 'sw.js'), 'utf8').match(/SHELL = (\[.*\])/)
+  const shell = JSON.parse(list)
+  assert.ok(shell.length > 60)
+  for (const file of shell) assert.ok(exists(file.replace(/^\.\//, '').replace(/\?.*/, '')), file)
+})

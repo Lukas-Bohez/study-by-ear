@@ -44,12 +44,12 @@ npm run voice           # records what changed
 npm run voice -- nl/    # only the Dutch lessons
 ```
 
-The French comes from the French model of Pocket TTS, and needs nothing more. The Japanese comes from another voice, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), which runs in Python:
+The French and the Japanese in the lessons come from other voices, made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), which runs in Python:
 
 ```sh
 python3 -m venv kokoro && kokoro/bin/pip install kokoro-onnx 'misaki[ja]'
 # put kokoro-v1.0.onnx and voices-v1.0.bin from the kokoro-onnx releases in one folder
-JAPANESE_TTS=kokoro/bin/python KOKORO=path/to/that/folder npm run voice -- japanese
+KOKORO_PYTHON=kokoro/bin/python KOKORO=path/to/that/folder npm run voice -- french japanese
 ```
 
 `npm run cards` draws the pictures for shared links, the podcast covers and the icons again. It needs Chromium and ffmpeg.
@@ -59,7 +59,7 @@ Everything happens on your own computer, without a graphics card. Settings are e
 | Name | Meaning |
 | --- | --- |
 | `POCKET_TTS` | Path to the program, if it is not on your PATH. Without it, `uvx pocket-tts` is tried too. |
-| `JAPANESE_TTS` | The Python that has `kokoro-onnx` and `misaki[ja]`. Only for lessons with Japanese in them. |
+| `KOKORO_PYTHON` | The Python that has `kokoro-onnx`, and `misaki[ja]` for Japanese. Only for lessons with French or Japanese in them. |
 | `KOKORO` | The folder with the Kokoro model and its voices. |
 | `FFMPEG` | Command for ffmpeg, for example `wsl ffmpeg`. |
 | `CHROMIUM` | Command for Chromium, only for `npm run cards`. |
