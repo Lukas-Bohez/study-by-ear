@@ -1,8 +1,8 @@
 // The small part of Markdown the lessons use, split into chunks that can be spoken and highlighted.
 import { speakCode, speakTerms } from './speech.mjs'
-import { speakCodeNl, speakTermsNl } from './speech-nl.mjs'
+import { speakCodeNl, speakLabelNl, speakTermsNl } from './speech-nl.mjs'
 
-const VOICES = { en: { code: speakCode, terms: speakTerms }, nl: { code: speakCodeNl, terms: speakTermsNl } }
+const VOICES = { en: { code: speakCode, terms: speakTerms, label: (text) => text }, nl: { code: speakCodeNl, terms: speakTermsNl, label: speakLabelNl } }
 
 export const escapeHtml = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 export const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -28,9 +28,9 @@ export function inlineHtml(text) {
 }
 
 export function spoken(text, language = 'en') {
-  const { code: sayCode, terms } = VOICES[language]
+  const { code: sayCode, terms, label: sayLabel } = VOICES[language]
   const raw = walk(text, terms, ([, code, say, label, , bold, italic]) =>
-    code ? say ?? terms(sayCode(code)) : spoken(label ?? bold ?? italic, language))
+    code ? say ? sayLabel(say) : terms(sayCode(code)) : spoken(label ?? bold ?? italic, language))
   return raw.replace(/\s+/g, ' ').replace(/ ([.,:;?!])/g, '$1').trim()
 }
 

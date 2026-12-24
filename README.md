@@ -63,7 +63,7 @@ With `npm start`, an English lesson that has no recording yet is spoken live by 
 
 ## What was checked
 
-The whole site was tested in Chromium, on a wide screen and at phone width, from a subfolder. Speech recognition listened to all English sentences and got 0.4% of the letters different.
+The whole site was tested in Chromium, on a wide screen and at phone width, from a subfolder. Speech recognition listened to every sentence. It got 0.4% of the letters different in English and 2.8% in Dutch, where the voice has more trouble with English terms.
 
 Not tested: a real phone, Safari, Firefox and slow devices. The code examples in the lessons were not compiled.
 
