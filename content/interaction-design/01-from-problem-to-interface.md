@@ -1,4 +1,5 @@
 # From a problem to an interface
+% From user problem to prototype: how to design an interface
 > A good interface starts with a person who wants to get something done. In this lesson you follow the steps from that person to a design that a developer can build.
 
 ## Start with the person

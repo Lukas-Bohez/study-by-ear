@@ -1,16 +1,23 @@
 <div class="home">
+<div class="hero">
+<div>
 <h1>Leren terwijl je luistert</h1>
-<p class="lead">{{lessons}} gratis lessen, voorgelezen: webapps ontwerpen, bouwen en beveiligen, en je eerste Japans spreken. De tekst licht op terwijl je hem hoort, en de volgende les start vanzelf. Samen {{time}}.</p>
-<p class="actions"><a class="primary" href="{{first}}" data-play data-then="all">Alles afspelen</a><a id="continue" href="{{first}}" data-play hidden>Verder</a></p>
+<p class="lead">Gratis cursussen voor je oren. Spreek je eerste Frans of Japans, of ontdek hoe websites gemaakt worden. Druk op afspelen, steek je telefoon weg en antwoord hardop. {{lessons}} lessen, {{time}}, zonder account en zonder reclame.</p>
+<p class="actions"><a class="primary" href="#french">Kies een cursus</a><a id="continue" href="{{first}}" data-play hidden>Verder</a><span id="streak"></span></p>
+</div>
+<section class="taste" aria-labelledby="taste"><h2 id="taste">Tik er een aan en zeg hem na</h2><ul class="phrases">{{taste}}</ul></section>
+</div>
 <div class="courses">
 {{courses}}
 </div>
 <div class="notes">
-<section><h2>Zo werkt een les</h2><p>In de webvakken herken je code, beoordeel je een bewering en beslis je waar een wijziging hoort. In het Japans hoor je een zin en zeg je hem na. Daarna volgt een korte quiz.</p></section>
-<section><h2>Alleen wat je nodig hebt, op herhaling</h2><p>Kies bij een vak “Luister alleen hiernaar”, en er speelt niets anders. In een les herhaal je één stuk tot het blijft hangen.</p></section>
-<section><h2>Antwoord voor je het hoort</h2><p>Zet in een les “Laat mij eerst antwoorden” aan. De stem wacht na elke vraag tot je het antwoord vraagt.</p></section>
-<section><h2>Neem het en verander het</h2><p>Alles is open source. Voeg een Markdown-bestand toe, neem het op met een stem die op je eigen computer draait, en zet het waar je wilt.</p></section>
-<section><h2>Een echte app om in te kijken</h2><p>De ontwerplessen gebruiken StudyHub, een volledig dashboard in React, in het Engels. Klik erdoor, en lees dan hoe elk deel gemaakt is. <a href="{{root}}studyhub/" target="_blank">Open StudyHub</a></p></section>
-<section><h2>Je eigen tekst, voorgelezen</h2><p>Een Engelse stem leest ook voor wat je zelf typt. Ze draait in je browser, dus je tekst blijft bij jou. <a href="{{root}}voice/">Probeer de stem</a></p></section>
+<section><h2>Je spreekt, vanaf de eerste minuut</h2><p>In een taalcursus hoor je wat een zin betekent, en dan de zin zelf, traag en op gewone snelheid. De stilte erna is van jou: zeg hem na.</p></section>
+<section><h2>Je denkt na voor je het hoort</h2><p>Elke les stelt vragen. Zet “Laat mij eerst antwoorden” aan, en de stem wacht tot je het antwoord wilt. Daarna volgt een korte quiz.</p></section>
+<section><h2>Zinnen die op tijd terugkomen</h2><p>Oefen <a href="french/phrases/">Franse zinnen</a> of <a href="japanese/phrases/">Japanse zinnen</a> met kaartjes. Wat je miste, komt snel terug, wat je kent pas later.</p></section>
+<section><h2>Jouw tempo, jouw herhaling</h2><p>Speel één cursus en niets anders, of herhaal één stuk tot het blijft hangen. Maak de stem trager, of luider dan je telefoon toelaat.</p></section>
+<section><h2>Ook in je podcastapp</h2><p>Elke cursus is ook een podcast. Je app downloadt de lessen, en je luistert in het vliegtuig of in een tunnel. Het adres staat op de pagina van de cursus.</p></section>
+<section><h2>Van nul tot een echte app</h2><p>Na Webontwikkeling vanaf nul volgen drie diepere vakken een volledige app, van het ontwerp tot de database. <a href="{{root}}studyhub/" target="_blank">Open de voorbeeldapp (Engels)</a></p></section>
+<section><h2>Open, en van jou om te veranderen</h2><p>Lessen, code en stemmen zijn vrij te gebruiken. Voeg een tekstbestand toe, neem het op met een stem die op je eigen computer draait, en zet het waar je wilt.</p></section>
+<section><h2>Je eigen tekst, voorgelezen</h2><p>De Engelse stem leest ook voor wat je zelf typt. Ze draait in je browser, dus je tekst blijft bij jou. <a href="{{root}}voice/">Probeer de stem</a></p></section>
 </div>
 </div>

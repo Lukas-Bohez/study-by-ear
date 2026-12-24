@@ -1,4 +1,5 @@
 # GraphQL met NestJS
+% GraphQL met NestJS: resolvers, query's en mutations
 > Met GraphQL beschrijft de client het antwoord dat hij wil. In deze les lees je een schema, schrijf je een resolver, en leer je welke klasse wat doet.
 
 ## Eén adres, precieze vragen

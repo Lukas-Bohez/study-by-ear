@@ -1,4 +1,5 @@
 # Passwords, keys and input
+% API security: hashing passwords, API keys and validation
 > Everything that comes from outside can be wrong, or hostile. You learn how to store passwords, check keys, and put your defences in the right order.
 
 ## Storing passwords

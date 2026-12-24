@@ -1,10 +1,10 @@
 {
   "name": "study-by-ear",
   "version": "1.0.0",
-  "description": "Free web development and Japanese lessons that read themselves aloud. A static site with recorded lessons, live highlighting and quizzes.",
+  "description": "Free French, Japanese and web development courses that you follow by listening. A static site with recorded lessons, live highlighting, phrase cards and quizzes.",
   "license": "MIT",
   "author": "Lukas Bohez",
-  "homepage": "https://quizthespire.com/",
+  "homepage": "https://quizthespire.com/learn/",
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
@@ -12,6 +12,7 @@
     "build": "node scripts/build.mjs",
     "example": "npm --prefix examples/studyhub ci && npm --prefix examples/studyhub run build:pages",
     "voice": "node scripts/voice.mjs",
+    "cards": "node scripts/cards.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "check": "npm test && node scripts/build.mjs --strict"
   }

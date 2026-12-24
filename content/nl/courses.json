@@ -1,6 +1,73 @@
 [
-  { "id": "interaction-design", "title": "Interaction Design", "about": "Van het probleem van een gebruiker tot een interface die duidelijk, toegankelijk en prettig is, gebouwd met moderne CSS en React." },
-  { "id": "full-stack", "title": "Full Stack Development", "about": "Eén functie door elke laag: Vue, GraphQL, NestJS, MongoDB, rechten, realtime en Docker." },
-  { "id": "back-end", "title": "Back-End Development", "about": "Services in .NET: API’s, databases, snelheid, tests, GraphQL, gRPC, SignalR en beveiliging." },
-  { "id": "japanese", "title": "Japans voor beginners", "about": "Spreken vanaf de eerste les. Een Japanse stem zegt elke zin traag en op gewone snelheid, en geeft je tijd om hem na te zeggen." }
+  {
+    "id": "french", "title": "Frans voor beginners", "speaks": "fr", "level": "Beginner",
+    "about": "Spreken vanaf de eerste les. Een Franse stem zegt elke zin traag en op gewone snelheid, en geeft je tijd om hem na te zeggen.",
+    "search": "Frans leren door te luisteren: gratis audiocursus",
+    "description": "Een gratis cursus Frans die je met je oren volgt. Twaalf korte lessen, elke zin traag en op gewone snelheid. Zonder account en zonder reclame.",
+    "learn": ["Uitspreken wat je leest, met de stille letters en de klanken door je neus", "Groeten, jezelf voorstellen en kiezen tussen tu en vous", "Bestellen in een café, een restaurant en een winkel", "Getallen, prijzen, uren en de weg begrijpen", "Vertellen over vandaag, morgen en gisteren", "Een klein gesprek voeren tijdens een dag in Parijs"],
+    "faq": [
+      ["Kan ik Frans leren door alleen te luisteren?", "Je kunt zo leren verstaan en spreken, en daarvoor dient deze cursus. Je hoort een zin, je zegt hem na, en je antwoordt hardop op vragen. Voor spelling en schrijven moet je ook lezen. De volledige tekst van elke les staat op de pagina."],
+      ["Is deze cursus Frans echt gratis?", "Ja. Er is geen account, geen proefperiode en geen reclame. Je kunt de lessen ook als podcast downloaden."],
+      ["Hoe lang duurt de cursus?", "Elke les duurt ongeveer vijf tot zeven minuten. Met één les per dag en een herhaling van de vorige ben je er in twee weken door."],
+      ["Wie spreekt de Franse zinnen?", "Een Franse computerstem, door Kyutai gemaakt op basis van de opname van een echte spreker. Ze draait op onze eigen computer. De uitleg is in het Nederlands."]
+    ]
+  },
+  {
+    "id": "japanese", "title": "Japans voor beginners", "speaks": "ja", "level": "Beginner",
+    "about": "Spreken vanaf de eerste les. Een Japanse stem zegt elke zin traag en op gewone snelheid, en geeft je tijd om hem na te zeggen.",
+    "search": "Japans leren door te luisteren: gratis audiocursus",
+    "description": "Een gratis cursus Japans die je met je oren volgt. Twaalf korte lessen, elke zin traag en op gewone snelheid, in Japans schrift en in onze letters.",
+    "learn": ["De klanken van het Japans horen en maken", "Beleefd groeten, bedanken en jezelf voorstellen", "Eten bestellen, winkelen en vragen wat iets is", "Getallen, prijzen, uren en de weg begrijpen", "Afspreken, en een nee horen dat niemand zegt", "Hulp krijgen als er iets misgaat"],
+    "faq": [
+      ["Kan ik Japans leren zonder eerst te leren lezen?", "Ja. Je begint met je oren, zoals kinderen dat doen. Elke zin staat ook op de pagina, in Japans schrift met de lezing erboven en in onze letters. Zo pik je de tekens op als je er klaar voor bent."],
+      ["Is deze cursus Japans echt gratis?", "Ja. Er is geen account, geen proefperiode en geen reclame. Je kunt de lessen ook als podcast downloaden."],
+      ["Welke vorm van het Japans leer ik?", "De beleefde vorm. Die is juist bij onbekenden, in winkels en op het werk, en onder vrienden vindt niemand ze raar."],
+      ["Wie spreekt de Japanse zinnen?", "Een Japanse computerstem van het open project Kokoro. Ze draait op onze eigen computer. De uitleg is in het Nederlands."]
+    ]
+  },
+  {
+    "id": "web-basics", "title": "Webontwikkeling vanaf nul", "level": "Beginner",
+    "about": "Wat er gebeurt als je een pagina opent, en daarna elk onderdeel ervan: HTML, CSS, JavaScript, Git en een eerste database. Voorkennis is niet nodig.",
+    "search": "Webontwikkeling leren vanaf nul: gratis audiocursus",
+    "description": "Acht gratis audiolessen die HTML, CSS, JavaScript, Git en SQL in gewone woorden uitleggen. Voor wie nog niets kent. Luister onderweg, lees de code later.",
+    "learn": ["Weten wat er gebeurt tussen een adres typen en een pagina zien", "Een pagina schrijven in HTML en ze een stijl geven met CSS", "Je eerste JavaScript lezen en schrijven", "Een pagina laten reageren op klikken en formulieren", "Je werk bewaren en delen met Git", "Vragen stellen aan een database met SQL"],
+    "faq": [
+      ["Kun je leren programmeren door te luisteren?", "De ideeën leer je door te luisteren: waarvoor iets dient, wanneer je het gebruikt en wat er misgaat. Typen leer je door te doen. Luister dus eerst, open daarna de pagina en probeer de voorbeelden."],
+      ["Moet ik vooraf iets kennen?", "Nee. De eerste les begint met wat er gebeurt als je een adres typt. Je hebt een browser nodig en verder niets."],
+      ["Wat komt er na deze cursus?", "Interaction Design, Full Stack Development en Back-End Development. Die gaan dieper in op dezelfde onderdelen, en ze zijn ook gratis."]
+    ]
+  },
+  {
+    "id": "interaction-design", "title": "Interaction Design", "level": "Gevorderd",
+    "about": "Van het probleem van een gebruiker tot een interface die duidelijk, toegankelijk en prettig is, gebouwd met moderne CSS en React.",
+    "search": "Interaction design leren: gratis audiolessen over UX, CSS en React",
+    "description": "Acht gratis audiolessen over interaction design: van het probleem van een gebruiker tot toegankelijke interfaces, moderne CSS, beweging, grafieken en React.",
+    "learn": ["Van een probleem een prototype maken dat je kunt testen", "Hiërarchie, ruimte en kleur met een reden gebruiken", "Interfaces bouwen die voor iedereen werken", "Layouts en CSS schrijven die zich aanpassen", "Beweging en grafieken gebruiken die iets uitleggen"],
+    "faq": [
+      ["Voor wie is dit vak?", "Voor studenten en ontwikkelaars die al wat HTML en CSS kennen. Ben je nieuw? Begin dan met Webontwikkeling vanaf nul."],
+      ["Kan ik iets uitproberen?", "Ja. De meeste lessen verwijzen naar StudyHub, een voorbeeldapp die in je browser draait, en naar de open broncode ervan."]
+    ]
+  },
+  {
+    "id": "full-stack", "title": "Full Stack Development", "level": "Gevorderd",
+    "about": "Eén functie door elke laag: Vue, GraphQL, NestJS, MongoDB, rechten, realtime en Docker.",
+    "search": "Full stack leren: Vue, GraphQL, NestJS en MongoDB met je oren",
+    "description": "Negen gratis audiolessen die één functie door elke laag volgen: Vue, Pinia, GraphQL, NestJS, MongoDB, logins, realtime, Docker en pipelines.",
+    "learn": ["Eén klik volgen van het scherm tot de database en terug", "Een client bouwen met Vue en Pinia", "Een GraphQL-API ontwerpen met NestJS", "Trage query’s in MongoDB vermijden", "Logins, rechten en live updates regelen", "Testen en uitbrengen met Docker en een pipeline"],
+    "faq": [
+      ["Voor wie is dit vak?", "Voor wie al een kleine website kan bouwen en het hele systeem wil begrijpen. Ben je nieuw? Begin dan met Webontwikkeling vanaf nul."],
+      ["Kan ik hiermee een examen voorbereiden?", "Ja, daarvoor is het gemaakt. De vragen in elke les laten je uitleggen waarom iets werkt en waar een wijziging hoort."]
+    ]
+  },
+  {
+    "id": "back-end", "title": "Back-End Development", "level": "Gevorderd",
+    "about": "Services in .NET: API’s, databases, snelheid, tests, GraphQL, gRPC, SignalR en beveiliging.",
+    "search": "Back-end leren in .NET: gratis audiolessen over API’s en beveiliging",
+    "description": "Negen gratis audiolessen over back-end in .NET: minimal API’s, Entity Framework, caching, tests, GraphQL, gRPC, SignalR en beveiliging.",
+    "learn": ["Een API bouwen met dependency injection", "Met een database werken via Entity Framework", "Een API snel maken en juist houden", "Tests schrijven die je kunt vertrouwen", "Kiezen tussen REST, GraphQL, gRPC en SignalR", "Wachtwoorden, sleutels en invoer beschermen"],
+    "faq": [
+      ["Voor wie is dit vak?", "Voor studenten en ontwikkelaars die de basis van C# of een gelijkaardige taal kennen. Is het web nieuw voor je? Begin dan met Webontwikkeling vanaf nul."],
+      ["Kan ik hiermee een examen voorbereiden?", "Ja, daarvoor is het gemaakt. De vragen in elke les laten je uitleggen waarom iets werkt en waar een wijziging hoort."]
+    ]
+  }
 ]

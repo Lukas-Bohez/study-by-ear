@@ -1,4 +1,5 @@
 # The sounds of Japanese
+% Japanese pronunciation for beginners, with audio
 > Japanese has few sounds, and you know most of them already. Listen, repeat out loud, and you will have your first words before the lesson ends.
 
 ## How this course works

@@ -1,4 +1,5 @@
 # MongoDB, entities en het N+1-probleem
+% MongoDB en het N+1-probleem uitgelegd
 > De database is het geheugen van je app. Je leert hoe een document zijn vorm krijgt, hoe een index een zoekopdracht snel maakt, en hoe één onschuldige lijst veertig queries kan veroorzaken.
 
 ## Documenten

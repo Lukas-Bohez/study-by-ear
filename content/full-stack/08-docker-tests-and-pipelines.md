@@ -1,4 +1,5 @@
 # Docker, tests and pipelines
+% Docker, tests and CI pipelines explained
 > "It works on my machine" is not a release. Containers make every machine the same, tests show that it works, and a pipeline does both on every change.
 
 ## Image and container

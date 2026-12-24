@@ -1,4 +1,5 @@
 # Interfaces that work for everyone
+% Web accessibility explained: WCAG, keyboard and labels
 > Accessibility means that people can use your product with their eyes, their ears, a keyboard, a switch or one thumb. Most of it comes free when you use the right HTML.
 
 ## Use the element that already knows its job

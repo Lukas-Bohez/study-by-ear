@@ -1,4 +1,5 @@
 # Real time: the server speaks first
+% Real-time updates with WebSockets and subscriptions
 > Normally the browser asks and the server answers. With real time, the server sends news on its own. You learn how that works, and what to do when the connection drops.
 
 ## Three ways to stay up to date

@@ -1,4 +1,5 @@
 # Docker, tests en pipelines
+% Docker, tests en CI-pipelines uitgelegd
 > "Bij mij werkt het" is geen release. Containers maken elke machine gelijk, tests tonen dat het werkt, en een pipeline doet beide bij elke wijziging.
 
 ## Image en container

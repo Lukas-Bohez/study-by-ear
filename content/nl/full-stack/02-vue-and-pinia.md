@@ -1,4 +1,5 @@
 # Vue en Pinia: gegevens op het scherm
+% Vue en Pinia uitgelegd: reactieve data en stores
 > Vue werkt de pagina bij als gegevens veranderen. Om dat goed te gebruiken, moet je weten welke gegevens reactief zijn, waar ze leven en wie ze mag veranderen.
 
 ## Reactieve waarden

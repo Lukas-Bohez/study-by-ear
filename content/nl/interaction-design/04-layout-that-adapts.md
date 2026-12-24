@@ -1,4 +1,5 @@
 # Een lay-out die zich aanpast
+% Responsive layout met CSS grid, flex en container queries
 > Flexbox, grid en container queries lossen elk een ander lay-outprobleem op. Kun je die problemen uit elkaar houden, dan weet je welk hulpmiddel je neemt.
 
 ## Eén richting of twee

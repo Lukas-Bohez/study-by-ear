@@ -1,4 +1,5 @@
 # MongoDB, entities and the N+1 problem
+% MongoDB and the N+1 problem explained
 > The database is the memory of your app. You learn how a document gets its shape, how an index makes a search fast, and how one innocent list can cause forty queries.
 
 ## Documents

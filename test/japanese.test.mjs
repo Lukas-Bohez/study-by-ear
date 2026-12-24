@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { loadCourses } from '../scripts/lessons.mjs'
-import { inlineHtml, parseLesson, plain, reading, script, spoken, written } from '../scripts/markdown.mjs'
+import { inlineHtml, parseLesson, plain, reading, script, spoken, tongues, written } from '../scripts/markdown.mjs'
 import { romaji } from '../scripts/romaji.mjs'
 
 test('Japanese shows its reading above the kanji and the sound beside it', () => {
@@ -46,6 +46,15 @@ test('the Latin letters in every Japanese lesson match the reading', () => {
   assert.ok(seen > 300, `${seen} found`)
 })
 
-test('the player knows the brackets of the Japanese voice', () => {
-  assert.match(readFileSync(new URL('../site/app.js', import.meta.url), 'utf8'), /split\(\/⟨\(\[\^⟩\]\+\)⟩\/\)/)
+test('the player and the recorder split a sentence between the voices in the same way', () => {
+  assert.deepEqual(tongues('Water. ⟨水(みず)⟩ and ⟨fr:de l’eau⟩'), [{ text: 'Water. ' }, { tongue: 'ja', text: '水(みず)' }, { text: ' and ' }, { tongue: 'fr', text: 'de l’eau' }])
+  const app = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8')
+  for (const pattern of ['split(/(⟨[^⟩]+⟩)/)', String.raw`match(/^⟨(?:(\w\w):)?([^⟩]+)⟩$/)`]) assert.ok(app.includes(pattern), pattern)
+})
+
+test('French is shown and said as French, with the space it wants before a question mark', () => {
+  assert.equal(inlineHtml('{Où est la gare?|fr} Where is it?'), '<span class="fl" lang="fr">Où est la gare\u202f?</span> Where is it?')
+  assert.equal(spoken('Say {bonjour|fr} first.'), 'Say ⟨fr:bonjour⟩ first.')
+  assert.equal(plain('Say {bonjour|fr} first.'), 'Say bonjour first.')
+  assert.equal(script(parseLesson('# T\n> S.\n\n@ {Merci!|fr} Thank you!\n')).at(-1).say, 'Thank you! ⟨fr:Merci!⟩ ⟨fr:Merci!⟩')
 })

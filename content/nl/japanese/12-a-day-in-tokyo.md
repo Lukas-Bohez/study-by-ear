@@ -1,4 +1,5 @@
 # Een dag in Tokio
+% Een Japans gesprek voor beginners: een dag in Tokio
 > Je brengt een dag door in de stad, en alles uit de andere lessen komt terug. Zet “Laat mij eerst antwoorden” aan en speel je eigen rol.
 
 ## Ochtend, op het perron

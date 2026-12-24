@@ -1,4 +1,5 @@
 # A fast API
+% How to make an API fast: caching, paging and async
 > Speed is mostly about not doing work: fewer rows, fewer bytes, fewer queries and less waiting. First you measure, then you choose the right remedy.
 
 ## Measure first

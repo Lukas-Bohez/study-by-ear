@@ -75,14 +75,62 @@ code { font: .88em/1.4 var(--mono); background: var(--code); padding: .1em .35em
 .ja { font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, var(--sans); font-size: 1.08em; }
 .ja rt { font-size: .5em; color: var(--soft); }
 .romaji { font-style: italic; color: var(--green); }
-.lesson .phrases { display: grid; gap: .7rem; margin: 1.3rem 0; padding: 0; list-style: none; }
-.lesson .phrases li { margin: 0; padding: .8rem 1.1rem 1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); line-height: 1.5; }
+.fl { font-weight: 600; }
+.phrases { display: grid; gap: .7rem; margin: 1.3rem 0; padding: 0; list-style: none; }
+.phrases li { margin: 0; padding: .8rem 1.1rem 1rem; font: 1.16rem/1.5 var(--read); border: 1px solid var(--line); border-radius: .8rem; background: var(--card); }
 .phrases .say { display: block; }
 .phrases .ja { display: block; font-size: 1.65rem; line-height: 1.75; }
 .phrases .romaji { display: block; }
+.phrases .fl { display: block; font-size: 1.35rem; line-height: 1.5; }
 .phrases li:has(.now-said) { background: var(--marker); border-color: var(--marker); }
 .phrases .now-said { background: none; box-shadow: none; }
 .now-said .romaji, .now-said rt { color: inherit; }
+
+
+/* The page of a course, and its list of phrases */
+.second { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .45rem 1.2rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--card); color: inherit; font-weight: 650; text-decoration: none; }
+.second:hover { border-color: var(--green); }
+.about h3 { margin: 1.6rem 0 .3rem; font-size: 1.12rem; line-height: 1.35; }
+.about h3 + p { margin-top: 0; }
+.lesson .lessons { padding: 0; list-style: none; border-top: 1px solid var(--line); counter-reset: lesson; }
+.lesson .lessons li { margin: 0; border-bottom: 1px solid var(--line); counter-increment: lesson; }
+.lessons a { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .1rem .6rem; padding: .9rem 0; color: inherit; text-decoration: none; }
+.lessons a::before { content: counter(lesson); font: 650 1.05rem/1.7 var(--sans); color: var(--soft); }
+.lessons a.done::before { content: "✓"; color: var(--green); }
+.lessons strong { font: 650 1.12rem/1.6 var(--sans); }
+.lessons a:hover strong { text-decoration: underline; }
+.lessons small { font: .92rem/1.9 var(--sans); color: var(--soft); }
+.lessons a span { grid-column: 2 / -1; font-size: 1.02rem; line-height: 1.55; color: var(--soft); }
+.feed { display: flex; flex-wrap: wrap; gap: .6rem; }
+.feed input { flex: 1 1 16rem; min-width: 0; min-height: 2.75rem; padding: .4rem .8rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--card); font: .95rem var(--mono); }
+.lesson .others { padding: 0; list-style: none; }
+.others a { display: block; font: 650 1.05rem/1.5 var(--sans); }
+.others span { color: var(--soft); font-size: 1.02rem; line-height: 1.5; }
+.others li + li { margin-top: 1rem; }
+.phrasebook .phrases { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+[data-card] { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 0 .6rem; cursor: pointer; touch-action: manipulation; }
+[data-card]:hover { border-color: var(--green); }
+[data-card].now-said { background: var(--marker) !important; border-color: var(--marker); box-shadow: none; }
+.phrases .foreign, .phrases .meaning { grid-column: 1; }
+.phrases .meaning { color: var(--soft); }
+.phrases .now-said .meaning { color: inherit; }
+.hear { width: 2.75rem; padding: 0; border-radius: 50%; }
+.phrases .hear { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+.hear::before { content: ""; display: block; margin: auto; width: 0; height: 0; border: solid transparent; border-width: .45rem 0 .45rem .72rem; border-left-color: var(--green); transform: translateX(.08rem); }
+.practice { margin: 2rem 0; padding: clamp(1.2rem, 4vw, 2rem); border: 1px solid var(--line); border-radius: 1rem; background: var(--card); min-height: 15rem; }
+.lesson .practice h2 { margin-top: 0; }
+.practice .ask { margin: 0; font: 650 1rem/1.5 var(--sans); color: var(--green); }
+.practice .card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .8rem; min-height: 11.5rem; }
+.practice .front { margin: 0; font-size: 1.5rem; line-height: 1.35; font-weight: 650; }
+.practice .back { margin: .4rem 0 0; }
+.practice .back .ja, .practice .back .fl { display: block; font-size: 1.6rem; line-height: 1.7; }
+.practice .actions, .more .actions { font: 1rem/1.5 var(--sans); }
+.practice .actions { margin: .8rem 0 0; }
+.practice .modes { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.practice .modes button { min-height: 2.4rem; padding: .2rem .9rem; font-size: .92rem; }
+.practice .modes button:last-child { margin-left: auto; }
+.more { margin-top: 2.5rem; }
+.more .actions { gap: .6rem 1.4rem; }
 
 .question { margin: 2rem 0 .4rem; font-weight: 700 !important; }
 .answer { margin-top: 0; }
@@ -106,13 +154,23 @@ code { font: .88em/1.4 var(--mono); background: var(--code); padding: .1em .35em
 .turn small { display: block; font-weight: 400; color: var(--soft); }
 .turn a:last-child { text-align: right; }
 
-.home > h1 { max-width: 16ch; font-size: clamp(2.5rem, 7.5vw, 4.6rem); }
-.home > .lead { max-width: 56ch; font: 1.25rem/1.6 var(--read); color: var(--soft); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 4rem); align-items: center; }
+@media (min-width: 60rem) { .hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.taste h2 { margin: 0 0 .8rem; font-size: 1.05rem; letter-spacing: 0; color: var(--soft); }
+.home h1 { max-width: 16ch; font-size: clamp(2.5rem, 7.5vw, 4.6rem); }
+.home .lead { max-width: 56ch; font: 1.25rem/1.6 var(--read); color: var(--soft); }
 .courses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.5rem clamp(1.5rem, 4vw, 3rem); margin: 3.5rem 0; }
 .course h2 { margin: 0 0 .4rem; font-size: 1.5rem; }
+.course h2 a { color: inherit; text-decoration-color: transparent; }
+.course h2 a:hover { text-decoration-color: currentcolor; }
 .course > p { margin: 0 0 1rem; color: var(--soft); }
-.course .actions { margin: 0 0 1.1rem; }
+.course .actions { gap: .6rem 1.2rem; margin: 0 0 .7rem; }
+.course summary { padding: .7rem 0; border-top: 1px solid var(--line); color: var(--soft); cursor: pointer; }
+.course summary:hover { color: var(--ink); }
+.home #streak { color: var(--green); font-weight: 650; }
+.home #streak:empty { display: none; }
 .course .only { padding: .3rem .9rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--card); color: inherit; font-weight: 650; text-decoration: none; }
+.course > .actions { color: var(--ink); }
 .course .only:hover { border-color: var(--green); }
 .course ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .course li a { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }

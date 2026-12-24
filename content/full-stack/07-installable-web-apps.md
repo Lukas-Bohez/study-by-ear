@@ -1,4 +1,5 @@
 # Web apps you can install
+% Progressive web apps: offline, caching and installing
 > A progressive web app is a website that can be installed, start without a connection and behave like an app. You learn which file does what, and what "offline" really promises.
 
 ## What progressive means

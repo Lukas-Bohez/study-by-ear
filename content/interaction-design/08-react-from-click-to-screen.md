@@ -1,4 +1,5 @@
 # React: from click to screen
+% React explained: state, rendering and hooks
 > React turns data into a screen, and does it again when the data changes. Follow one click through a component and the rest of React becomes much easier.
 
 ## A component is a function

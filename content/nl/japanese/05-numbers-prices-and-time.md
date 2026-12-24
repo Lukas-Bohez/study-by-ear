@@ -1,4 +1,5 @@
 # Getallen, prijzen en tijd
+% Japanse getallen, prijzen en de klok, met geluid
 > Tien woorden volstaan om tot negenennegentig te tellen, want de rest is optellen. Daarna kun je betalen, en je haalt je trein.
 
 ## Eén tot tien

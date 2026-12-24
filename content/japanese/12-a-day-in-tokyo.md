@@ -1,4 +1,5 @@
 # A day in Tokyo
+% A Japanese conversation for beginners: a day in Tokyo
 > You spend one day in the city, and everything from the other lessons comes back. Turn on “Let me answer first” and play your own part.
 
 ## Morning, on the platform

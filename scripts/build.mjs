@@ -4,11 +4,11 @@ import { createHash } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { LANGUAGES, loadCourses, recording, root } from './lessons.mjs'
 import { escapeHtml, inlineHtml, plain, slugify } from './markdown.mjs'
+import { NAME, SITE, brief, coursePageData, dates, head, homeData, lessonData, phrasePageData, podcast, sitemap } from './seo.mjs'
 
-const NAME = 'Study by Ear'
 const REPO = 'https://github.com/Lukas-Bohez/study-by-ear'
 const strict = process.argv.includes('--strict')
-const dist = join(root, 'dist')
+const dist = process.env.DIST ?? join(root, 'dist')
 const app = join(root, 'examples', 'studyhub')
 const appBuilt = existsSync(join(app, 'dist', 'index.html'))
 const examples = JSON.parse(readFileSync(join(root, 'content', 'examples.json'), 'utf8'))
@@ -18,14 +18,15 @@ const minutes = (seconds) => Math.max(1, Math.round(seconds / 60))
 // Without a recording, assume the pace of the recorded voice: about 150 words a minute.
 const length = (lesson) => lesson.audio?.duration ?? lesson.script.reduce((n, c) => n + c.say.split(' ').length, 0) / 2.5
 
-const assets = ['app.js', 'style.css', 'voice/page.js', 'voice/voice.js', 'voice/stretch.js', 'voice/louder.js', 'voice/worker.js', 'voice/engine.js']
+const assets = ['app.js', 'style.css', 'voice/page.js', 'voice/voice.js', 'voice/stretch.js', 'voice/louder.js', 'voice/worker.js', 'voice/engine.js', 'practice.js']
 const version = createHash('sha256').update(assets.map((f) => readFileSync(join(root, 'site', f))).join('')).digest('hex').slice(0, 8)
 
 // `base` leads to the pages of this language, `top` to the root of the site with the files every language shares.
 // `here` is the address of the page itself, so the language switch can point to its twin.
-function page({ language = 'en', title, description, base, here = '', body, attributes = '', translated = true }) {
+function page({ language = 'en', title, description, base, here = '', body, attributes = '', translated = true, card = `cards/${language}-home.png`, ...seo }) {
   const t = strings[language], top = base + '../'.repeat(language === 'en' ? 0 : 1)
   const others = translated ? Object.keys(LANGUAGES).filter((id) => id !== language) : []
+  const folders = Object.fromEntries([language, ...others].sort().map((id) => [id, LANGUAGES[id].folder]))
   const link = (id) => `${top}${LANGUAGES[id].folder}${here}`
   return `<!doctype html>
 <html lang="${language}">
@@ -34,10 +35,10 @@ function page({ language = 'en', title, description, base, here = '', body, attr
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
-<meta property="og:title" content="${escapeHtml(title)}">
-<meta property="og:description" content="${escapeHtml(description)}">
+${head({ language, title, description, here, folders, image: card, imageAlt: title, ...seo })}
 <meta name="theme-color" content="#24553f">
 <link rel="icon" href="${top}icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${top}icon-180.png">
 <link rel="manifest" href="${top}manifest.webmanifest">
 <link rel="stylesheet" href="${top}style.css?${version}">
 <script>try{const t=localStorage.getItem('sbe:theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
@@ -65,7 +66,7 @@ ${body}
 `
 }
 
-function lessonBody(lesson, index, lessons) {
+function lessonBody(lesson, index, lessons, course) {
   const t = strings[lesson.language]
   let at = 0
   const cue = lesson.audio?.cues
@@ -99,15 +100,74 @@ function lessonBody(lesson, index, lessons) {
     ? `<aside class="try"><h2>${t.tryTitle}</h2><p>${escapeHtml(example[lesson.language] ?? example.try)}</p><p class="actions">${appBuilt ? `<a href="${top}studyhub/${example.page}" target="_blank">${t.openApp}</a>` : ''}<a href="${REPO}/blob/main/examples/studyhub/${example.code}">${t.readCode}</a></p></aside>`
     : ''
   return `<article class="lesson">
-<p class="crumb"><a href="${base}#${lesson.course}">${escapeHtml(lesson.courseTitle)}</a> · ${minutes(length(lesson))} min</p>
+<p class="crumb"><a href="${base}${lesson.course}/">${escapeHtml(lesson.courseTitle)}</a> · ${minutes(length(lesson))} min</p>
 <h1>${title}</h1>
 <p class="summary">${summary}</p>
 <div class="actions"><button type="button" class="primary" data-play disabled>${t.app.listen}</button><button type="button" id="answer-first" aria-pressed="false" disabled>${t.app.answerFirst}</button></div>
 ${blocks}
+<aside class="more"><p class="actions"><button type="button" data-share disabled>${t.app.share}</button>${lesson.audio ? `<a href="${top}${lesson.audioBase}.mp3" download="${lesson.course}-${lesson.slug}.mp3">${t.download}</a>` : ''}${course.speaks ? `<a href="${base}${course.id}/phrases/">${fill(t.phraseLink, { n: course.phrases.length })}</a>` : ''}</p></aside>
 ${tryIt}
 ${quiz}
 <nav class="turn" aria-label="${t.lessonsNav}">${previous ? `<a href="${base}${previous.path}" rel="prev"><small>${t.previous}</small>${escapeHtml(previous.title)}</a>` : '<span></span>'}<a href="${base}${next.path}" rel="next"><small>${index + 1 === lessons.length ? t.again : t.next}</small>${escapeHtml(next.title)}</a></nav>
 </article>`
+}
+
+// Everything somebody wants to know before the first lesson, and the place the lessons link back to.
+function courseBody(course, language, courses) {
+  const t = strings[language], first = course.lessons[0], values = { n: course.lessons.length, minutes: minutes(course.seconds) }
+  return `<article class="lesson about">
+<p class="crumb"><a href="../">${t.allCourses}</a> · ${escapeHtml(course.level)} · ${fill(t.size, values)}</p>
+<h1>${escapeHtml(course.title)}</h1>
+<p class="summary">${escapeHtml(course.about)}</p>
+<div class="actions"><a class="primary" href="../${first.path}" data-play data-then="course">${t.startCourse}</a>${course.speaks ? `<a class="second" href="phrases/">${fill(t.practiseLink, { n: course.phrases.length })}</a>` : ''}<button type="button" data-share disabled>${t.app.share}</button></div>
+<h2>${t.youLearn}</h2>
+<ul class="learn">${course.learn.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+<h2>${t.theLessons}</h2>
+<ol class="lessons">${course.lessons.map((l) => `<li><a href="../${l.path}" data-path="${l.path}"><strong>${escapeHtml(l.title)}</strong><small>${minutes(length(l))} min</small><span>${escapeHtml(l.about)}</span></a></li>`).join('')}</ol>
+<h2>${t.asPodcast}</h2>
+<p>${t.podcastHelp}</p>
+<p class="feed"><input type="text" readonly value="${SITE}${LANGUAGES[language].folder}${course.id}/podcast.xml" aria-label="${t.feedAddress}"><button type="button" data-copy disabled>${t.app.copy}</button></p>
+<h2>${t.questions}</h2>
+${course.faq.map(([question, answer]) => `<h3>${escapeHtml(question)}</h3>\n<p>${escapeHtml(answer)}</p>`).join('\n')}
+<h2>${t.otherCourses}</h2>
+<ul class="others">${courses.filter((c) => c !== course).map((c) => `<li><a href="../${c.id}/">${escapeHtml(c.title)}</a><span>${escapeHtml(c.about)}</span></li>`).join('')}</ul>
+</article>`
+}
+
+// One phrase that can be heard: the piece of the lesson where it is said slowly, and the piece where it is said as people do.
+const phraseCard = ({ html, meaning, times, id }, lesson, top) => `<li data-card="${id}"${times ? ` data-audio="${top}${lesson.audioBase}.mp3?${lesson.hash}" data-times="${times.join(' ')}"` : ''}><button type="button" class="hear" aria-label="${strings[lesson.language].app.hear}"${times ? ' disabled' : ' hidden'}></button><span class="foreign">${html}</span> <span class="meaning">${meaning}</span></li>`
+
+// The first thing to try on the front page.
+const TASTE = [['french', 'Je voudrais un café'], ['japanese', 'はじめまして'], ['french', 'Comment allez-vous'], ['japanese', 'おいしいです']]
+const taste = (courses, top) => TASTE.map(([id, words]) => {
+  const said = ({ html }) => html.includes(words)
+  const lesson = courses.find((c) => c.id === id).lessons.find((l) => l.phrases.some(said))
+  return phraseCard(lesson.phrases.find(said), lesson, top)
+}).join('')
+
+const phraseTitle = (course, language) => fill(strings[language].phraseTitle, { n: course.phrases.length, language: strings[language].tongues[course.speaks] })
+
+function phraseBody(course, language) {
+  const t = strings[language]
+  return `<article class="lesson about phrasebook" data-course-id="${course.id}">
+<p class="crumb"><a href="../../">${t.allCourses}</a> · <a href="../">${escapeHtml(course.title)}</a></p>
+<h1>${escapeHtml(phraseTitle(course, language))}</h1>
+<p class="summary">${t.phraseHelp}</p>
+<section class="practice" id="practice"><h2>${t.practiseTitle}</h2><p>${t.practiseHelp}</p><p class="actions"><button type="button" class="primary" id="practise" disabled>${t.practise}</button></p></section>
+${course.lessons.filter((l) => l.phrases.length).map((lesson) => `<h2 id="${lesson.slug}"><a href="../../${lesson.path}">${escapeHtml(lesson.title)}</a></h2>
+<ul class="phrases">${lesson.phrases.map((phrase) => phraseCard(phrase, lesson, `../../${language === 'en' ? '' : '../'}`)).join('')}</ul>`).join('\n')}
+</article>`
+}
+
+// A phrase that comes back in a later lesson is listed once, where it is new.
+function phrasesOf(lesson, seen) {
+  return lesson.script.flatMap((chunk, i) => {
+    const [, foreign, meaning] = chunk.kind === 'phrase' && chunk.text.match(/^(\{[^}]+\}) (.+)$/) || []
+    const id = foreign && createHash('sha256').update(foreign).digest('hex').slice(0, 8)
+    if (!foreign || seen.has(id)) return []
+    seen.add(id)
+    return [{ id, html: inlineHtml(foreign), meaning: inlineHtml(meaning), times: lesson.audio?.phrases?.[i] }]
+  })
 }
 
 rmSync(dist, { recursive: true, force: true })
@@ -118,19 +178,34 @@ if (appBuilt) cpSync(join(app, 'dist'), join(dist, 'studyhub'), { recursive: tru
 
 const size = ['engine_bg.wasm', 'model/model.gguf', 'model/tokenizer.json', 'model/voices/george.safetensors'].reduce((sum, f) => sum + statSync(join(root, 'site', 'voice', f)).size, 0)
 writeFileSync(join(dist, 'voice', 'index.html'), page({
-  title: `Type it, hear it · ${NAME}`,
-  description: 'A free English voice that runs in your own browser. Type a text, listen to it and save the sound.',
+  title: `Free text to speech in your browser · ${NAME}`,
+  description: 'Type an English text, hear it and save it as a WAV file. The voice runs in your own browser, so your text is never uploaded. Free, without an account.',
   base: '../',
   here: 'voice/',
   translated: false,
   body: readFileSync(join(root, 'content', 'voice.html'), 'utf8').replace('{{size}}', Math.round(size / 1e6)),
 }))
 
-const everything = []
+const everything = [], pages = new Map()
+const put = (here, last, folders = Object.fromEntries(Object.entries(LANGUAGES).map(([id, l]) => [id, l.folder]))) =>
+  pages.set(here, { here, folders, last: [last, pages.get(here)?.last ?? ''].sort().at(-1) })
+// A search result has room for some sixty signs. The name of the site only joins in when it fits.
+const titled = (title) => title.length + NAME.length < 60 ? `${title} · ${NAME}` : title
 let contentHash = ''
 for (const [language, { folder }] of Object.entries(LANGUAGES)) {
-  const t = strings[language], courses = loadCourses(language)
-  const lessons = courses.flatMap((course) => course.lessons.map((lesson) => ({ ...lesson, courseTitle: course.title, audio: recording(lesson) })))
+  const t = strings[language], courses = loadCourses(language), base = SITE + folder
+  for (const course of courses) {
+    const seen = new Set()
+    course.card = `cards/${language}-${course.id}.png`
+    course.cover = `cards/${language}-${course.id}-cover.jpg`
+    course.lessons = course.lessons.map((lesson) => {
+      const whole = { ...lesson, courseTitle: course.title, audio: recording(lesson), about: plain(lesson.summary), when: dates(`content/${folder}${course.id}/${lesson.file}`) }
+      return { ...whole, seconds: length(whole), phrases: phrasesOf(whole, seen) }
+    })
+    course.phrases = course.lessons.flatMap((l) => l.phrases)
+    course.seconds = course.lessons.reduce((sum, l) => sum + l.seconds, 0)
+  }
+  const lessons = courses.flatMap((course) => course.lessons)
   everything.push(...lessons)
   const out = join(dist, folder)
 
@@ -141,15 +216,33 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
       cpSync(lesson.audio.file, target)
     }
     mkdirSync(join(out, lesson.path), { recursive: true })
+    const course = courses.find((c) => c.id === lesson.course)
+    put(lesson.path, lesson.when.last)
     writeFileSync(join(out, lesson.path, 'index.html'), page({
       language,
-      title: `${lesson.title} · ${NAME}`,
-      description: lesson.script.filter((c) => c.kind === 'paragraph' && c.first === undefined).map((c) => plain(c.text)).join(' '),
+      title: titled(lesson.search),
+      description: brief(lesson.about),
       base: '../../',
       here: lesson.path,
-      body: lessonBody(lesson, index, lessons),
+      card: course.card,
+      audio: lesson.audio && `${SITE}${lesson.audioBase}.mp3`,
+      data: lessonData(lesson, course, language, base, lesson.about, lesson.when),
+      body: lessonBody(lesson, index, lessons, course),
       attributes: ` data-lesson="${lesson.path}" data-course="${escapeHtml(lesson.courseTitle)}"${lesson.audio ? ` data-audio="${folder ? '../' : ''}../../${lesson.audioBase}.mp3?${lesson.hash}"` : ''}`,
     }))
+  }
+
+  for (const course of courses) {
+    const last = course.lessons.map((l) => l.when.last).sort().at(-1), recorded = course.lessons.filter((l) => l.audio)
+    const feed = recorded.length ? { title: course.title, url: `${base}${course.id}/podcast.xml` } : undefined
+    put(`${course.id}/`, last)
+    writeFileSync(join(out, course.id, 'index.html'), page({ language, title: titled(course.search), description: course.description, base: '../', here: `${course.id}/`, card: course.card, feed, data: coursePageData(course, language, base), body: courseBody(course, language, courses) }))
+    if (feed) writeFileSync(join(out, course.id, 'podcast.xml'), podcast(course, language, base, recorded))
+    if (!course.speaks) continue
+    const name = phraseTitle(course, language)
+    put(`${course.id}/phrases/`, last)
+    mkdirSync(join(out, course.id, 'phrases'), { recursive: true })
+    writeFileSync(join(out, course.id, 'phrases', 'index.html'), page({ language, title: titled(name), description: fill(t.phraseDescription, { n: course.phrases.length, language: t.tongues[course.speaks] }), base: '../../', here: `${course.id}/phrases/`, card: course.card, data: phrasePageData(course, name, base), body: phraseBody(course, language) }))
   }
 
   const total = lessons.reduce((sum, lesson) => sum + length(lesson), 0)
@@ -157,15 +250,18 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
     .replace('{{lessons}}', lessons.length)
     .replace('{{time}}', fill(t.time, { hours: Math.floor(total / 3600), minutes: Math.round((total % 3600) / 60) }))
     .replaceAll('{{first}}', lessons[0].path)
+    .replace('{{taste}}', taste(courses, folder ? '../' : ''))
     .replaceAll('{{root}}', folder ? '../' : './')
     .replace('{{courses}}', courses.map((course) => `<section class="course" id="${course.id}">
-<h2>${escapeHtml(course.title)}</h2>
+<h2><a href="${course.id}/">${escapeHtml(course.title)}</a></h2>
 <p>${escapeHtml(course.about)}</p>
-<p class="actions"><a class="only" href="${lessons.find((l) => l.course === course.id).path}" data-play data-then="course">${t.onlyCourse}</a></p>
-<ol>${lessons.filter((l) => l.course === course.id).map((l) => `<li><a href="${l.path}" data-path="${l.path}"><span>${escapeHtml(l.title)}</span><small>${minutes(length(l))} min</small></a></li>`).join('')}</ol>
+<p class="actions"><a class="only" href="${course.lessons[0].path}" data-play data-then="course">${t.onlyCourse}</a>${course.speaks ? `<a href="${course.id}/phrases/">${t.practise}</a>` : ''}</p>
+<details><summary>${fill(t.size, { n: course.lessons.length, minutes: minutes(course.seconds) })}<span class="count"></span></summary>
+<ol>${course.lessons.map((l) => `<li><a href="${l.path}" data-path="${l.path}"><span>${escapeHtml(l.title)}</span><small>${minutes(length(l))} min</small></a></li>`).join('')}</ol></details>
 </section>`).join('\n'))
-  writeFileSync(join(out, 'index.html'), page({ language, title: `${NAME} · ${t.tagline}`, description: t.siteDescription, base: './', body: home }))
-  writeFileSync(join(out, '404.html'), page({ language, title: `${t.notFound} · ${NAME}`, description: t.notFoundTitle, base: './', body: `<article class="lesson"><h1>${t.notFoundTitle}</h1><p>${fill(t.notFoundText, { link: `<a href="./">${t.notFoundLink}</a>` })}</p></article>` }))
+  put('', lessons.map((l) => l.when.last).sort().at(-1))
+  writeFileSync(join(out, 'index.html'), page({ language, title: `${t.tagline} · ${NAME}`, description: t.siteDescription, base: './', data: homeData(courses, language, base, t.siteDescription), body: home }))
+  writeFileSync(join(out, '404.html'), page({ language, title: `${t.notFound} · ${NAME}`, description: t.notFoundTitle, base: './', noindex: true, body: `<article class="lesson"><h1>${t.notFoundTitle}</h1><p>${fill(t.notFoundText, { link: `<a href="./">${t.notFoundLink}</a>` })}</p></article>` }))
 
   writeFileSync(join(out, 'search.json'), JSON.stringify(lessons.flatMap((lesson) => {
     const sections = [{ url: lesson.path, lesson: lesson.title, heading: '', text: plain(lesson.summary) }]
@@ -181,7 +277,10 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
   console.log(`${LANGUAGES[language].name}: ${lessons.length} lessons, ${Math.round(total / 60)} minutes, ${recorded} recorded`)
 }
 
-const shell = [`app.js?${version}`, `style.css?${version}`, 'icon.svg', 'manifest.webmanifest', 'voice/', 'voice/page.js', 'voice/voice.js', 'voice/stretch.js', 'voice/louder.js', 'voice/worker.js', 'voice/engine.js', './', 'search.json', 'lessons.json', ...everything.filter((l) => l.language === 'en').map((l) => l.path)]
+put('voice/', dates('content/voice.html').last, { en: '' })
+writeFileSync(join(dist, 'sitemap.xml'), sitemap([...pages.values()]))
+
+const shell = [`app.js?${version}`, `style.css?${version}`, 'icon.svg', 'manifest.webmanifest', 'voice/', 'voice/page.js', 'voice/voice.js', 'voice/stretch.js', 'voice/louder.js', 'voice/worker.js', 'voice/engine.js', 'practice.js', './', 'search.json', 'lessons.json', ...new Set(everything.filter((l) => l.language === 'en').map((l) => `${l.course}/`)), ...everything.filter((l) => l.language === 'en').map((l) => l.path)]
 const worker = readFileSync(join(root, 'site', 'sw.js'), 'utf8')
 const contentVersion = createHash('sha256').update(version + contentHash).digest('hex').slice(0, 10)
 writeFileSync(join(dist, 'sw.js'), worker.replace("'__VERSION__'", JSON.stringify(contentVersion)).replace("['__SHELL__']", JSON.stringify(shell)))

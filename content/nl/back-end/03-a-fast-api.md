@@ -1,4 +1,5 @@
 # Een snelle API
+% Een snelle API: caching, paginering en async
 > Snelheid gaat vooral over werk niet doen: minder rijen, minder bytes, minder queries en minder wachten. Eerst meet je, dan kies je het juiste middel.
 
 ## Meet eerst

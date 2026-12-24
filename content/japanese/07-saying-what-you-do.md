@@ -1,4 +1,5 @@
 # Saying what you do
+% Japanese verbs for beginners: your first sentences
 > Japanese verbs are kinder than you think. They do not change for I, you or they, and four endings cover yes, no, now and then.
 
 ## Four verbs to start

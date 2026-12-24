@@ -1,4 +1,5 @@
 # Hierarchy, space and colour
+% Visual hierarchy, spacing and colour in UI design
 > Before anyone reads a word, their eyes have already chosen where to start. You decide where that is, with size, space, contrast and colour.
 
 ## Visual hierarchy

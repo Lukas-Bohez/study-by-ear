@@ -1,4 +1,5 @@
 # De weg vinden
+% De weg vragen in het Japans, met geluid
 > Vraag waar iets is, en begrijp het antwoord. Meestal heb je er maar drie woorden uit nodig: links, rechts en rechtdoor.
 
 ## Waar is het

@@ -1,4 +1,5 @@
 # Een wijziging door alle lagen
+% Full stack oefenen: één wijziging door alle lagen
 > Iemand vraagt een klein extra veld. Je kent nu alle lagen, dus het is tijd om ze in de juiste volgorde te doorlopen, en te bewijzen dat het resultaat werkt.
 
 ## De vraag

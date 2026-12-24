@@ -1,4 +1,5 @@
 # Databases met EF Core
+% EF Core uitgelegd: entities, migraties en query's
 > Met Entity Framework Core werk je met tabellen alsof het objecten zijn. Dat is handig, zolang je weet welke SQL het voor je schrijft.
 
 ## De context

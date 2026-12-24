@@ -1,4 +1,5 @@
 # Grafieken die mensen kunnen lezen
+% Datavisualisatie: grafieken die mensen kunnen lezen
 > Een grafiek is een antwoord op een vraag. In deze les kies je een vorm die bij de vraag past, teken je die met SVG, en zorg je dat iedereen de cijfers krijgt.
 
 ## Eerst de vraag, dan de grafiek

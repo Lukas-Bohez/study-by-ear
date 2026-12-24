@@ -1,4 +1,5 @@
 # Motion with a purpose
+% UI animation: when to use motion and how to do it in CSS
 > Movement can explain what just happened, or get in the way. This lesson covers timing, easing, transitions between pages, and people who prefer less motion.
 
 ## What motion is for

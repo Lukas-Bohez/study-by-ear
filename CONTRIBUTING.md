@@ -12,6 +12,7 @@ You cannot record? Send the text anyway. A lesson without an up-to-date recordin
 
 ## How a lesson is written
 
+- `# Title`, then `% Title for search engines` (not read aloud, at most 70 signs), then `> Summary`.
 - Start with what the reader will recognise, then explain it. Short sentences: people hear this while walking.
 - `**Q.**` starts a question. The answer is the next paragraph.
 - Give a piece of code its own pronunciation when the voice gets it wrong: `` `$lt`{dollar L T} ``.
@@ -25,6 +26,12 @@ You cannot record? Send the text anyway. A lesson without an up-to-date recordin
 ! Why the right answer is right
 ```
 
+## French in a lesson
+
+- `{Bonjour, madame.|fr}` is French, and the French voice says it. Write `?` and `!` without a space in front. The page adds the narrow one.
+- `@ {À demain!|fr} See you tomorrow!` is a phrase to repeat, just as in Japanese.
+- Avoid loose words of one syllable. The voice needs a few words to sound right.
+
 ## Japanese in a lesson
 
 - `{食(た)べます|tabemasu}` is Japanese, with the reading behind the kanji and the sound in Latin letters. The page shows the reading above the kanji, and the Japanese voice says it.
@@ -35,4 +42,4 @@ A test compares the Latin letters with the reading, in every lesson.
 
 ## Add a language
 
-Add it to `LANGUAGES` in `scripts/lessons.mjs`, translate `content/strings.json`, and make a folder in `content/` with the lessons, `courses.json` and `home.html`. Its pronunciation goes in a file next to `scripts/speech-nl.mjs`.
+Add it to `LANGUAGES` in `scripts/lessons.mjs`, translate `content/strings.json`, and make a folder in `content/` with the lessons, `courses.json` and `home.html`. `courses.json` also holds what the page of a course says: what you learn and the questions people ask. Its pronunciation goes in a file next to `scripts/speech-nl.mjs`.

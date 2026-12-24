@@ -1,10 +1,14 @@
 # Study by Ear
 
-Free lessons that read themselves aloud: web development, and Japanese for beginners. Press play once and keep listening: the text lights up while you hear it, and the next lesson starts by itself.
+Free courses that you follow by listening: French and Japanese for beginners, and web development from zero. Press play once and keep listening: the text lights up while you hear it, and the next lesson starts by itself.
 
-- **34 lessons in four courses:** interaction design, full stack development, back-end development, and Japanese for beginners.
+Listen at [quizthespire.com/learn](https://quizthespire.com/learn/).
+
+- **58 lessons in six courses:** French, Japanese, web development from zero, interaction design, full stack development and back-end development.
 - **Listen only to what you need.** One course, one lesson or one part of a lesson, on repeat.
-- **Japanese in a second, Japanese voice,** also made by a computer. You hear every phrase slowly and at normal speed, with a silence to say it back.
+- **French and Japanese in a voice of their own,** also made by a computer. You hear every phrase slowly and at normal speed, with a silence to say it back.
+- **A phrase list with practice cards.** Tap a phrase to hear it. The cards you miss come back soon, the ones you know come back later.
+- **Every course is a podcast** that any podcast app can follow.
 - **English by default, Dutch with one click.** The lesson continues at the same paragraph.
 - **Answer first.** The voice waits after every question until you ask for the answer.
 - **A quiz after every lesson,** with the reason behind each answer.
@@ -27,7 +31,7 @@ npm start         # http://localhost:4321
 npm run build
 ```
 
-Copy `dist/` to any web server, also into a subfolder. All addresses are relative. For GitHub Pages there is a [workflow](.github/workflows/pages.yml) that you start by hand.
+Copy `dist/` to any web server, also into a subfolder. All links are relative. Search engines, shared links and podcasts need full addresses: set `SITE=https://your.site/folder/` when you build, or they point to the original. For GitHub Pages there is a [workflow](.github/workflows/pages.yml) that you start by hand.
 
 Two things to check on your server: `.wasm` files need the type `application/wasm`, and the site needs HTTPS for the offline mode.
 
@@ -40,13 +44,15 @@ npm run voice           # records what changed
 npm run voice -- nl/    # only the Dutch lessons
 ```
 
-The Japanese comes from another voice, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), which runs in Python:
+The French comes from the French model of Pocket TTS, and needs nothing more. The Japanese comes from another voice, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), which runs in Python:
 
 ```sh
 python3 -m venv kokoro && kokoro/bin/pip install kokoro-onnx 'misaki[ja]'
 # put kokoro-v1.0.onnx and voices-v1.0.bin from the kokoro-onnx releases in one folder
 JAPANESE_TTS=kokoro/bin/python KOKORO=path/to/that/folder npm run voice -- japanese
 ```
+
+`npm run cards` draws the pictures for shared links, the podcast covers and the icons again. It needs Chromium and ffmpeg.
 
 Everything happens on your own computer, without a graphics card. Settings are environment variables:
 
@@ -56,6 +62,7 @@ Everything happens on your own computer, without a graphics card. Settings are e
 | `JAPANESE_TTS` | The Python that has `kokoro-onnx` and `misaki[ja]`. Only for lessons with Japanese in them. |
 | `KOKORO` | The folder with the Kokoro model and its voices. |
 | `FFMPEG` | Command for ffmpeg, for example `wsl ffmpeg`. |
+| `CHROMIUM` | Command for Chromium, only for `npm run cards`. |
 | `VOICE_WORKERS` | How many sentences are recorded at the same time. |
 
 With `npm start`, an English lesson that has no recording yet is spoken live by Pocket TTS. In all other cases the voice of the browser takes over.
@@ -66,7 +73,7 @@ With `npm start`, an English lesson that has no recording yet is spoken live by 
 | --- | --- |
 | `content/` | The lessons in Markdown, Dutch in `content/nl/` |
 | `audio/` | One MP3 per lesson, and the start time of every sentence |
-| `scripts/` | Building, serving, recording, and the pronunciation of code and terms |
+| `scripts/` | Building, serving, recording, structured data and feeds, and the pronunciation of code and terms |
 | `site/` | Player, styles, offline mode, and the voice for the browser |
 | `voice-engine/` | How the voice for the browser was made |
 | `examples/studyhub/` | The app from the design lessons |

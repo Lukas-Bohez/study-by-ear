@@ -1,4 +1,5 @@
 # CSS that reacts
+% Modern CSS: has, nesting, variables and cascade layers
 > Modern CSS can look at the state of other elements, organise its own priorities and follow the user's theme. Many jobs that once needed JavaScript are now a few lines of style.
 
 ## A parent that knows its children

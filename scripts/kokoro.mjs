@@ -11,15 +11,15 @@ export const SLOW = 0.78
 // Asked to speak slowly, the model adds sounds that are not there. So it speaks normally and ffmpeg stretches the time.
 const NATURAL = 0.9
 const [ffmpeg, ...prefix] = (process.env.FFMPEG ?? 'ffmpeg').split(' ')
-function stretch(pcm, tempo) {
+export function stretch(pcm, tempo) {
   const raw = ['-f', 's16le', '-ar', '24000', '-ac', '1']
   const { status, stdout, stderr } = spawnSync(ffmpeg, [...prefix, '-v', 'error', ...raw, '-i', 'pipe:0', '-af', `atempo=${tempo}`, ...raw, 'pipe:1'], { input: pcm, maxBuffer: 1 << 26, windowsHide: true })
-  if (status !== 0) throw new Error(`ffmpeg could not slow the Japanese down: ${stderr}`)
+  if (status !== 0) throw new Error(`ffmpeg could not slow the phrase down: ${stderr}`)
   return stdout
 }
 
 // Both voices are heard in one lesson, so one may not be louder than the other.
-function level(pcm, wanted = 0.09) {
+export function level(pcm, wanted = 0.09) {
   const samples = new Int16Array(pcm.buffer.slice(pcm.byteOffset, pcm.byteOffset + pcm.length))
   let sum = 0, count = 0, peak = 1
   for (const s of samples) { const v = Math.abs(s / 32768); if (v > 0.01) { sum += v * v; count++ } peak = Math.max(peak, Math.abs(s)) }

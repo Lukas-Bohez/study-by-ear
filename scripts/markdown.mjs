@@ -5,18 +5,26 @@ import { speakCodeNl, speakLabelNl, speakTermsNl } from './speech-nl.mjs'
 const VOICES = { en: { code: speakCode, terms: speakTerms, label: (text) => text }, nl: { code: speakCodeNl, terms: speakTermsNl, label: speakLabelNl } }
 
 export const escapeHtml = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-export const plain = (text) => text.replace(/`([^`]+)`(?:\{[^}]+\})?/g, '$1').replace(/\{([^{}|]+)\|([^{}|]+)(?:\|[^{}|]+)?\}/g, (_, japanese, romaji) => `${written(japanese)} (${romaji})`).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*+/g, '')
+export const plain = (text) => text.replace(/`([^`]+)`(?:\{[^}]+\})?/g, '$1').replace(/\{([^{}|]+)\|([^{}|]+)(?:\|[^{}|]+)?\}/g, (_, text, romaji) => TONGUES.has(romaji) ? text : `${written(text)} (${romaji})`).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*+/g, '')
 export const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-// `code`{how to say it} | `code` | [text](url) | **bold** | *italic* | {日本(にほん)|nihon} | {は|wa|わ}
+// Languages with the same letters as ours need no second line, only their name: {Bonjour|fr}
+export const TONGUES = new Set(['fr'])
+
+// `code`{how to say it} | `code` | [text](url) | **bold** | *italic* | {日本(にほん)|nihon} | {は|wa|わ} | {Bonjour|fr}
 const INLINE = /`([^`]+)`(?:\{([^}]+)\})?|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*|\{([^{}|]+)\|([^{}|]+)(?:\|([^{}|]+))?\}/g
 
 // Japanese is written with its reading behind the kanji. The page shows that above them.
 const READING = /([\p{Script=Han}々]+)\(([\p{Script=Hiragana}ー]+)\)/gu
 export const written = (japanese) => japanese.replace(READING, '$1')
 export const reading = (japanese) => japanese.replace(READING, '$2')
-// In spoken text these brackets hold what the Japanese voice says.
-export const JAPANESE = /⟨([^⟩]+)⟩/
+// In spoken text ⟨水⟩ is for the Japanese voice and ⟨fr:de l’eau⟩ for the French one. The rest is for the voice of the lesson.
+export const tongues = (say) => say.split(/(⟨[^⟩]+⟩)/).filter(Boolean).map((part) => {
+  const [, tongue = 'ja', text] = part.match(/^⟨(?:(\w\w):)?([^⟩]+)⟩$/) ?? []
+  return text ? { tongue, text } : { text: part }
+})
+// French puts a narrow space before these signs, and its apostrophe is round. In the lessons we write them simply.
+const spaced = (french) => french.replace(/ ?([?!:;])/g, '\u202f$1').replace(/'/g, '’')
 
 function walk(text, plain, token) {
   let out = '', last = 0
@@ -29,6 +37,7 @@ function walk(text, plain, token) {
 
 export function inlineHtml(text) {
   return walk(text, escapeHtml, ([, code, , label, url, bold, italic, japanese, romaji]) => {
+    if (TONGUES.has(romaji)) return `<span class="fl" lang="${romaji}">${escapeHtml(spaced(japanese))}</span>`
     if (japanese) return `<span class="ja" lang="ja">${escapeHtml(japanese).replace(READING, '<ruby>$1<rp>(</rp><rt>$2</rt><rp>)</rp></ruby>')}</span> <span class="romaji" lang="ja-Latn">${escapeHtml(romaji)}</span>`
     if (code) return `<code>${escapeHtml(code)}</code>`
     if (label) return `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`
@@ -38,8 +47,8 @@ export function inlineHtml(text) {
 
 export function spoken(text, language = 'en') {
   const { code: sayCode, terms, label: sayLabel } = VOICES[language]
-  const raw = walk(text, terms, ([, code, say, label, , bold, italic, japanese, , aloud]) =>
-    japanese ? `⟨${aloud ?? japanese}⟩` : code ? say ? sayLabel(say) : terms(sayCode(code)) : spoken(label ?? bold ?? italic, language))
+  const raw = walk(text, terms, ([, code, say, label, , bold, italic, foreign, romaji, aloud]) =>
+    foreign ? `⟨${TONGUES.has(romaji) ? `${romaji}:` : ''}${aloud ?? foreign}⟩` : code ? say ? sayLabel(say) : terms(sayCode(code)) : spoken(label ?? bold ?? italic, language))
   return raw.replace(/\s+/g, ' ').replace(/ ([.,:;?!])/g, '$1').trim()
 }
 
@@ -88,7 +97,7 @@ export function parseQuiz(source) {
 }
 
 export function parseLesson(source) {
-  const lesson = { title: '', summary: '', blocks: [], quiz: [] }
+  const lesson = { title: '', search: '', summary: '', blocks: [], quiz: [] }
   const lines = source.replace(/\r\n/g, '\n').split('\n')
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
@@ -100,6 +109,7 @@ export function parseLesson(source) {
       if (fence[1] === 'quiz') lesson.quiz = parseQuiz(body.join('\n'))
       else lesson.blocks.push({ type: 'code', lang: fence[1], code: body.join('\n') })
     } else if (line.startsWith('# ')) lesson.title = line.slice(2).trim()
+    else if (line.startsWith('% ')) lesson.search = line.slice(2).trim() // the title search engines and tabs show
     else if (line.startsWith('> ')) lesson.summary = line.slice(2).trim()
     else if (line.startsWith('## ')) lesson.blocks.push({ type: 'heading', text: line.slice(3).trim() })
     else if (line.startsWith('@ ')) {

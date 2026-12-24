@@ -1,4 +1,5 @@
 # Finding your way
+% Asking for directions in Japanese, with audio
 > Ask where something is, and understand the answer. Usually you need only three words from it: left, right and straight on.
 
 ## Where is it

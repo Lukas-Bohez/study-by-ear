@@ -1,4 +1,5 @@
 # This, that and what
+% Kore, sore, are: this and that in Japanese
 > One sentence pattern does a lot of work in Japanese. Learn it once, and you can name things, ask about them and say that you do not understand.
 
 ## This is water

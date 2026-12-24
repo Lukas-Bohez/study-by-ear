@@ -1,4 +1,5 @@
 # Login, tokens and permissions
+% JWT login, tokens and permissions explained
 > Two questions come back in every secure app: who are you, and what may you do? Keep them apart, and most of the confusion disappears.
 
 ## Two different questions

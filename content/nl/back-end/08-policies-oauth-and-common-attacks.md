@@ -1,4 +1,5 @@
 # Policies, OAuth en bekende aanvallen
+% OAuth, policies, CSRF en XSS uitgelegd
 > Je weet wie de gebruiker is. Nu beslis je wat die mag, laat je inloggen via een andere dienst, en sluit je de deuren die aanvallers eerst proberen.
 
 ## Policies

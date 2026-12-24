@@ -1,4 +1,5 @@
 # One click, every layer
+% What is full stack? Follow one click through every layer
 > A user clicks "Report defect", and a second later the whole team sees it. This lesson follows that click through the entire application, so that every later lesson has its place.
 
 ## The example

@@ -1,4 +1,5 @@
 # Numbers, prices and time
+% Japanese numbers, prices and telling time, with audio
 > Ten words are enough to count to ninety-nine, because the rest is adding up. Then you can pay, and you can catch your train.
 
 ## One to ten

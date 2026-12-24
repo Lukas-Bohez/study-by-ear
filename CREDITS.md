@@ -15,6 +15,7 @@ The recordings are made with [Pocket TTS](https://github.com/kyutai-labs/pocket-
 
 - **English lessons:** George, from the [VCTK Corpus](https://doi.org/10.7488/ds/2645) of the University of Edinburgh, speaker p315, CC BY 4.0.
 - **Dutch lessons:** Daan, one of the Dutch voices Kyutai shares with the model, CC BY 4.0.
+- **French:** Estelle, one of the French voices Kyutai shares with the model, from its own recordings, CC0.
 - **Japanese:** the voice `jf_tebukuro` of [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad, Apache 2.0. The voice is based on a recording of [Tebukuro o kai ni](https://github.com/koniwa/koniwa/blob/master/source/tnc/tnc__tebukurowokaini.txt) from the [Koniwa](https://github.com/koniwa/koniwa) corpus, CC BY 3.0.
 - **Voice page:** George and Vera (VCTK p315 and p229, CC BY 4.0), Alba (Alba MacKenna, CC BY 4.0), Bill and Caro (Voice-Zero, from LibriVox, CC0). The model is `english_18m_2026-10`, made smaller for the web: without the voice encoder, and with less precise numbers.
 

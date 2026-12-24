@@ -1,4 +1,5 @@
 # gRPC en SignalR
+% gRPC of SignalR? Wanneer gebruik je wat in .NET
 > Niet elk gesprek past in een vraag en een antwoord in JSON. Services willen iets dat snel en streng is. Browsers willen nieuws zonder te vragen. Voor elk is er een hulpmiddel.
 
 ## gRPC: een methode op een andere machine aanroepen

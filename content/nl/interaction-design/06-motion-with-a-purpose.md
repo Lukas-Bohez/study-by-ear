@@ -1,4 +1,5 @@
 # Beweging met een doel
+% Animatie in interfaces: wanneer, en hoe in CSS
 > Beweging kan uitleggen wat er net gebeurde, of in de weg zitten. Deze les gaat over duur, easing, overgangen tussen pagina's, en mensen die liever minder beweging zien.
 
 ## Waarvoor beweging dient

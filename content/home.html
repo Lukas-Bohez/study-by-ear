@@ -1,16 +1,23 @@
 <div class="home">
+<div class="hero">
+<div>
 <h1>Learn while you listen</h1>
-<p class="lead">{{lessons}} free lessons, read out loud: how to design, build and secure web apps, and how to speak your first Japanese. The text lights up while you hear it, and the next lesson starts by itself. {{time}} in total.</p>
-<p class="actions"><a class="primary" href="{{first}}" data-play data-then="all">Play everything</a><a id="continue" href="{{first}}" data-play hidden>Continue</a></p>
+<p class="lead">Free courses for your ears. Speak your first French or Japanese, or find out how websites are made. Press play, put your phone away and answer out loud. {{lessons}} lessons, {{time}}, no account and no ads.</p>
+<p class="actions"><a class="primary" href="#french">Choose a course</a><a id="continue" href="{{first}}" data-play hidden>Continue</a><span id="streak"></span></p>
+</div>
+<section class="taste" aria-labelledby="taste"><h2 id="taste">Tap one and say it back</h2><ul class="phrases">{{taste}}</ul></section>
+</div>
 <div class="courses">
 {{courses}}
 </div>
 <div class="notes">
-<section><h2>How a lesson works</h2><p>In the web courses you recognise code, judge a claim about it, and decide where a change belongs. In Japanese you hear a phrase and say it back. A short quiz follows.</p></section>
-<section><h2>Only what you need, on repeat</h2><p>Choose “Listen only to this” with a course, and nothing else plays. In a lesson you can repeat one part until it sticks.</p></section>
-<section><h2>Answer before you hear it</h2><p>Turn on “Let me answer first” in a lesson. The voice waits after each question until you ask for the answer.</p></section>
-<section><h2>Take it and change it</h2><p>Everything is open source. Add a Markdown file, record it with a voice that runs on your own computer, and publish it anywhere.</p></section>
-<section><h2>A real app to look into</h2><p>The design lessons use StudyHub, a complete React dashboard. Click through it, then read how each part was made. <a href="{{root}}studyhub/" target="_blank">Open StudyHub</a></p></section>
-<section><h2>Your own text, read aloud</h2><p>The same voice also reads what you type. It runs in your browser, so your text stays with you. <a href="{{root}}voice/">Try the voice</a></p></section>
+<section><h2>You speak, from the first minute</h2><p>In a language course you hear what a phrase means, then the phrase itself, slowly and at normal speed. The silence after it is yours: say it back.</p></section>
+<section><h2>You think before you hear it</h2><p>Every lesson asks questions. Turn on “Let me answer first” and the voice waits until you want the answer. A short quiz follows.</p></section>
+<section><h2>Phrases that come back in time</h2><p>Practise <a href="french/phrases/">French phrases</a> or <a href="japanese/phrases/">Japanese phrases</a> with cards. What you missed comes back soon, what you know comes back later.</p></section>
+<section><h2>Your pace, your loop</h2><p>Play one course and nothing else, or repeat one part until it sticks. Slow the voice down, or make it louder than your phone allows.</p></section>
+<section><h2>In your podcast app too</h2><p>Every course is also a podcast. Your app downloads the lessons, and you listen on a plane or in a tunnel. You find the address on the page of the course.</p></section>
+<section><h2>From zero to a real app</h2><p>After Web Development from Zero, three deeper courses follow a complete app, from the design to the database. <a href="{{root}}studyhub/" target="_blank">Open the example app</a></p></section>
+<section><h2>Open, and yours to change</h2><p>Lessons, code and voices are free to use. Add a text file, record it with a voice that runs on your own computer, and publish it anywhere.</p></section>
+<section><h2>Your own text, read aloud</h2><p>The English voice also reads what you type. It runs in your browser, so your text stays with you. <a href="{{root}}voice/">Try the voice</a></p></section>
 </div>
 </div>

@@ -1,4 +1,5 @@
 # Interfaces die voor iedereen werken
+% Toegankelijke websites: WCAG, toetsenbord en labels
 > Toegankelijkheid betekent dat mensen je product kunnen gebruiken met hun ogen, hun oren, een toetsenbord, een schakelaar of één duim. Het meeste krijg je gratis als je de juiste HTML gebruikt.
 
 ## Gebruik het element dat zijn werk al kent

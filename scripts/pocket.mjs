@@ -32,13 +32,13 @@ function launch([command, ...prefix], { model, voice }, threads) {
 // POCKET_TTS can point at the program. Otherwise try an installed copy, then uv, which downloads it.
 const candidates = process.env.POCKET_TTS ? [[process.env.POCKET_TTS]] : [['pocket-tts'], ['uvx', 'pocket-tts']]
 
-export async function startPocket(language = 'en', threads = 3) {
+export async function startPocket(settings = LANGUAGES.en, threads = 3) {
   let reason
   for (const candidate of candidates) {
-    const { child, url } = launch(candidate, LANGUAGES[language], threads)
+    const { child, url } = launch(candidate, settings, threads)
     try {
       const upstream = await url
-      return { say: (text, signal) => say(upstream, LANGUAGES[language].voice, text, signal), stop: () => child.kill() }
+      return { say: (text, signal) => say(upstream, settings, text, signal), stop: () => child.kill() }
     } catch (error) { reason = error }
   }
   throw new Error(`Pocket TTS is not available (${reason.message}). See "Voice" in the README.`)
@@ -75,18 +75,18 @@ export function trim(pcm, keep = 0.06) {
 }
 
 // A clip that is far too short or too long lost words or started to babble.
-export function plausible(text, pcm) {
+export function plausible(text, pcm, fastest = 0.17) {
   const seconds = pcm.length / 2 / RATE, count = words(text)
-  return seconds > count * 0.17 && seconds < 3 + count * 0.85
+  return seconds > count * fastest && seconds < 3 + count * 0.85
 }
 
-async function say(upstream, voice, text, signal = AbortSignal.timeout(600_000)) {
+async function say(upstream, { voice, fastest }, text, signal = AbortSignal.timeout(600_000)) {
   let pcm
   for (let attempt = 0; attempt < 4; attempt++) {
     const response = await fetch(`${upstream}/tts`, { method: 'POST', body: new URLSearchParams({ text, voice_url: voice }), signal })
     if (!response.ok) throw new Error(`Pocket TTS answered ${response.status}`)
     pcm = trim(pcmFrom(Buffer.from(await response.arrayBuffer())))
-    if (plausible(text, pcm)) return pcm
+    if (plausible(text, pcm, fastest)) return pcm
   }
   throw new Error(`Pocket TTS could not say: ${text}`)
 }

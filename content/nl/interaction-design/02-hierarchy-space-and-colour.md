@@ -1,4 +1,5 @@
 # Hiërarchie, ruimte en kleur
+% Visuele hiërarchie, ruimte en kleur in UI-design
 > Nog voor iemand een woord leest, hebben de ogen al gekozen waar ze beginnen. Jij bepaalt waar dat is, met grootte, ruimte, contrast en kleur.
 
 ## Visuele hiërarchie

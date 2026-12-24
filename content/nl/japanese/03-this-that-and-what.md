@@ -1,4 +1,5 @@
 # Dit, dat en wat
+% Kore, sore, are: dit en dat in het Japans
 > Eén zinspatroon doet veel werk in het Japans. Leer het één keer, en je kunt dingen benoemen, ernaar vragen en zeggen dat je iets niet begrijpt.
 
 ## Dit is water

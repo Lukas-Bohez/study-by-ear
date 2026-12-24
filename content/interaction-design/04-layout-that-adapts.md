@@ -1,4 +1,5 @@
 # Layout that adapts
+% Responsive layout with CSS grid, flex and container queries
 > Flexbox, grid and container queries each solve a different layout problem. Once you can tell those problems apart, you know which one to reach for.
 
 ## One direction or two

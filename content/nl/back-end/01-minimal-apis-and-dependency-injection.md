@@ -1,4 +1,5 @@
 # Minimal API's en dependency injection
+% Minimal API's en dependency injection in .NET
 > Een back-end krijgt een vraag, past de regels toe en geeft een eerlijk antwoord. Je leert hoe een endpoint in .NET gebouwd is, en hoe de onderdelen elkaar vinden.
 
 ## Het voorbeeld

@@ -1,4 +1,5 @@
 # Realtime: de server spreekt eerst
+% Realtime updates met WebSockets en subscriptions
 > Normaal vraagt de browser en antwoordt de server. Bij realtime stuurt de server zelf nieuws. Je leert hoe dat werkt, en wat je doet als de verbinding wegvalt.
 
 ## Drie manieren om bij te blijven

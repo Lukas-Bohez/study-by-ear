@@ -1,11 +1,43 @@
 {
   "name": "Study by Ear",
   "short_name": "Study by Ear",
-  "description": "Web development and Japanese lessons that read themselves aloud",
+  "description": "French, Japanese and web development courses that you follow by listening",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fbf9f1",
   "theme_color": "#24553f",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": [
+    "education"
+  ],
+  "shortcuts": [
+    {
+      "name": "French phrases",
+      "url": "./french/phrases/"
+    },
+    {
+      "name": "Japanese phrases",
+      "url": "./japanese/phrases/"
+    }
+  ]
 }

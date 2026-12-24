@@ -1,4 +1,5 @@
 # Vue and Pinia: data on the screen
+% Vue and Pinia explained: reactive data and stores
 > Vue updates the page when data changes. To use it well, you need to know which data is reactive, where it lives and who may change it.
 
 ## Reactive values

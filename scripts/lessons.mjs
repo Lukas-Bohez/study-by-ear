@@ -6,11 +6,17 @@ import { parseLesson, script } from './markdown.mjs'
 
 export const root = fileURLToPath(new URL('..', import.meta.url))
 
+// Whoever speaks the other language in a lesson. Japanese has a program of its own, see kokoro.mjs.
+// `fastest` is the least time a word takes: French runs its words together.
+export const GUESTS = { fr: { model: 'french', voice: 'estelle', fastest: 0.1 } }
+
 // English is the default and lives at the root of the site. Another language gets its own folder everywhere.
 export const LANGUAGES = {
   en: { name: 'English', folder: '', model: 'english', voice: 'george' },
   nl: { name: 'Nederlands', folder: 'nl/', model: 'dutch', voice: 'daan' },
 }
+
+const guests = (said) => Object.entries(GUESTS).filter(([tongue]) => said.some((c) => c.say.includes(`⟨${tongue}:`))).map(([, { model, voice }]) => ({ model, voice }))
 
 export function loadCourses(language = 'en') {
   const { folder, model, voice } = LANGUAGES[language]
@@ -22,7 +28,7 @@ export function loadCourses(language = 'en') {
       const lesson = parseLesson(readFileSync(join(content, course.id, file), 'utf8'))
       const slug = file.replace(/^\d+-/, '').replace(/\.md$/, '')
       const said = script(lesson, language)
-      const hash = createHash('sha256').update(JSON.stringify([model, voice, said.map((c) => [c.kind, c.say])])).digest('hex').slice(0, 16)
+      const hash = createHash('sha256').update(JSON.stringify([model, voice, said.map((c) => [c.kind, c.say]), ...guests(said)])).digest('hex').slice(0, 16)
       return { ...lesson, language, file, slug, course: course.id, path: `${course.id}/${slug}/`, audioBase: `audio/${folder}${course.id}/${slug}`, script: said, hash }
     }),
   }))

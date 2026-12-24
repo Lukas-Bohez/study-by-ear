@@ -1,4 +1,5 @@
 # React: van klik tot scherm
+% React uitgelegd: state, renderen en hooks
 > React maakt van gegevens een scherm, en doet dat opnieuw als de gegevens veranderen. Volg één klik door een component en de rest van React wordt veel makkelijker.
 
 ## Een component is een functie

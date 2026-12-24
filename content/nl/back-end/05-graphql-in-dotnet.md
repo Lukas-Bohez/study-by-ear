@@ -1,4 +1,5 @@
 # GraphQL in .NET
+% GraphQL in .NET: query's, mutations en data loaders
 > Met GraphQL kiezen clients hun eigen velden. In .NET bouw je dit met Hot Chocolate. Je leert de code lezen, ze snel houden, en de gaten dichten die zoveel vrijheid maakt.
 
 ## Van klasse naar schema

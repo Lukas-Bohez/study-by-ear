@@ -1,6 +1,73 @@
 [
-  { "id": "interaction-design", "title": "Interaction Design", "about": "From a user’s problem to an interface that is clear, accessible and pleasant to use, built with modern CSS and React." },
-  { "id": "full-stack", "title": "Full Stack Development", "about": "One feature through every layer: Vue, GraphQL, NestJS, MongoDB, permissions, real time and Docker." },
-  { "id": "back-end", "title": "Back-End Development", "about": "Services in .NET: APIs, databases, speed, tests, GraphQL, gRPC, SignalR and security." },
-  { "id": "japanese", "title": "Japanese for Beginners", "about": "Speak from the first lesson. A Japanese voice says every phrase slowly and at normal speed, and leaves you time to repeat it." }
+  {
+    "id": "french", "title": "French for Beginners", "speaks": "fr", "level": "Beginner",
+    "about": "Speak from the first lesson. A French voice says every phrase slowly and at normal speed, and leaves you time to repeat it.",
+    "search": "Learn French by listening: free audio course for beginners",
+    "description": "A free French course you follow with your ears. Twelve short lessons with every phrase spoken slowly and at normal speed. No account and no ads.",
+    "learn": ["Pronounce what you read, including the silent letters and the sounds through your nose", "Greet, introduce yourself and choose between tu and vous", "Order in a café, a restaurant and a shop", "Understand numbers, prices, times and directions", "Talk about today, tomorrow and yesterday", "Hold a small conversation during a day in Paris"],
+    "faq": [
+      ["Can I learn French just by listening?", "You can learn to understand and to speak that way, and that is what this course is for. You hear a phrase, you repeat it, and you answer questions out loud. For spelling and writing you need to read as well. Every lesson has its full text on the page."],
+      ["Is this French course really free?", "Yes. There is no account, no trial and no advertising. You can also download the lessons as a podcast."],
+      ["How long does the course take?", "Each lesson takes about five to seven minutes. One lesson a day and a repeat of the day before brings you through it in two weeks."],
+      ["Who speaks the French phrases?", "A French computer voice, made by Kyutai from the recording of a real speaker. It runs on our own computer. The explanation is in English."]
+    ]
+  },
+  {
+    "id": "japanese", "title": "Japanese for Beginners", "speaks": "ja", "level": "Beginner",
+    "about": "Speak from the first lesson. A Japanese voice says every phrase slowly and at normal speed, and leaves you time to repeat it.",
+    "search": "Learn Japanese by listening: free audio course for beginners",
+    "description": "A free Japanese course you follow with your ears. Twelve short lessons with every phrase spoken slowly and at normal speed, in Japanese writing and in our letters.",
+    "learn": ["Hear and make the sounds of Japanese", "Greet, thank and introduce yourself politely", "Order food, shop and ask what something is", "Understand numbers, prices, times and directions", "Make plans, and hear a no that nobody says", "Get help when something goes wrong"],
+    "faq": [
+      ["Can I learn Japanese without learning to read it first?", "Yes. You start with your ears, as children do. Every phrase is also on the page, in Japanese writing with the reading above it and in our letters. So you can pick up the signs when you are ready."],
+      ["Is this Japanese course really free?", "Yes. There is no account, no trial and no advertising. You can also download the lessons as a podcast."],
+      ["Which form of Japanese do I learn?", "The polite form. It is right with strangers, in shops and at work, and nobody will find it strange among friends."],
+      ["Who speaks the Japanese phrases?", "A Japanese computer voice from the open project Kokoro. It runs on our own computer. The explanation is in English."]
+    ]
+  },
+  {
+    "id": "web-basics", "title": "Web Development from Zero", "level": "Beginner",
+    "about": "What happens when you open a page, and then every part of it: HTML, CSS, JavaScript, Git and a first database. No experience needed.",
+    "search": "Learn web development from zero: a free audio course",
+    "description": "Eight free audio lessons that explain HTML, CSS, JavaScript, Git and SQL in plain words. For complete beginners. Listen while you walk, read the code later.",
+    "learn": ["Know what happens between typing an address and seeing a page", "Write a page in HTML and give it a style with CSS", "Read and write your first JavaScript", "Let a page react to clicks and forms", "Save and share your work with Git", "Ask questions to a database with SQL"],
+    "faq": [
+      ["Can you learn to code by listening?", "You learn the ideas by listening: what a thing is for, when you use it and what goes wrong. Typing you learn by doing. So listen first, then open the page and try the examples."],
+      ["Do I need to know anything first?", "No. The first lesson starts with what happens when you type an address. You need a browser and nothing else."],
+      ["What comes after this course?", "Interaction Design, Full Stack Development and Back-End Development. They go deeper into the same parts, and they are free as well."]
+    ]
+  },
+  {
+    "id": "interaction-design", "title": "Interaction Design", "level": "Intermediate",
+    "about": "From a user’s problem to an interface that is clear, accessible and pleasant to use, built with modern CSS and React.",
+    "search": "Interaction design course: free audio lessons on UX, CSS and React",
+    "description": "Eight free audio lessons on interaction design: from the problem of a user to accessible interfaces, modern CSS, motion, charts and React.",
+    "learn": ["Turn a problem into a prototype that you can test", "Use hierarchy, space and colour with a reason", "Build interfaces that work for everybody", "Write layouts and CSS that adapt", "Use motion and charts that explain something"],
+    "faq": [
+      ["Who is this course for?", "For students and developers who already know some HTML and CSS. Are you new? Then begin with Web Development from Zero."],
+      ["Is there something to try?", "Yes. Most lessons link to StudyHub, an example app that runs in your browser, and to its open source code."]
+    ]
+  },
+  {
+    "id": "full-stack", "title": "Full Stack Development", "level": "Intermediate",
+    "about": "One feature through every layer: Vue, GraphQL, NestJS, MongoDB, permissions, real time and Docker.",
+    "search": "Full stack course: Vue, GraphQL, NestJS and MongoDB by ear",
+    "description": "Nine free audio lessons that follow one feature through every layer: Vue, Pinia, GraphQL, NestJS, MongoDB, logins, real time, Docker and pipelines.",
+    "learn": ["Follow one click from the screen to the database and back", "Build a client with Vue and Pinia", "Design a GraphQL API with NestJS", "Avoid slow queries in MongoDB", "Handle logins, permissions and live updates", "Test and ship with Docker and a pipeline"],
+    "faq": [
+      ["Who is this course for?", "For people who can already build a small website and want to understand the whole system. Are you new? Then begin with Web Development from Zero."],
+      ["Can I use this to prepare for an exam?", "Yes, it was made that way. The questions in every lesson ask you to explain why something works and where a change goes."]
+    ]
+  },
+  {
+    "id": "back-end", "title": "Back-End Development", "level": "Intermediate",
+    "about": "Services in .NET: APIs, databases, speed, tests, GraphQL, gRPC, SignalR and security.",
+    "search": "Back-end course in .NET: free audio lessons on APIs and security",
+    "description": "Nine free audio lessons on back-end development in .NET: minimal APIs, Entity Framework, caching, tests, GraphQL, gRPC, SignalR and security.",
+    "learn": ["Build an API with dependency injection", "Work with a database through Entity Framework", "Make an API fast and keep it correct", "Write tests that you can trust", "Choose between REST, GraphQL, gRPC and SignalR", "Protect passwords, keys and input"],
+    "faq": [
+      ["Who is this course for?", "For students and developers who know the basics of C# or a similar language. Are you new to the web? Then begin with Web Development from Zero."],
+      ["Can I use this to prepare for an exam?", "Yes, it was made that way. The questions in every lesson ask you to explain why something works and where a change goes."]
+    ]
+  }
 ]

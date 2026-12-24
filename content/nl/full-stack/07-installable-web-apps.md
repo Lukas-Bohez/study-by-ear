@@ -1,4 +1,5 @@
 # Webapps die je kunt installeren
+% Progressive web apps: offline, cachen en installeren
 > Een progressive web app is een website die je kunt installeren, die zonder verbinding start en die zich gedraagt als een app. Je leert welk bestand wat doet, en wat "offline" echt belooft.
 
 ## Wat progressive betekent

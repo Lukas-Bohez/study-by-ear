@@ -1,4 +1,5 @@
 # Login, tokens en rechten
+% Inloggen met JWT, tokens en rechten uitgelegd
 > Twee vragen komen terug in elke veilige app: wie ben je, en wat mag je? Hou ze uit elkaar, en de meeste verwarring verdwijnt.
 
 ## Twee verschillende vragen

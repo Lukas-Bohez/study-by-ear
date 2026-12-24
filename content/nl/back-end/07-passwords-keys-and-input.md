@@ -1,4 +1,5 @@
 # Wachtwoorden, sleutels en invoer
+% API-beveiliging: wachtwoorden hashen, API-sleutels en validatie
 > Alles wat van buiten komt, kan fout of vijandig zijn. Je leert hoe je wachtwoorden bewaart, sleutels controleert, en je verdediging in de juiste volgorde zet.
 
 ## Wachtwoorden bewaren

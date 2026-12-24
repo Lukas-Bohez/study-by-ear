@@ -1,4 +1,5 @@
 # Eén klik, elke laag
+% Wat is full stack? Volg één klik door elke laag
 > Een gebruiker klikt op "Defect melden", en een seconde later ziet het hele team het. Deze les volgt die klik door de volledige applicatie, zodat elke latere les haar plaats heeft.
 
 ## Het voorbeeld

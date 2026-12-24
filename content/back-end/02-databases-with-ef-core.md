@@ -1,4 +1,5 @@
 # Databases with EF Core
+% EF Core explained: entities, migrations and queries
 > Entity Framework Core lets you work with tables as if they were objects. That is convenient, as long as you know which SQL it writes for you.
 
 ## The context

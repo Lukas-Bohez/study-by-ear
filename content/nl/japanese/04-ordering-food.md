@@ -1,4 +1,5 @@
 # Eten bestellen
+% Eten bestellen in het Japans: zinnen met geluid
 > Van de ober roepen tot de rekening vragen. Met één patroon krijg je bijna alles op de kaart.
 
 ## Iets, alstublieft

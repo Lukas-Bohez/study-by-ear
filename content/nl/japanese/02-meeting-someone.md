@@ -1,4 +1,5 @@
 # Iemand ontmoeten
+% Jezelf voorstellen in het Japans, met geluid
 > Een begroeting, een bedankje, je naam en waar je vandaan komt. Hiermee begin je een gesprek, en je sluit het beleefd af.
 
 ## Hallo, op elk uur

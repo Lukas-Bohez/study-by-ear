@@ -19,6 +19,20 @@ function el(tag, props = {}, ...children) {
   return node
 }
 
+// The days on which somebody finished a lesson or a round of practice. They stay in this browser.
+const dayName = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
+function active() {
+  const days = store.get('days', []), today = dayName(new Date())
+  if (days.at(-1) !== today) store.set('days', [...days, today].slice(-400))
+}
+function streak() {
+  const days = new Set(store.get('days', [])), date = new Date()
+  if (!days.has(dayName(date))) date.setDate(date.getDate() - 1) // Today can still come.
+  let count = 0
+  for (; days.has(dayName(date)); date.setDate(date.getDate() - 1)) count++
+  return count
+}
+
 /* ---------- player ---------- */
 
 const audio = new Audio()
@@ -109,7 +123,7 @@ function setThen(value) {
   paint()
 }
 
-const recorded = () => $('#main').dataset.audio ? 'recorded' : local && language === 'en' && player.liveVoice && !$('.ja') ? 'live' : null
+const recorded = () => $('#main').dataset.audio ? 'recorded' : local && language === 'en' && player.liveVoice && !$('.ja, .fl') ? 'live' : null
 const pickMode = () => voice.value === 'auto' && recorded() || 'browser'
 
 // The browser's own voices, by name, and only those that speak this language. No voice, no choice.
@@ -295,12 +309,13 @@ function sayAgain() {
   if (player.playing && player.mode === 'browser') sayTimer = setTimeout(() => sayRest?.(), 150)
 }
 
-// Between these brackets is Japanese, and that needs a voice that knows it.
+// ⟨水⟩ is Japanese and ⟨fr:de l’eau⟩ is French. Both need a voice that knows the language.
 async function speak(text) {
   const run = player.run
-  for (const [n, part] of text.split(/⟨([^⟩]+)⟩/).entries()) {
+  for (const part of text.split(/(⟨[^⟩]+⟩)/)) {
     if (run !== player.run) return
-    if (/[\p{L}\p{N}]/u.test(part)) await speakPart(n % 2 ? part.replace(/\([^)]+\)/g, '') : part, n % 2 ? 'ja' : language)
+    const [, tongue = 'ja', foreign] = part.match(/^⟨(?:(\w\w):)?([^⟩]+)⟩$/) ?? []
+    if (/[\p{L}\p{N}]/u.test(part)) await speakPart(foreign?.replace(/\([^)]+\)/g, '') ?? part, foreign ? tongue : language)
   }
 }
 
@@ -314,7 +329,7 @@ function speakPart(text, tongue) {
       const line = current = new SpeechSynthesisUtterance(text.slice(at)), from = at
       const voices = spoken(tongue)
       line.voice = voices.find((v) => v.voiceURI === voice.value) ?? bestVoice(voices)
-      line.lang = line.voice?.lang ?? { en: 'en-GB', ja: 'ja-JP' }[tongue] ?? tongue
+      line.lang = line.voice?.lang ?? { en: 'en-GB', ja: 'ja-JP', fr: 'fr-FR' }[tongue] ?? tongue
       line.rate = Number(speed.value)
       line.volume = Math.min(1, loudness()) // A browser's own voice goes no louder than this.
       line.onboundary = (event) => { if (current === line && event.name !== 'sentence') at = from + event.charIndex }
@@ -337,6 +352,7 @@ async function finished() {
   const list = await lessons()
   const done = new Set(store.get('done', []))
   store.set('done', [...done.add(player.lesson)])
+  active()
   const here = list.findIndex((l) => l.path === player.lesson)
   if (then.value === 'lesson') return again(0)
   if (then.value === 'part') return again(partOf(player.index).from)
@@ -464,6 +480,11 @@ function setup() {
   } else {
     const done = new Set(store.get('done', []))
     for (const link of $$('[data-path]', main)) link.classList.toggle('done', done.has(link.dataset.path))
+    for (const count of $$('.course .count', main)) {
+      const links = $$('[data-path]', count.closest('.course')), finished = links.filter((link) => done.has(link.dataset.path)).length
+      if (finished) count.textContent = ` · ${t('progress', { n: finished, all: links.length })}`
+    }
+    if ($('#streak', main) && streak() > 1) $('#streak', main).textContent = t('days', { n: streak() })
     const again = $('#continue', main)
     if (again && place) {
       again.hidden = false
@@ -476,11 +497,13 @@ function setup() {
     }
   }
   // These are off in the HTML: a click before the script is there would do nothing.
-  for (const button of $$('button[data-play], #answer-first', main)) button.disabled = false
+  for (const button of $$('button[data-play], #answer-first, [data-share], [data-copy], .hear, #practise', main)) button.disabled = false
   if ($('.talk', main)) voicePage().then((page) => { if (main.isConnected) page.start() })
+  if ($('[data-card]', main)) practicePage().then((page) => { if (main.isConnected) page.start(main, { $, $$, el, t, store, active }) })
   paint()
 }
 
+const practicePage = () => import(new URL('practice.js', top).href)
 const voicePage = () => import(new URL('voice/page.js', top).href)
 
 async function go(url, { listen = false, push = true } = {}) {
@@ -495,6 +518,7 @@ async function go(url, { listen = false, push = true } = {}) {
   }
   halt()
   if ($('.talk')) voicePage().then((page) => page.stop())
+  if ($('[data-card]')) practicePage().then((page) => page.stop())
   if (push) history.pushState({}, '', url)
   document.title = next.title
   $('#languages').replaceWith(document.adoptNode($('#languages', next)))
@@ -518,6 +542,10 @@ document.addEventListener('click', (event) => {
     if (link.dataset.then) setThen(link.dataset.then)
     return void go(new URL(link.href), { listen: !link.matches('#continue') }).then((ok) => { if (ok && link.matches('#continue')) play() })
   }
+  const share = event.target.closest('[data-share]')
+  if (share) return void shareThis(share)
+  const copy = event.target.closest('[data-copy]')
+  if (copy) return void copyText(copy, copy.previousElementSibling.value)
   const only = event.target.closest('.only-part')
   if (only) {
     if (only.getAttribute('aria-pressed') === 'true') return setThen('all')
@@ -540,6 +568,28 @@ document.addEventListener('dblclick', (event) => {
   const chunk = event.target.closest('.say')
   if (chunk) { getSelection()?.removeAllRanges(); play(Number(chunk.dataset.i)) }
 })
+
+// The address without what a link may have added to it.
+async function shareThis(button) {
+  const url = location.origin + location.pathname
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { return await navigator.share({ title: document.title, url }) } catch (error) { if (error.name === 'AbortError') return }
+  }
+  return copyText(button, url)
+}
+async function copyText(button, text) {
+  try { await navigator.clipboard.writeText(text) } catch {
+    const field = el('textarea', { value: text })
+    document.body.append(field)
+    field.select()
+    document.execCommand('copy')
+    field.remove()
+  }
+  const name = button.dataset.name ??= button.textContent
+  button.style.minWidth = `${button.offsetWidth}px`
+  button.textContent = t('copied')
+  setTimeout(() => { button.textContent = name }, 1600)
+}
 let shownPath = location.pathname
 addEventListener('popstate', () => { if (location.pathname !== shownPath) go(new URL(location.href), { push: false }) })
 new MutationObserver(() => { shownPath = location.pathname }).observe(document.body, { childList: true })

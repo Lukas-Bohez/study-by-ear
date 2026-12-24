@@ -1,4 +1,5 @@
 # Zeggen wat je doet
+% Japanse werkwoorden voor beginners: je eerste zinnen
 > Japanse werkwoorden zijn vriendelijker dan je denkt. Ze veranderen niet voor ik, jij of zij, en met vier uitgangen zeg je ja, nee, nu en toen.
 
 ## Vier werkwoorden om te beginnen

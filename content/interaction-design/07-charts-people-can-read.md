@@ -1,4 +1,5 @@
 # Charts people can read
+% Data visualisation: charts that people can read
 > A chart is an answer to a question. In this lesson you choose a form that fits the question, draw it with SVG, and make sure everyone can get the numbers.
 
 ## First the question, then the chart

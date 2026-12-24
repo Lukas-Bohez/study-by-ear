@@ -1,4 +1,5 @@
 # De klanken van het Japans
+% Japanse uitspraak voor beginners, met geluid
 > Japans heeft weinig klanken, en de meeste ken je al. Luister, zeg hardop na, en voor het einde van de les heb je je eerste woorden.
 
 ## Zo werkt deze cursus

@@ -1,4 +1,5 @@
 # CSS die reageert
+% Moderne CSS: has, nesting, variabelen en cascade layers
 > Moderne CSS kan kijken naar de toestand van andere elementen, haar eigen voorrang regelen en het thema van de gebruiker volgen. Veel taken waarvoor je vroeger JavaScript nodig had, zijn nu enkele regels stijl.
 
 ## Een ouder die zijn kinderen kent
