@@ -27,6 +27,9 @@ const SAID = {
   'interaction-design': { en: ['Interaction', 'Design'], nl: ['Interaction', 'Design'], line: '.card:has(:checked)', code: true },
   'full-stack': { en: ['Full Stack', 'Development'], nl: ['Full Stack', 'Development'], line: 'Vue → GraphQL → MongoDB', code: true },
   'back-end': { en: ['Back-End', 'Development'], nl: ['Back-End', 'Development'], line: 'app.MapGet("/bikes")', code: true },
+  'web-choices': { en: ['Choices in', 'Web Dev'], line: 'JSX · TSX · Go · Rust', code: true },
+  'linux-and-networking': { en: ['Linux, Servers', '& the Network'], line: 'curl -I https://...', code: true },
+  'how-computers-think': { en: ['Algorithms &', 'Data Structures'], line: 'O(1) · O(log n) · O(n)', code: true },
 }
 const FOOT = { en: (n) => `${n} free audio lessons`, nl: (n) => `${n} gratis audiolessen` }
 

@@ -152,5 +152,63 @@
       ["Who is this course for?", "For students and developers who know the basics of C# or a similar language. Are you new to the web? Then begin with Web Development from Zero."],
       ["Can I use this to prepare for an exam?", "Yes, it was made that way. The questions in every lesson ask you to explain why something works and where a change goes."]
     ]
+  },
+  {
+    "id": "web-choices", "title": "Choices in Web Development", "group": "deeper", "level": "Intermediate",
+    "about": "How to pick your stack without hype: Vanilla JS vs Vue vs React, JSX vs TSX, Go vs Python vs Rust, SQL vs NoSQL, and monoliths vs microservices.",
+    "search": "Web development choices: React vs Vue, TSX, Go vs Rust",
+    "description": "Eight free audio lessons comparing real web development choices: Vanilla vs Vue vs React, JS vs TS vs JSX vs TSX, Go vs Python vs Rust, SQL vs NoSQL, and hosting.",
+    "questionList": {"title": "{n} web architecture questions with answers", "description": "Practise {n} web development trade-off questions out loud: React vs Vue, JSX vs TSX, Go vs Python vs Rust, SSR vs SSG, SQL vs NoSQL, and APIs. Free cards, no account.", "whole": []},
+    "learn": [
+      "Tell a UI library from a framework, and know when plain JavaScript wins",
+      "Explain JS, TS, JSX, and TSX clearly in one breath",
+      "Compare Go, Python, and Rust honestly for back-end work",
+      "Choose between static sites, server rendering, and single-page apps",
+      "Pick between PostgreSQL, MongoDB, SQLite, and Redis",
+      "Choose between plain CSS, Tailwind, and component kits, plus REST, GraphQL, gRPC, and WebSockets"
+    ],
+    "faq": [
+      ["Does this course tell me one single best stack?", "No. Every tool solves one pain while creating another. The goal is to understand the trade-offs so you can choose calmly for the project in front of you."],
+      ["Who is this course for?", "For students and developers who already know basic HTML, CSS, and JavaScript and want to make sense of modern stack debates and interview questions."],
+      ["Why is this course only in English?", "New courses are published in English first so we can cover more subjects faster without doubling recording time."]
+    ]
+  },
+  {
+    "id": "linux-and-networking", "title": "Linux, Servers, and the Network", "group": "code", "level": "Beginner",
+    "about": "From the terminal to a live HTTPS server: pipes, systemd, DNS, TCP vs UDP, reverse proxies, firewalls, Docker, and real backups.",
+    "search": "Linux and networking basics: free audio course for developers",
+    "description": "Six free audio lessons on Linux and networking: the terminal, systemd services, DNS and ports, TCP vs UDP and HTTPS, Nginx and firewalls, Docker, and backups.",
+    "learn": [
+      "Chain Linux commands with paths, pipes, and file permissions",
+      "Manage background servers cleanly with systemd and journalctl",
+      "Trace DNS, public and private IPs, NAT, and ports",
+      "Explain TCP, UDP, and how TLS encryption protects HTTPS",
+      "Put a reverse proxy, firewall, and SSH keys in front of your apps",
+      "Separate Docker containers from volumes and build 3-2-1 backups"
+    ],
+    "faq": [
+      ["Do I need a Linux server to follow this course?", "No. You learn how servers and the internet fit together by listening, and everything applies whether you use a cloud VPS, WSL, macOS, or a Raspberry Pi."],
+      ["Is this useful if I only write web apps?", "Yes. Knowing ports, DNS, HTTPS, and reverse proxies turns scary deployment errors into five-minute fixes."],
+      ["Why is this course only in English?", "New courses are published in English first so we can add more subjects quickly while keeping the existing bilingual courses up to date."]
+    ]
+  },
+  {
+    "id": "how-computers-think", "title": "Algorithms and Data Structures", "group": "deeper", "level": "Intermediate",
+    "about": "Big O, arrays, hash maps, stacks, trees, sorting, graphs, and caching—explained with everyday analogies instead of dry maths.",
+    "search": "Algorithms and data structures by ear: free audio course",
+    "description": "Six free audio lessons on algorithms and data structures: Big O, arrays vs linked lists vs hash maps, stacks, queues, trees, sorting, graphs, and LRU caching.",
+    "learn": [
+      "Read Big O curves and spot slow nested loops before they hurt",
+      "Choose between arrays, linked lists, and hash maps",
+      "Use stacks, queues, and balanced trees where they fit naturally",
+      "Explain binary search, merge sort, and quicksort in plain words",
+      "Tell BFS, DFS, Dijkstra, and A-star apart on graphs and maps",
+      "Trade memory for speed safely with memoization and LRU caches"
+    ],
+    "faq": [
+      ["Can you really learn algorithms by ear?", "The intuition and trade-offs, yes—and that is the part most people forget. Listen while walking, then glance at the short examples on the page."],
+      ["Do I need advanced maths first?", "No. Every concept starts from everyday examples like lockers, dictionaries, café plates, and road maps."],
+      ["Why is this course only in English?", "New courses are published in English first so we can build a wider library without slowing down recording."]
+    ]
   }
 ]
