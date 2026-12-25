@@ -30,7 +30,7 @@ function parts(chunk) {
     ? { tongue, text, tempo: chunk.kind === 'phrase' && foreign++ === 0 ? SLOW : 1 }
     : { text: text.replace(/^[\s.,:;?!]+/, '').trim() }).filter(({ text }) => /[\p{L}\p{N}]/u.test(text))
 }
-const phrase = ({ tongue, text, tempo }) => join(cache, `${createHash('sha256').update(`kokoro|${GUESTS[tongue].voice}|${tempo}|${text}`).digest('hex').slice(0, 24)}.pcm`)
+const phrase = ({ tongue, text, tempo }) => join(cache, `${createHash('sha256').update(`kokoro|${GUESTS[tongue].made}|${tempo}|${text}`).digest('hex').slice(0, 24)}.pcm`)
 
 for (const [tongue, { voice }] of Object.entries(GUESTS)) {
   const foreign = new Map(lessons.flatMap((l) => l.script.flatMap(parts)).filter((p) => p.tongue === tongue && !existsSync(phrase(p))).map((p) => [phrase(p), p]))

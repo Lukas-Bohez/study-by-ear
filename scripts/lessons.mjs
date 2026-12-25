@@ -2,13 +2,16 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseLesson, script } from './markdown.mjs'
+import { parseLesson, script, tongues } from './markdown.mjs'
 
 export const root = fileURLToPath(new URL('..', import.meta.url))
 
 // Who speaks the other language in a lesson, see kokoro.mjs. A new voice means a new recording.
-// Japanese keeps its voice out of the hash, because those lessons were recorded before there was a second guest.
-export const GUESTS = { ja: { voice: 'jf_tebukuro', program: 'japanese.py' }, fr: { voice: 'ff_siwis', program: 'french.py' } }
+// "made" names the recordings: the voice, and a number that goes up when the same voice says things in a better way.
+export const GUESTS = {
+  ja: { voice: 'jf_tebukuro', made: 'jf_tebukuro 2', program: 'japanese.py' },
+  fr: { voice: 'ff_siwis', made: 'ff_siwis', program: 'french.py' },
+}
 
 // English is the default and lives at the root of the site. Another language gets its own folder everywhere.
 export const LANGUAGES = {
@@ -16,7 +19,7 @@ export const LANGUAGES = {
   nl: { name: 'Nederlands', folder: 'nl/', model: 'dutch', voice: 'daan' },
 }
 
-const guests = (said) => Object.entries(GUESTS).filter(([tongue]) => said.some((c) => c.say.includes(`⟨${tongue}:`))).map(([, { voice }]) => voice)
+const guests = (said) => Object.entries(GUESTS).filter(([tongue]) => said.some((c) => tongues(c.say).some((part) => part.tongue === tongue))).map(([, { made }]) => made)
 
 export function loadCourses(language = 'en') {
   const { folder, model, voice } = LANGUAGES[language]
