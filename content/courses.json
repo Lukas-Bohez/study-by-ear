@@ -14,7 +14,7 @@
   },
   {
     "id": "japanese", "title": "Japanese for Beginners", "group": "languages", "speaks": "ja", "level": "Beginner",
-    "games": [["Kana Lanterns", "https://quizthespire.com/games/hiragana", "Learn to read hiragana and katakana, five signs at a time, by lighting lanterns."]],
+    "games": [["Kana Lanterns", "https://quizthespire.com/games/hiragana", "Learn to read hiragana and katakana, five signs at a time, by lighting lanterns."], ["Practice sheets to print", "https://quizthespire.com/games/hiragana/practice-sheets", "Every sign to trace and copy, with a hint to remember it by."]],
     "about": "Speak from the first lesson. A Japanese voice says every phrase slowly and at normal speed, and leaves you time to repeat it.",
     "search": "Learn Japanese by listening: free audio course for beginners",
     "description": "A free Japanese course you follow with your ears. Twelve short lessons with every phrase spoken slowly and at normal speed, in Japanese writing and in our letters.",
@@ -92,6 +92,7 @@
   },
   {
     "id": "geography", "title": "Geography: Why There?", "group": "world", "level": "Beginner",
+    "games": [["Pin Drop", "https://quizthespire.com/games/pin-drop", "Where in the world is it? Five places a day on one map, the same for everyone."], ["Capitals of the world", "https://quizthespire.com/games/pin-drop/capitals", "All 197 countries by continent. Hide the capitals to test yourself."]],
     "about": "Why there are deserts, why cities lie where they lie and why borders are straight. The map, explained.",
     "search": "Geography explained: free audio lessons for everybody",
     "description": "Six free audio lessons on geography: maps, seasons and wind, rivers and ice, cities, borders and world trade. You learn why things are where they are.",
