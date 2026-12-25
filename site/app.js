@@ -521,7 +521,7 @@ async function go(url, { listen = false, push = true } = {}) {
   if ($('[data-card]')) practicePage().then((page) => page.stop())
   if (push) history.pushState({}, '', url)
   document.title = next.title
-  $('#languages').replaceWith(document.adoptNode($('#languages', next)))
+  $('#language-links').replaceWith(document.adoptNode($('#language-links', next)))
   $('#main').replaceWith(document.adoptNode($('#main', next)))
   setup()
   if (listen) { player.index = 0; scrollTo(0, 0); play(0) }
@@ -628,26 +628,30 @@ $('#open-search').addEventListener('click', () => { finder.showModal(); $('#quer
 
 /* ---------- theme and keys ---------- */
 
+// A site around these pages may bring a switch of its own.
 const theme = $('#theme')
-const dark = () => (document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'
-const nameTheme = () => { theme.textContent = t(dark() ? 'light' : 'dark') }
-theme.addEventListener('click', () => {
-  document.documentElement.dataset.theme = dark() ? 'light' : 'dark'
-  try { localStorage.setItem('sbe:theme', document.documentElement.dataset.theme) } catch { /* not remembered */ }
+if (theme) {
+  const dark = () => (document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'
+  const nameTheme = () => { theme.textContent = t(dark() ? 'light' : 'dark') }
+  theme.addEventListener('click', () => {
+    document.documentElement.dataset.theme = dark() ? 'light' : 'dark'
+    try { localStorage.setItem('sbe:theme', document.documentElement.dataset.theme) } catch { /* not remembered */ }
+    nameTheme()
+  })
   nameTheme()
-})
-nameTheme()
+}
 
 addEventListener('keydown', (event) => {
+  if (event.defaultPrevented) return
   if (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); return $('#open-search').click() }
-  if (event.ctrlKey || event.metaKey || event.altKey || finder.open || event.target.closest('input, select, textarea, button, a, pre')) return
+  if (event.ctrlKey || event.metaKey || event.altKey || $('dialog[open]') || event.target.closest('input, select, textarea, button, a, pre')) return
   if (!player.lesson) return
   const key = { ' ': 'toggle', ArrowLeft: 'back', ArrowRight: 'forward' }[event.key]
   if (key) { event.preventDefault(); actions[key]() }
 })
 
 // English is the default. Whoever chose another language before gets it again on the first page.
-const chosen = $(`#languages [hreflang="${store.get('language', 'en')}"]`)
+const chosen = $(`#language-links [hreflang="${store.get('language', 'en')}"]`)
 if (chosen && !player.lesson && language === 'en' && !document.referrer.startsWith(site.href)) location.replace(chosen.href)
 
 setup()

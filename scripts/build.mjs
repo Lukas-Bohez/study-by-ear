@@ -50,7 +50,7 @@ ${head({ language, title, description, here, folders, image: card, imageAlt: tit
 <header class="top">
 <a class="brand" href="${base}"><img src="${top}icon.svg" alt="" width="28" height="28">${NAME}</a>
 <nav aria-label="${t.main}">
-<span id="languages">${others.map((id) => `<a href="${link(id)}" lang="${id}" hreflang="${id}">${LANGUAGES[id].name}</a>`).join('')}</span>
+<span id="language-links">${others.map((id) => `<a href="${link(id)}" lang="${id}" hreflang="${id}">${LANGUAGES[id].name}</a>`).join('')}</span>
 <a href="${top}voice/">${t.voicePage}</a>
 <button type="button" id="open-search" aria-haspopup="dialog">${t.search}</button>
 <button type="button" id="theme">${t.app.dark}</button>
