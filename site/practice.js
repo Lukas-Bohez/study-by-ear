@@ -1,4 +1,5 @@
 // The phrase list of a language course, and the exam questions of another one: tap to hear, and practise with cards that come back when you are about to forget them.
+const replace = (node, ...kids) => { node.textContent = ''; node.append(...kids) }
 const DAY = 86_400_000
 const WAIT = [0, 1, 3, 7, 21, 60] // days until a card comes back, by how often you knew it in a row
 const ROUND = 10
@@ -76,14 +77,14 @@ export function start(main, tools) {
   }
   const button = (text, onclick, className = '') => el('button', { type: 'button', textContent: text, className, onclick })
   const status = () => el('p', { className: 'crumb', textContent: t(asking ? 'knownQuestions' : 'knownSoFar', { n: known(), all: items.length }) })
-  const leave = () => { quiet(); box.replaceChildren(...before); $('#practise', box).focus({ preventScroll: true }) }
+  const leave = () => { quiet(); replace(box, ...before); $('#practise', box).focus({ preventScroll: true }) }
 
   function round(anyway = false) {
     const queue = deal(anyway), total = queue.length, failed = new Set()
     if (!total) {
       const next = Math.min(...Object.values(mine()).map(([, due]) => due)), days = Math.max(1, Math.ceil((next - Date.now()) / DAY))
       const when = new Intl.RelativeTimeFormat(document.documentElement.lang, { numeric: 'auto' }).format(days, 'day')
-      box.replaceChildren(status(), el('p', { textContent: t(asking ? 'noQuestionDue' : 'nothingDue', { when }) }), el('p', { className: 'actions' }, button(t('anyway'), () => round(true)), button(t('stopPractice'), leave)))
+      replace(box, status(), el('p', { textContent: t(asking ? 'noQuestionDue' : 'nothingDue', { when }) }), el('p', { className: 'actions' }, button(t('anyway'), () => round(true)), button(t('stopPractice'), leave)))
       return
     }
     const show = () => {
@@ -91,7 +92,7 @@ export function start(main, tools) {
       if (!item) {
         quiet(); active()
         const again = button(t('nextRound'), () => round(anyway), 'primary')
-        box.replaceChildren(status(), el('p', { className: 'score', textContent: t('practiceDone', { right: total - failed.size, all: total }) }), el('p', { className: 'actions' }, again, button(t('stopPractice'), leave)))
+        replace(box, status(), el('p', { className: 'score', textContent: t('practiceDone', { right: total - failed.size, all: total }) }), el('p', { className: 'actions' }, again, button(t('stopPractice'), leave)))
         return again.focus({ preventScroll: true })
       }
       const listening = !asking && store.get('practiceMode', 'speak') === 'listen' && Boolean(item.times)
@@ -114,7 +115,7 @@ export function start(main, tools) {
           show()
         }
         const yes = button(t('knewIt'), judge(true), 'primary')
-        actions.replaceChildren(button(t('missedIt'), judge(false)), yes)
+        replace(actions, button(t('missedIt'), judge(false)), yes)
         yes.focus({ preventScroll: true })
       }, 'primary')
       actions.append(check)
@@ -123,7 +124,7 @@ export function start(main, tools) {
         choice.setAttribute('aria-pressed', String((store.get('practiceMode', 'speak')) === mode))
         return choice
       }), button(t('stopPractice'), leave))
-      box.replaceChildren(el('p', { className: 'crumb', textContent: t('cardsLeft', { n: queue.length }) }), el('p', { className: 'ask', textContent: t(listening ? 'whatMeans' : asking ? 'answerOut' : 'sayIt') }), el('div', { className: 'card' }, el('div', {}, front, back), again), actions, modes)
+      replace(box, el('p', { className: 'crumb', textContent: t('cardsLeft', { n: queue.length }) }), el('p', { className: 'ask', textContent: t(listening ? 'whatMeans' : asking ? 'answerOut' : 'sayIt') }), el('div', { className: 'card' }, el('div', {}, front, back), again), actions, modes)
       check.focus({ preventScroll: true })
       if (listening) hear(item, false)
       else quiet()
