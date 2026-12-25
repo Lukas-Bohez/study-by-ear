@@ -29,7 +29,7 @@ The first part prepares the services. After build, you describe what the app doe
 The endpoint itself is short. It receives the request, asks the service to start a ride, and translates the result into HTTP. If the bike is in use, the answer is a conflict. If it works, the answer is created, with the address of the new ride.
 
 ## Where do the parameters come from?
-You do not fetch them yourself. A name in the route, such as the id, is taken from the address. A simple type that is not in the route comes from the query string. A class with data comes from the body, as JSON. A registered service comes from the container. The cancellation token is stopped when the client hangs up.
+You do not fetch them yourself. A name in the route, such as the id, is taken from the address. A simple type that is not in the route comes from the query string. A class with data comes from the body, as JSON. A registered service comes from the container. The cancellation token is a signal. It tells your code that the client has hung up, so that the work may stop. It is so often asked about that it has a lesson of its own.
 
 ## Dependency injection
 A class says what it needs in its constructor, and somebody else supplies it. That somebody is the container. You register once which class belongs to which interface.
@@ -92,6 +92,19 @@ In the configuration, read through options. The code uses the options object. Ch
 **Q.** All endpoints need the same error format. Do you change every endpoint?
 
 No. Use one exception handler in the pipeline, and let it answer in the standard problem details format. The endpoints only return their own expected results. Log the full error on the server, and do not send it to the client.
+
+## If the teacher asks
+**Q.** What is an endpoint?
+
+An endpoint is one address of my API together with an HTTP method, such as post on rides. It receives the request, lets a service do the work, and translates the result into a status code and JSON.
+
+**Q.** What is a minimal API, and how does it differ from controllers?
+
+In a minimal API I link an address directly to a function. With controllers, the endpoints are methods in a class, with attributes. Both use the same routing, middleware and dependency injection. Minimal is shorter, and controllers give more fixed structure.
+
+**Q.** How does .NET know where a parameter comes from?
+
+By the name and the type. A name from the route is read from the address, and other simple types come from the query string. A class comes from the body as JSON. A registered service comes from the container, and the cancellation token comes from the request itself.
 
 ```quiz
 ? Which lifetime fits a database context?

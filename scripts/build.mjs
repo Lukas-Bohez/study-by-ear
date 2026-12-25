@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { LANGUAGES, loadCourses, recording, root } from './lessons.mjs'
 import { escapeHtml, inlineHtml, plain, slugify } from './markdown.mjs'
-import { NAME, SITE, brief, coursePageData, dates, head, homeData, lessonData, phrasePageData, podcast, sitemap } from './seo.mjs'
+import { NAME, SITE, brief, coursePageData, dates, head, homeData, lessonData, listPageData, podcast, sitemap } from './seo.mjs'
 
 const REPO = 'https://github.com/Lukas-Bohez/study-by-ear'
 const strict = process.argv.includes('--strict')
@@ -105,7 +105,7 @@ function lessonBody(lesson, index, lessons, course) {
 <p class="summary">${summary}</p>
 <div class="actions"><button type="button" class="primary" data-play disabled>${t.app.listen}</button><button type="button" id="answer-first" aria-pressed="false" disabled>${t.app.answerFirst}</button></div>
 ${blocks}
-<aside class="more"><p class="actions"><button type="button" data-share disabled>${t.app.share}</button>${lesson.audio ? `<a href="${top}${lesson.audioBase}.mp3" download="${lesson.course}-${lesson.slug}.mp3">${t.download}</a>` : ''}${course.speaks ? `<a href="${base}${course.id}/phrases/">${fill(t.phraseLink, { n: course.phrases.length })}</a>` : ''}</p></aside>
+<aside class="more"><p class="actions"><button type="button" data-share disabled>${t.app.share}</button>${lesson.audio ? `<a href="${top}${lesson.audioBase}.mp3" download="${lesson.course}-${lesson.slug}.mp3">${t.download}</a>` : ''}${course.speaks ? `<a href="${base}${course.id}/phrases/">${fill(t.phraseLink, { n: course.phrases.length })}</a>` : ''}${course.questions.length ? `<a href="${base}${course.id}/questions/">${fill(t.askLink, { n: course.questions.length })}</a>` : ''}</p></aside>
 ${tryIt}
 ${quiz}
 <nav class="turn" aria-label="${t.lessonsNav}">${previous ? `<a href="${base}${previous.path}" rel="prev"><small>${t.previous}</small>${escapeHtml(previous.title)}</a>` : '<span></span>'}<a href="${base}${next.path}" rel="next"><small>${index + 1 === lessons.length ? t.again : t.next}</small>${escapeHtml(next.title)}</a></nav>
@@ -119,7 +119,7 @@ function courseBody(course, language, courses) {
 <p class="crumb"><a href="../">${t.allCourses}</a> · ${escapeHtml(course.level)} · ${fill(t.size, values)}</p>
 <h1>${escapeHtml(course.title)}</h1>
 <p class="summary">${escapeHtml(course.about)}</p>
-<div class="actions"><a class="primary" href="../${first.path}" data-play data-then="course">${t.startCourse}</a>${course.speaks ? `<a class="second" href="phrases/">${fill(t.practiseLink, { n: course.phrases.length })}</a>` : ''}<button type="button" data-share disabled>${t.app.share}</button></div>
+<div class="actions"><a class="primary" href="../${first.path}" data-play data-then="course">${t.startCourse}</a>${course.speaks ? `<a class="second" href="phrases/">${fill(t.practiseLink, { n: course.phrases.length })}</a>` : ''}${course.questions.length ? `<a class="second" href="questions/">${fill(t.askLink, { n: course.questions.length })}</a>` : ''}<button type="button" data-share disabled>${t.app.share}</button></div>
 <h2>${t.youLearn}</h2>
 <ul class="learn">${course.learn.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
 <h2>${t.theLessons}</h2>
@@ -171,6 +171,41 @@ function phrasesOf(lesson, seen) {
   })
 }
 
+// The questions a teacher asks, with a short answer to say out loud: the part of a lesson with that heading, or a whole lesson.
+function questionsOf(lesson, course) {
+  const whole = course.questionList?.whole.includes(lesson.slug), { script: said, audio } = lesson, found = []
+  let here = whole
+  said.forEach((chunk, i) => {
+    if (chunk.kind === 'heading') here = whole || chunk.text === strings[lesson.language].askHeading
+    if (!here || !['question', 'answer'].includes(chunk.kind)) return
+    if (chunk.kind === 'question' && chunk.first) found.push({ id: createHash('sha256').update(`${lesson.path}${found.length}`).digest('hex').slice(0, 8), question: [], answer: [], from: i })
+    const item = found.at(-1)
+    if (chunk.kind === 'answer') item.start ??= i
+    item[chunk.kind].push(inlineHtml(chunk.text))
+    item.end = i + 1
+  })
+  return found.map(({ id, question, answer, from, start, end }) => {
+    // The silence after the last sentence is left out.
+    const stop = audio && Number(((audio.cues[end] ?? audio.duration) - 0.5).toFixed(2))
+    return { id, question: question.join(' '), answer: answer.join(' '), times: audio && [audio.cues[from], stop, audio.cues[start], stop] }
+  })
+}
+
+const questionTitle = (course) => fill(course.questionList.title, { n: course.questions.length })
+
+function questionBody(course, language) {
+  const t = strings[language], top = `../../${language === 'en' ? '' : '../'}`
+  const card = ({ id, question, answer, times }, lesson) => `<li data-card="${id}"${times ? ` data-audio="${top}${lesson.audioBase}.mp3?${lesson.hash}" data-times="${times.join(' ')}"` : ''}><button type="button" class="hear" aria-label="${t.app.hearQuestion}"${times ? ' disabled' : ' hidden'}></button><span class="meaning">${question}</span> <span class="foreign">${answer}</span></li>`
+  return `<article class="lesson about phrasebook questions" data-course-id="${course.id}" data-kind="questions">
+<p class="crumb"><a href="../../">${t.allCourses}</a> · <a href="../">${escapeHtml(course.title)}</a></p>
+<h1>${escapeHtml(questionTitle(course))}</h1>
+<p class="summary">${t.askHelp}</p>
+<section class="practice" id="practice"><h2>${t.practiseTitle}</h2><p>${t.askPractiseHelp}</p><p class="actions"><button type="button" class="primary" id="practise" disabled>${t.askPractise}</button></p></section>
+${course.lessons.filter((l) => l.questions.length).map((lesson) => `<h2 id="${lesson.slug}"><a href="../../${lesson.path}">${escapeHtml(lesson.title)}</a></h2>
+<ul class="phrases">${lesson.questions.map((q) => card(q, lesson)).join('')}</ul>`).join('\n')}
+</article>`
+}
+
 rmSync(dist, { recursive: true, force: true })
 mkdirSync(dist, { recursive: true })
 cpSync(join(root, 'site'), dist, { recursive: true })
@@ -201,9 +236,10 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
     course.cover = `cards/${language}-${course.id}-cover.jpg`
     course.lessons = course.lessons.map((lesson) => {
       const whole = { ...lesson, courseTitle: course.title, audio: recording(lesson), about: plain(lesson.summary), when: dates(`content/${folder}${course.id}/${lesson.file}`) }
-      return { ...whole, seconds: length(whole), phrases: phrasesOf(whole, seen) }
+      return { ...whole, seconds: length(whole), phrases: phrasesOf(whole, seen), questions: questionsOf(whole, course) }
     })
     course.phrases = course.lessons.flatMap((l) => l.phrases)
+    course.questions = course.lessons.flatMap((l) => l.questions)
     course.seconds = course.lessons.reduce((sum, l) => sum + l.seconds, 0)
   }
   const lessons = courses.flatMap((course) => course.lessons)
@@ -239,11 +275,17 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
     put(`${course.id}/`, last)
     writeFileSync(join(out, course.id, 'index.html'), page({ language, title: titled(course.search), description: course.description, base: '../', here: `${course.id}/`, card: course.card, feed, data: coursePageData(course, language, base), body: courseBody(course, language, courses) }))
     if (feed) writeFileSync(join(out, course.id, 'podcast.xml'), podcast(course, language, base, recorded))
+    if (course.questions.length) {
+      const name = questionTitle(course)
+      put(`${course.id}/questions/`, last)
+      mkdirSync(join(out, course.id, 'questions'), { recursive: true })
+      writeFileSync(join(out, course.id, 'questions', 'index.html'), page({ language, title: titled(name), description: fill(course.questionList.description, { n: course.questions.length }), base: '../../', here: `${course.id}/questions/`, card: course.card, data: listPageData(course, name, base, 'questions'), body: questionBody(course, language) }))
+    }
     if (!course.speaks) continue
     const name = phraseTitle(course, language)
     put(`${course.id}/phrases/`, last)
     mkdirSync(join(out, course.id, 'phrases'), { recursive: true })
-    writeFileSync(join(out, course.id, 'phrases', 'index.html'), page({ language, title: titled(name), description: fill(course.phraseList?.description ?? t.phraseDescription, { n: course.phrases.length, language: t.tongues[course.speaks] }), base: '../../', here: `${course.id}/phrases/`, card: course.card, data: phrasePageData(course, name, base), body: phraseBody(course, language) }))
+    writeFileSync(join(out, course.id, 'phrases', 'index.html'), page({ language, title: titled(name), description: fill(course.phraseList?.description ?? t.phraseDescription, { n: course.phrases.length, language: t.tongues[course.speaks] }), base: '../../', here: `${course.id}/phrases/`, card: course.card, data: listPageData(course, name, base, 'phrases'), body: phraseBody(course, language) }))
   }
 
   const total = lessons.reduce((sum, lesson) => sum + length(lesson), 0)
@@ -258,7 +300,7 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
 ${courses.filter((c) => c.group === group).map((course) => `<section class="course" id="${course.id}">
 <h3><a href="${course.id}/">${escapeHtml(course.title)}</a></h3>
 <p>${escapeHtml(course.about)}</p>
-<p class="actions"><a class="only" href="${course.lessons[0].path}" data-play data-then="course">${t.onlyCourse}</a>${course.speaks ? `<a href="${course.id}/phrases/">${t.practise}</a>` : ''}</p>
+<p class="actions"><a class="only" href="${course.lessons[0].path}" data-play data-then="course">${t.onlyCourse}</a>${course.speaks ? `<a href="${course.id}/phrases/">${t.practise}</a>` : ''}${course.questions.length ? `<a href="${course.id}/questions/">${t.askPractise}</a>` : ''}</p>
 <details><summary>${fill(t.size, { n: course.lessons.length, minutes: minutes(course.seconds) })}<span class="count"></span></summary>
 <ol>${course.lessons.map((l) => `<li><a href="${l.path}" data-path="${l.path}"><span>${escapeHtml(l.title)}</span><small>${minutes(length(l))} min</small></a></li>`).join('')}</ol></details>
 </section>`).join('\n')}

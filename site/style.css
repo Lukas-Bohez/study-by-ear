@@ -114,15 +114,20 @@ code { font: .88em/1.4 var(--mono); background: var(--code); padding: .1em .35em
 .phrases .foreign, .phrases .meaning { grid-column: 1; }
 .phrases .meaning { color: var(--soft); }
 .phrases .now-said .meaning { color: inherit; }
+.questions .phrases { grid-template-columns: 1fr; }
+.questions .phrases .meaning { color: inherit; font-family: var(--ui, inherit); font-weight: 650; }
+.questions .phrases .foreign { margin-top: .35rem; }
+.questions .phrases .hear { grid-row: 1; align-self: start; }
 .hear { width: 2.75rem; padding: 0; border-radius: 50%; }
 .phrases .hear { grid-column: 2; grid-row: 1 / 3; align-self: center; }
 .hear::before { content: ""; display: block; margin: auto; width: 0; height: 0; border: solid transparent; border-width: .45rem 0 .45rem .72rem; border-left-color: var(--green); transform: translateX(.08rem); }
 .practice { margin: 2rem 0; padding: clamp(1.2rem, 4vw, 2rem); border: 1px solid var(--line); border-radius: 1rem; background: var(--card); min-height: 15rem; }
 .lesson .practice h2 { margin-top: 0; }
-.practice .ask { margin: 0; font: 650 1rem/1.5 var(--sans); color: var(--green); }
+.practice .ask { margin: 0 0 .5rem; font: 650 1rem/1.5 var(--sans); color: var(--green); }
 .practice .card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .8rem; min-height: 11.5rem; }
 .practice .front { margin: 0; font-size: 1.5rem; line-height: 1.35; font-weight: 650; }
 .practice .back { margin: .4rem 0 0; }
+.questions .practice .back { font: 1.12rem/1.6 var(--read); }
 .practice .back .ja, .practice .back .fl { display: block; font-size: 1.6rem; line-height: 1.7; }
 .practice .actions, .more .actions { font: 1rem/1.5 var(--sans); }
 .practice .actions { margin: .8rem 0 0; }

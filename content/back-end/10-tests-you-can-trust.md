@@ -88,6 +88,19 @@ A ride on Friday without discount, and one on Saturday with discount. Then the e
 
 With an integration test for each kind of visitor. Without login you expect 401. As a customer you expect 403, and the bike still exists. As an administrator you expect 204, and the bike is gone. With only the first two, you would also be happy with an endpoint that always refuses.
 
+## If the teacher asks
+**Q.** What do arrange, act and assert mean?
+
+They are the three parts of a test. First I prepare everything, then I do the one thing that I want to test, and then I check the result. If a test has several acts, it is usually several tests.
+
+**Q.** Why do you replace the clock in a test?
+
+Otherwise the result depends on the moment when the test runs. With a fake clock, I decide what time it is. I can then test ten minutes, or midnight, without waiting.
+
+**Q.** What does code coverage tell you, and what not?
+
+It tells me which lines were run by a test. It does not tell me whether the result was checked. So low coverage is a warning, but high coverage is no proof.
+
 ```quiz
 ? What does a theory with three data rows do?
 + It runs the same test three times with different values

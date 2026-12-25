@@ -89,6 +89,23 @@ Voeg een row version toe aan de fiets. De update werkt dan alleen als de versie 
 
 Maak beide wijzigingen in dezelfde context en roep save changes één keer aan. Dat is één transactie. Heb je twee aanroepen nodig, of losse SQL ertussen, start dan zelf een transactie. En laat een regel in de database waken over twee lopende ritten voor één fiets, want twee klanten kunnen op hetzelfde moment tikken.
 
+## Als de leerkracht het vraagt
+**Q.** Wat is een ORM?
+
+Een object relational mapper vertaalt tussen tabellen en objecten. Entity Framework is er een. Ik schrijf LINQ in C#, en het maakt er SQL van. Dat spaart veel werk, maar ik moet nog altijd naar de SQL kijken die eruit komt.
+
+**Q.** Wat is een migratie?
+
+Een migratie is een wijziging aan de database, geschreven als code. Ze heeft een weg vooruit en een weg terug. Omdat ze in Git staat, kan elke collega en elke server de database naar dezelfde versie brengen.
+
+**Q.** Wat is een index, en wat kost hij?
+
+Een index is zoals die achteraan in een boek. De database vindt een rij zonder de hele tabel te lezen. De prijs is extra ruimte, en wat meer werk bij elke insert en update. Dus maak ik er een voor vragen die echt vaak gesteld worden.
+
+**Q.** Hoe voorkom je SQL-injectie?
+
+Door invoer nooit in de tekst van een query te plakken. Ik gebruik parameters. Dan behandelt de database de invoer als een waarde, en nooit als een opdracht. LINQ doet dit voor mij.
+
 ```quiz
 ? Wanneer stuurt EF Core deze query naar de database?
 + Bij `ToListAsync()`, of een andere aanroep die het resultaat nodig heeft

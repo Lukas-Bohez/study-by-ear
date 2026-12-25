@@ -89,6 +89,23 @@ Add a row version to the bike. The update then only works if the version is stil
 
 Make both changes in the same context and call save changes once. That is one transaction. If you need two calls, or raw SQL in between, start a transaction yourself. And let a rule in the database guard against two running rides for one bike, because two customers can tap at the same moment.
 
+## If the teacher asks
+**Q.** What is an ORM?
+
+An object relational mapper translates between tables and objects. Entity Framework is one. I write LINQ in C#, and it makes SQL of it. That saves a lot of work, but I still have to look at the SQL that comes out.
+
+**Q.** What is a migration?
+
+A migration is a change to the database, written as code. It has a way forward and a way back. Because it is in Git, every colleague and every server can bring the database to the same version.
+
+**Q.** What is an index, and what does it cost?
+
+An index is like the one at the back of a book. The database finds a row without reading the whole table. The cost is extra space, and a little more work with every insert and update. So I make one for questions that are really asked often.
+
+**Q.** How do you prevent SQL injection?
+
+By never gluing input into the text of a query. I use parameters. Then the database treats the input as a value, and never as a command. LINQ does this for me.
+
 ```quiz
 ? When does EF Core send this query to the database?
 + At `ToListAsync()`, or another call that needs the result

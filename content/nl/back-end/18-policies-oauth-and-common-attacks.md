@@ -84,6 +84,23 @@ Het nieuwe adres staat niet in de lijst met toegelaten herkomsten. De API antwoo
 
 Een audit log. Bewaar wie het deed, wat, wanneer en met welke fiets, in dezelfde transactie als de verwijdering. Neem de gebruiker uit het token en niet uit het verzoek. Schrijf er geen wachtwoorden of tokens in. En beslis hoelang je hem bewaart, want dit zijn persoonsgegevens.
 
+## Als de leerkracht het vraagt
+**Q.** Wat is het verschil tussen een rol en een policy?
+
+Een rol is een etiket op een gebruiker, zoals mecanicien. Een policy is een regel met een naam, en die kan kijken naar rollen, claims of iets anders. Het endpoint vraagt de policy, dus ik kan de regel op één plek wijzigen.
+
+**Q.** Wat is CORS?
+
+Een regel voor browsers. Standaard mag een pagina geen antwoorden lezen van een andere origin. Met CORS zegt mijn server welke pagina's dat wel mogen. Het beschermt de gebruikers van de browser. Het is geen slot op mijn API, want andere programma's negeren het.
+
+**Q.** Wat is het verschil tussen XSS en CSRF?
+
+Bij XSS loopt vreemde code in mijn eigen pagina, omdat invoer zonder escapen getoond werd. Bij CSRF misbruikt een andere site de cookie van mijn gebruiker om een verzoek te sturen. Tegen het eerste escape ik de uitvoer. Tegen het tweede gebruik ik same site cookies en een anti-forgery token.
+
+**Q.** Wat doet OAuth?
+
+Het laat een gebruiker een app toestemming geven, zonder die app een wachtwoord te geven. De gebruiker logt in bij een vertrouwde service, en de app krijgt een token. OpenID Connect voegt daaraan toe wie de gebruiker is.
+
 ```quiz
 ? Wat is het verschil tussen een ID-token en een access token?
 + Het ID-token vertelt de app wie inlogde, het access token geeft toegang tot een API

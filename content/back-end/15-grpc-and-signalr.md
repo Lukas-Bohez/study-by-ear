@@ -97,6 +97,19 @@ On the server, at the hub or at the method, with an authorization policy. A brow
 
 Collect the positions and send one message every few seconds. Use groups per area, so that a client only receives what is visible on its map. A position that arrives late can be dropped, because the next one is newer anyway.
 
+## If the teacher asks
+**Q.** What is gRPC, and when do you use it?
+
+With gRPC one service calls a method of another, through a strict contract in a proto file. The messages are binary, so they are small and fast. I use it between my own services, and not for a public API or a browser.
+
+**Q.** What is SignalR?
+
+A library with which the server can send messages to the browser, without the browser asking. It usually works over a WebSocket. I use it for live updates, such as the number of free bikes. The truth stays in the database, because missed messages are not sent again.
+
+**Q.** What is the difference between a WebSocket and a normal request?
+
+A normal request is a letter: one question, one answer, and it is over. A WebSocket is a phone call. The line stays open, and both sides can speak whenever they want.
+
 ```quiz
 ? What does the number behind a field in a proto file mean?
 + The identity of the field in the binary message

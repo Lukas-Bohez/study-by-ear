@@ -98,6 +98,19 @@ Ze blijven werken, want elke hash bevat zijn eigen work factor. Je kunt ze niet 
 
 Zet de controle niet op alles. Maak een groep endpoints voor toestellen en zet de sleutelcontrole daar. De endpoints voor mensen gebruiken tokens. Geef elk slot zijn eigen sleutel, zodat je één gestolen slot kunt blokkeren zonder de andere te stoppen.
 
+## Als de leerkracht het vraagt
+**Q.** Hoe bewaar je een wachtwoord?
+
+Ik bewaar nooit het wachtwoord zelf, maar een hash van een traag algoritme dat ervoor gemaakt is, zoals BCrypt of Argon2. Logt iemand in, dan laat ik de bibliotheek de poging met die hash vergelijken.
+
+**Q.** Wat is een salt?
+
+Een willekeurig stukje dat voor het hashen aan elk wachtwoord toegevoegd wordt. Twee mensen met hetzelfde wachtwoord krijgen dan een andere hash. Een dief kan geen vooraf gemaakte lijst gebruiken, en moet elk wachtwoord apart aanvallen.
+
+**Q.** Waar bewaar je geheimen zoals een connection string?
+
+Nooit in de code of in Git. Tijdens het ontwikkelen gebruik ik user secrets, en op de server omgevingsvariabelen of een kluis. Heeft een geheim ooit in Git gestaan, dan vervang ik het, want de geschiedenis onthoudt het.
+
 ```quiz
 ? Waarom is SHA-256 alleen een slechte keuze voor wachtwoorden?
 + Het is zo snel dat een aanvaller enorme aantallen kan proberen

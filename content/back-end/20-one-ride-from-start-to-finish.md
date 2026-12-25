@@ -81,6 +81,19 @@ More than it seems. A ride gets pauses, with a start and an end, so there is a t
 
 Tell the story of one ride, in the order of this lesson. Name one decision at each step and the reason for it: the unique rule for two customers at once, the owner in the query, the clock for the tests and the outbox for the invoice. Then show one request that succeeds and one that is refused. People remember a story with reasons better than a list of technologies.
 
+## If the teacher asks
+**Q.** What is the outbox pattern?
+
+I store the message that has to be sent in the same transaction as the change itself. A background process sends it afterwards. So a crash in between cannot make the message disappear.
+
+**Q.** What does idempotent mean?
+
+That repeating an action has no extra effect. Pressing the button of a lift twice does not bring two lifts. It matters because a network can fail after the work was done, and then the client tries again.
+
+**Q.** Why does the server calculate the price, and not the app?
+
+Because I cannot trust anything that comes from the client. Somebody can change the app, or send a request without it. So everything that costs money or gives access is decided on the server.
+
 ```quiz
 ? Two customers unlock the same bike at the same moment. What prevents two rides?
 + A unique rule in the database

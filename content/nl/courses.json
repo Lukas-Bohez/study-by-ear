@@ -133,11 +133,22 @@
   },
   {
     "id": "back-end", "title": "Back-End Development", "group": "deeper", "level": "Gevorderd",
-    "about": "Services in .NET: API’s, databases, snelheid, tests, GraphQL, gRPC, SignalR en beveiliging.",
-    "search": "Back-end leren in .NET: gratis audiolessen over API’s en beveiliging",
-    "description": "Negen gratis audiolessen over back-end in .NET: minimal API’s, Entity Framework, caching, tests, GraphQL, gRPC, SignalR en beveiliging.",
-    "learn": ["Een API bouwen met dependency injection", "Met een database werken via Entity Framework", "Een API snel maken en juist houden", "Tests schrijven die je kunt vertrouwen", "Kiezen tussen REST, GraphQL, gRPC en SignalR", "Wachtwoorden, sleutels en invoer beschermen"],
+    "about": "Services in .NET, rustig uitgelegd: async, cancellation tokens, databases, tests, berichten, GraphQL, gRPC en beveiliging. Met examenvragen om hardop te beantwoorden.",
+    "search": "Back-end leren in .NET: gratis audiolessen en examenvragen",
+    "description": "Tweeëntwintig gratis audiolessen over back-end in .NET: async, cancellation tokens, Entity Framework, transacties, tests, queues, gRPC en beveiliging.",
+    "questionList": {"title": "{n} examenvragen over back-end, met antwoord", "description": "Oefen {n} vragen over back-end in .NET hardop: async, cancellation tokens, dependency injection, EF Core, tests en beveiliging. Gratis kaartjes, zonder account.", "whole": ["the-difference-between", "explain-it-out-loud"]},
+    "learn": [
+      "Async, cancellation tokens en dependency injection in je eigen woorden uitleggen",
+      "Een API bouwen met middleware, duidelijke fouten en lagen",
+      "Met een database werken, ook als twee mensen tegelijk op de knop drukken",
+      "Een API snel maken, en overeind houden als een andere service valt",
+      "Tests schrijven die je kunt vertrouwen",
+      "Kiezen tussen REST, GraphQL, gRPC, SignalR en een queue",
+      "Wachtwoorden, tokens en invoer beschermen",
+      "De vragen van een leerkracht hardop beantwoorden"
+    ],
     "faq": [
+      ["Wat als ik de code kan schrijven, maar niet kan uitleggen?", "Daarvoor is deze cursus. Elk onderwerp begint met een voorbeeld uit het dagelijks leven, en eindigt met de vragen die een leerkracht stelt en een kort antwoord op elk. Je kunt ze allemaal oefenen met kaartjes."],
       ["Voor wie is dit vak?", "Voor studenten en ontwikkelaars die de basis van C# of een gelijkaardige taal kennen. Is het web nieuw voor je? Begin dan met Webontwikkeling vanaf nul."],
       ["Kan ik hiermee een examen voorbereiden?", "Ja, daarvoor is het gemaakt. De vragen in elke les laten je uitleggen waarom iets werkt en waar een wijziging hoort."]
     ]

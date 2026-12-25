@@ -85,7 +85,7 @@ export const coursePageData = (course, language, base) => [
   { '@type': 'FAQPage', mainEntity: course.faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
 ]
 
-export const phrasePageData = (course, name, base) => [crumbs([NAME, base], [course.title, `${base}${course.id}/`], [name, `${base}${course.id}/phrases/`])]
+export const listPageData = (course, name, base, folder) => [crumbs([NAME, base], [course.title, `${base}${course.id}/`], [name, `${base}${course.id}/${folder}/`])]
 
 export function lessonData(lesson, course, language, base, description, when) {
   const url = base + lesson.path

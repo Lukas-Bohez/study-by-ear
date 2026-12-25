@@ -1,4 +1,4 @@
-// The phrase list of a language course: tap to hear, and practise with cards that come back when you are about to forget them.
+// The phrase list of a language course, and the exam questions of another one: tap to hear, and practise with cards that come back when you are about to forget them.
 const DAY = 86_400_000
 const WAIT = [0, 1, 3, 7, 21, 60] // days until a card comes back, by how often you knew it in a row
 const ROUND = 10
@@ -14,6 +14,7 @@ export function start(main, tools) {
     li, id: li.dataset.card, foreign: $('.foreign', li).innerHTML, meaning: $('.meaning', li).innerHTML,
     url: li.dataset.audio && new URL(li.dataset.audio, location.href).href, times: li.dataset.times?.split(' ').map(Number),
   }))
+  const asking = $('.phrasebook', main)?.dataset.kind === 'questions'
   const course = $('.phrasebook', main)?.dataset.courseId, box = $('#practice', main), before = [...box?.childNodes ?? []]
   let until = 0, watch = 0
 
@@ -69,12 +70,12 @@ export function start(main, tools) {
     const cards = mine(), now = Date.now()
     const due = items.filter(({ id }) => cards[id]?.[1] <= now).sort((a, b) => cards[a.id][1] - cards[b.id][1])
     // The first lesson is about sounds. Its cards are better at the end than at the start.
-    const sounds = $('.phrases', main), fresh = items.filter(({ id }) => !cards[id]).sort((a, b) => sounds.contains(a.li) - sounds.contains(b.li))
+    const sounds = $('.phrases', main), fresh = items.filter(({ id }) => !cards[id]).sort((a, b) => asking ? 0 : sounds.contains(a.li) - sounds.contains(b.li))
     const rest = anyway ? items.filter(({ id }) => cards[id]?.[1] > now).sort((a, b) => cards[a.id][1] - cards[b.id][1]) : []
     return [...due, ...fresh, ...rest].slice(0, ROUND)
   }
   const button = (text, onclick, className = '') => el('button', { type: 'button', textContent: text, className, onclick })
-  const status = () => el('p', { className: 'crumb', textContent: t('knownSoFar', { n: known(), all: items.length }) })
+  const status = () => el('p', { className: 'crumb', textContent: t(asking ? 'knownQuestions' : 'knownSoFar', { n: known(), all: items.length }) })
   const leave = () => { quiet(); box.replaceChildren(...before); $('#practise', box).focus({ preventScroll: true }) }
 
   function round(anyway = false) {
@@ -82,7 +83,7 @@ export function start(main, tools) {
     if (!total) {
       const next = Math.min(...Object.values(mine()).map(([, due]) => due)), days = Math.max(1, Math.ceil((next - Date.now()) / DAY))
       const when = new Intl.RelativeTimeFormat(document.documentElement.lang, { numeric: 'auto' }).format(days, 'day')
-      box.replaceChildren(status(), el('p', { textContent: t('nothingDue', { when }) }), el('p', { className: 'actions' }, button(t('anyway'), () => round(true)), button(t('stopPractice'), leave)))
+      box.replaceChildren(status(), el('p', { textContent: t(asking ? 'noQuestionDue' : 'nothingDue', { when }) }), el('p', { className: 'actions' }, button(t('anyway'), () => round(true)), button(t('stopPractice'), leave)))
       return
     }
     const show = () => {
@@ -93,10 +94,10 @@ export function start(main, tools) {
         box.replaceChildren(status(), el('p', { className: 'score', textContent: t('practiceDone', { right: total - failed.size, all: total }) }), el('p', { className: 'actions' }, again, button(t('stopPractice'), leave)))
         return again.focus({ preventScroll: true })
       }
-      const listening = store.get('practiceMode', 'speak') === 'listen' && Boolean(item.times)
+      const listening = !asking && store.get('practiceMode', 'speak') === 'listen' && Boolean(item.times)
       const front = el('p', { className: 'front', innerHTML: listening ? '' : item.meaning })
       const back = el('p', { className: 'back', lang: '' })
-      const again = el('button', { type: 'button', className: 'hear', hidden: !listening, onclick: () => hear(item, true) })
+      const again = el('button', { type: 'button', className: 'hear', hidden: !listening, onclick: () => hear(item, !asking) })
       again.setAttribute('aria-label', t('hearAgain'))
       const actions = el('p', { className: 'actions' })
       const check = button(t('check'), () => {
@@ -117,12 +118,12 @@ export function start(main, tools) {
         yes.focus({ preventScroll: true })
       }, 'primary')
       actions.append(check)
-      const modes = el('p', { className: 'actions modes' }, ...['speak', 'listen'].map((mode) => {
+      const modes = el('p', { className: 'actions modes' }, ...(asking ? [] : ['speak', 'listen']).map((mode) => {
         const choice = button(t(`${mode}Mode`), () => { store.set('practiceMode', mode); show() })
         choice.setAttribute('aria-pressed', String((store.get('practiceMode', 'speak')) === mode))
         return choice
       }), button(t('stopPractice'), leave))
-      box.replaceChildren(el('p', { className: 'crumb', textContent: t('cardsLeft', { n: queue.length }) }), el('p', { className: 'ask', textContent: t(listening ? 'whatMeans' : 'sayIt') }), el('div', { className: 'card' }, el('div', {}, front, back), again), actions, modes)
+      box.replaceChildren(el('p', { className: 'crumb', textContent: t('cardsLeft', { n: queue.length }) }), el('p', { className: 'ask', textContent: t(listening ? 'whatMeans' : asking ? 'answerOut' : 'sayIt') }), el('div', { className: 'card' }, el('div', {}, front, back), again), actions, modes)
       check.focus({ preventScroll: true })
       if (listening) hear(item, false)
       else quiet()

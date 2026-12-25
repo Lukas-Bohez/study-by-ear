@@ -84,6 +84,23 @@ The new address is not in the list of allowed origins. The API answers, but the 
 
 An audit log. Store who did it, what, when and to which bike, in the same transaction as the deletion. Take the user from the token and not from the request. Do not write passwords or tokens in it. And decide how long you keep it, because these are personal data.
 
+## If the teacher asks
+**Q.** What is the difference between a role and a policy?
+
+A role is a label on a user, such as mechanic. A policy is a rule with a name, and it can look at roles, claims or anything else. The endpoint asks for the policy, so I can change the rule in one place.
+
+**Q.** What is CORS?
+
+A rule for browsers. By default, a page may not read answers from another origin. With CORS, my server says which pages may. It protects the users of the browser. It is not a lock on my API, because other programs ignore it.
+
+**Q.** What is the difference between XSS and CSRF?
+
+With XSS, strange code runs in my own page, because input was shown without escaping. With CSRF, another site abuses the cookie of my user to send a request. Against the first I escape output. Against the second I use same site cookies and an anti-forgery token.
+
+**Q.** What does OAuth do?
+
+It lets a user give an app permission, without giving that app a password. The user logs in at a service that they trust, and the app gets a token. OpenID Connect adds to that who the user is.
+
 ```quiz
 ? What is the difference between an ID token and an access token?
 + The ID token tells the app who logged in, the access token gives access to an API

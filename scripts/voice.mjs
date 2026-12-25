@@ -1,6 +1,7 @@
 // Records every lesson whose text changed: one MP3 per lesson and the start time of each spoken chunk.
 //   npm run voice                 record what is missing
 //   npm run voice -- css react    only lessons whose path contains one of these words, such as "nl/"
+//   npm run voice -- css -nl/     and none whose path contains a word with a minus in front
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -13,9 +14,11 @@ import { startPocket } from './pocket.mjs'
 
 const RATE = 24_000
 const PAUSE = { title: 0.9, heading: 0.75, question: 1.3, answer: 0.7, paragraph: 0.6, list: 0.45, phrase: 0.15 }
-const wanted = process.argv.slice(2)
+const wanted = process.argv.slice(2).filter((w) => !w.startsWith('-'))
+const unwanted = process.argv.slice(2).filter((w) => w.startsWith('-')).map((w) => w.slice(1))
+const path = (l) => `${LANGUAGES[l.language].folder}${l.path}`
 const lessons = Object.keys(LANGUAGES).flatMap((language) => loadCourses(language)).flatMap((c) => c.lessons)
-  .filter((l) => !recording(l) && (!wanted.length || wanted.some((w) => `${LANGUAGES[l.language].folder}${l.path}`.includes(w))))
+  .filter((l) => !recording(l) && (!wanted.length || wanted.some((w) => path(l).includes(w))) && !unwanted.some((w) => path(l).includes(w)))
 if (!lessons.length) { console.log('Every recording is up to date.'); process.exit() }
 
 const cache = join(root, '.cache', 'voice')

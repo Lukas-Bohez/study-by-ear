@@ -88,6 +88,19 @@ Een rit op vrijdag zonder korting, en een op zaterdag met korting. Daarna de ran
 
 Met een integratietest voor elke soort bezoeker. Zonder login verwacht je 401. Als klant verwacht je 403, en de fiets bestaat nog. Als beheerder verwacht je 204, en de fiets is weg. Met alleen de eerste twee zou je ook tevreden zijn met een endpoint dat altijd weigert.
 
+## Als de leerkracht het vraagt
+**Q.** Wat betekenen arrange, act en assert?
+
+Het zijn de drie delen van een test. Eerst zet ik alles klaar, dan doe ik het ene ding dat ik wil testen, en dan controleer ik het resultaat. Heeft een test meerdere acts, dan zijn het meestal meerdere tests.
+
+**Q.** Waarom vervang je de klok in een test?
+
+Anders hangt het resultaat af van het moment waarop de test loopt. Met een nepklok beslis ik hoe laat het is. Zo kan ik tien minuten, of middernacht, testen zonder te wachten.
+
+**Q.** Wat zegt code coverage je, en wat niet?
+
+Het zegt me welke regels door een test uitgevoerd zijn. Het zegt niet of het resultaat gecontroleerd is. Lage coverage is dus een waarschuwing, maar hoge coverage is geen bewijs.
+
 ```quiz
 ? Wat doet een theory met drie rijen gegevens?
 + Ze voert dezelfde test drie keer uit met andere waarden

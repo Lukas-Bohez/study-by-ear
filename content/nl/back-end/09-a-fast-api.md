@@ -19,7 +19,7 @@ app.MapGet("/api/stations/{id:int}", async (int id, BikeContext db, Cancellation
         is { } station ? Results.Ok(station) : Results.NotFound());
 ```
 
-Geef het cancellation token door. Is de client weg, dan kan de database ook stoppen.
+De laatste parameter, c t, is het cancellation token. Dat is een signaal dat de client weg is. Je geeft het door aan de query, want de database kan dat niet zelf weten. Dan stopt de query ook, in plaats van voor niemand door te werken.
 
 ## Pagina's
 Geef nooit een hele tabel terug. Vraag een paginanummer en een grootte, en beperk de grootte. Anders vraagt iemand een miljoen rijen.
@@ -73,6 +73,23 @@ Haal die waarde uit de cache op het moment dat de prijs bewaard wordt. Hou de ti
 **Q.** Iemand probeert duizenden wachtwoorden. Waar zet je de rem?
 
 Een rate limiter op het login-endpoint, strenger dan op de rest. Tel per account en per adres, want een aanvaller kan veel adressen gebruiken. Antwoord met 429 en zeg wanneer een nieuwe poging mag. Verklap niet of het account bestaat.
+
+## Als de leerkracht het vraagt
+**Q.** Wat is caching, en wat is er moeilijk aan?
+
+Ik bewaar een antwoord zodat ik het niet opnieuw hoef te maken. Het moeilijke is weten wanneer de kopie niet meer klopt. Dus geef ik haar een levensduur, en verwijder ik haar als het origineel wijzigt.
+
+**Q.** Waarom gebruik je paginering?
+
+Een lijst kan eindeloos groeien. Met pagina's blijft elk antwoord klein, voor de database, het netwerk en de client. Ik stel altijd een maximum in, en ik sorteer op iets unieks, zodat geen rij overgeslagen of dubbel getoond wordt.
+
+**Q.** Wat is een ETag?
+
+Een vingerafdruk van een antwoord. De browser stuurt hem mee met het volgende verzoek. Is er niets gewijzigd, dan antwoordt mijn server met 304 zonder body, zodat de gegevens niet opnieuw hoeven te reizen.
+
+**Q.** Wat is rate limiting?
+
+Een grens op het aantal verzoeken dat iemand in een bepaalde tijd mag sturen. Wie erover gaat, krijgt een 429. Het beschermt een login tegen gokken, en de server tegen overbelasting.
 
 ```quiz
 ? Wat verbetert async?

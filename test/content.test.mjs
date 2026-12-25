@@ -54,3 +54,15 @@ test('every language has every text of the interface', () => {
   const app = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8')
   for (const [, key] of app.matchAll(/\bt\('(\w+)'/g)) assert.ok(strings.en.app[key], `no text for ${key}`)
 })
+
+test('the exam questions have an answer of a few sentences, in every lesson of the back-end course', () => {
+  const strings = JSON.parse(readFileSync(new URL('../content/strings.json', import.meta.url), 'utf8'))
+  for (const language of Object.keys(LANGUAGES)) for (const lesson of lessonsIn(language).filter((l) => l.course === 'back-end')) {
+    const { whole } = loadCourses(language).find((c) => c.id === 'back-end').questionList
+    const at = lesson.blocks.findIndex((b) => b.type === 'heading' && b.text === strings[language].askHeading)
+    const part = whole.includes(lesson.slug) ? lesson.blocks : at < 0 ? [] : lesson.blocks.slice(at + 1)
+    const answers = part.filter((b) => b.type === 'answer')
+    assert.ok(answers.length >= 3, `${language} ${lesson.path}: ${answers.length} exam questions`)
+    for (const { text } of answers) assert.ok(text.length > 90 && text.length < 480, `${language} ${lesson.path}: ${text.length} signs: ${text}`)
+  }
+})

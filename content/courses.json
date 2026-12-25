@@ -133,11 +133,22 @@
   },
   {
     "id": "back-end", "title": "Back-End Development", "group": "deeper", "level": "Intermediate",
-    "about": "Services in .NET: APIs, databases, speed, tests, GraphQL, gRPC, SignalR and security.",
-    "search": "Back-end course in .NET: free audio lessons on APIs and security",
-    "description": "Nine free audio lessons on back-end development in .NET: minimal APIs, Entity Framework, caching, tests, GraphQL, gRPC, SignalR and security.",
-    "learn": ["Build an API with dependency injection", "Work with a database through Entity Framework", "Make an API fast and keep it correct", "Write tests that you can trust", "Choose between REST, GraphQL, gRPC and SignalR", "Protect passwords, keys and input"],
+    "about": "Services in .NET, explained slowly: async, cancellation tokens, databases, tests, messages, GraphQL, gRPC and security. With exam questions to answer out loud.",
+    "search": "Back-end course in .NET: free audio lessons and exam questions",
+    "description": "Twenty-two free audio lessons on back-end development in .NET: async, cancellation tokens, Entity Framework, transactions, tests, queues, gRPC and security.",
+    "questionList": {"title": "{n} back-end exam questions with answers", "description": "Practise {n} questions about .NET back ends out loud: async, cancellation tokens, dependency injection, EF Core, tests and security. Free cards, no account.", "whole": ["the-difference-between", "explain-it-out-loud"]},
+    "learn": [
+      "Explain async, cancellation tokens and dependency injection in your own words",
+      "Build an API with middleware, clear errors and layers",
+      "Work with a database, also when two people press the button at once",
+      "Make an API fast, and keep it standing when another service falls",
+      "Write tests that you can trust",
+      "Choose between REST, GraphQL, gRPC, SignalR and a queue",
+      "Protect passwords, tokens and input",
+      "Answer the questions of a teacher or an interviewer out loud"
+    ],
     "faq": [
+      ["What if I can write the code, but cannot explain it?", "That is what this course is for. Every subject starts with an example from daily life, and ends with the questions a teacher asks and a short answer to each. You can practise them all with cards."],
       ["Who is this course for?", "For students and developers who know the basics of C# or a similar language. Are you new to the web? Then begin with Web Development from Zero."],
       ["Can I use this to prepare for an exam?", "Yes, it was made that way. The questions in every lesson ask you to explain why something works and where a change goes."]
     ]

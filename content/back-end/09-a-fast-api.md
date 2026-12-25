@@ -19,7 +19,7 @@ app.MapGet("/api/stations/{id:int}", async (int id, BikeContext db, Cancellation
         is { } station ? Results.Ok(station) : Results.NotFound());
 ```
 
-Pass the cancellation token along. If the client is gone, the database can stop as well.
+The last parameter, c t, is the cancellation token. It is a signal that the client has gone. You hand it to the query, because the database cannot know that by itself. Then the query stops as well, instead of working on for nobody.
 
 ## Pages
 Never return a whole table. Ask for a page number and a size, and limit the size. Otherwise somebody asks for a million rows.
@@ -73,6 +73,23 @@ Remove that entry from the cache at the moment the price is saved. Keep the ten 
 **Q.** Somebody tries thousands of passwords. Where do you put the brake?
 
 A rate limiter on the login endpoint, stricter than on the rest. Count per account as well as per address, because an attacker can use many addresses. Answer with 429 and say when to try again. Do not reveal whether the account exists.
+
+## If the teacher asks
+**Q.** What is caching, and what is hard about it?
+
+I keep an answer so that I do not have to make it again. The hard part is knowing when the copy is no longer right. So I give it a lifetime, and I remove it when the original changes.
+
+**Q.** Why do you use paging?
+
+A list can grow without end. With pages, each answer stays small, for the database, the network and the client. I always set a maximum size, and I sort on something unique, so that no row is skipped or shown twice.
+
+**Q.** What is an ETag?
+
+A fingerprint of an answer. The browser sends it back with the next request. If nothing has changed, my server answers with 304 and no body, so the data does not have to travel again.
+
+**Q.** What is rate limiting?
+
+A limit on the number of requests that somebody may send in a certain time. Whoever goes over it gets a 429. It protects a login against guessing, and the server against overload.
 
 ```quiz
 ? What does async improve?

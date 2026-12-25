@@ -2,7 +2,12 @@
   "en": {
     "tagline": "Free audio courses: languages, code and the world",
     "siteDescription": "Free audio courses you can follow while you walk, cook or travel: French, Japanese and kanji, Python, web and AI agents, history, geography and geology.",
-    "groups": { "languages": "Languages", "code": "Learn to code", "world": "The world", "deeper": "For developers who want to go deeper" },
+    "groups": {
+      "languages": "Languages",
+      "code": "Learn to code",
+      "world": "The world",
+      "deeper": "For developers who want to go deeper"
+    },
     "skip": "Skip to the content",
     "main": "Main",
     "voicePage": "Voice",
@@ -103,7 +108,11 @@
       "speakMode": "I speak",
       "listenMode": "I listen",
       "days": "{n} days in a row",
-      "progress": "{n} of {all} done"
+      "progress": "{n} of {all} done",
+      "hearQuestion": "Hear this question",
+      "answerOut": "Answer out loud",
+      "knownQuestions": "You know {n} of the {all} answers.",
+      "noQuestionDue": "Nothing to repeat right now. The next questions come back {when}."
     },
     "size": "{n} lessons, {minutes} minutes",
     "allCourses": "All courses",
@@ -127,12 +136,22 @@
     "tongues": {
       "fr": "French",
       "ja": "Japanese"
-    }
+    },
+    "askHeading": "If the teacher asks",
+    "askLink": "Practise {n} exam questions",
+    "askPractise": "Practise the questions",
+    "askHelp": "Read a question, answer it out loud, and compare. Tap one to hear the question and the answer. Tap again to hear only the answer.",
+    "askPractiseHelp": "You see a question and answer it out loud, as if a teacher stands in front of you. Then you see a good answer. What you know comes back later, what you missed comes back soon."
   },
   "nl": {
     "tagline": "Gratis audiocursussen: talen, code en de wereld",
     "siteDescription": "Gratis audiocursussen voor onderweg, bij het koken of op de trein: Frans, Japans en kanji, Python, web en AI-agents, geschiedenis, aardrijkskunde en geologie.",
-    "groups": { "languages": "Talen", "code": "Leren programmeren", "world": "De wereld", "deeper": "Voor ontwikkelaars die dieper willen gaan" },
+    "groups": {
+      "languages": "Talen",
+      "code": "Leren programmeren",
+      "world": "De wereld",
+      "deeper": "Voor ontwikkelaars die dieper willen gaan"
+    },
     "skip": "Naar de inhoud",
     "main": "Hoofdmenu",
     "voicePage": "Stem (Engels)",
@@ -233,7 +252,11 @@
       "speakMode": "Ik spreek",
       "listenMode": "Ik luister",
       "days": "{n} dagen op rij",
-      "progress": "{n} van de {all} gedaan"
+      "progress": "{n} van de {all} gedaan",
+      "hearQuestion": "Hoor deze vraag",
+      "answerOut": "Antwoord hardop",
+      "knownQuestions": "Je kent {n} van de {all} antwoorden.",
+      "noQuestionDue": "Er valt nu niets te herhalen. De volgende vragen komen {when} terug."
     },
     "size": "{n} lessen, {minutes} minuten",
     "allCourses": "Alle cursussen",
@@ -257,6 +280,11 @@
     "tongues": {
       "fr": "Franse",
       "ja": "Japanse"
-    }
+    },
+    "askHeading": "Als de leerkracht het vraagt",
+    "askLink": "Oefen {n} examenvragen",
+    "askPractise": "Oefen de vragen",
+    "askHelp": "Lees een vraag, antwoord hardop en vergelijk. Tik er een aan om de vraag en het antwoord te horen. Tik nog eens voor alleen het antwoord.",
+    "askPractiseHelp": "Je ziet een vraag en antwoordt hardop, alsof er een leerkracht voor je staat. Daarna zie je een goed antwoord. Wat je kent, komt later terug, wat je miste al snel."
   }
 }

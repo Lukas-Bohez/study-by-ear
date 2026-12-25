@@ -1,10 +1,10 @@
 # Study by Ear
 
-Free courses that you follow by listening: French and Japanese for beginners, and web development from zero. Press play once and keep listening: the text lights up while you hear it, and the next lesson starts by itself.
+Free courses that you follow by listening: French, Japanese and kanji, Python and web development, AI agents, history, geography and geology. Press play once and keep listening: the text lights up while you hear it, and the next lesson starts by itself.
 
 Listen at [quizthespire.com/learn](https://quizthespire.com/learn/).
 
-- **101 lessons in twelve courses:** French, Japanese and kanji; Python, web development from zero and building AI agents; world history, geography and geology; and, for developers, interaction design, full stack and back-end development.
+- **114 lessons in twelve courses:** French, Japanese and kanji; Python, web development from zero and building AI agents; world history, geography and geology; and, for developers, interaction design, full stack and back-end development.
 - **Listen only to what you need.** One course, one lesson or one part of a lesson, on repeat.
 - **French and Japanese in a voice of their own,** also made by a computer. You hear every phrase slowly and at normal speed, with a silence to say it back.
 - **A phrase list with practice cards.** Tap a phrase to hear it. The cards you miss come back soon, the ones you know come back later.

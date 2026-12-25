@@ -97,6 +97,19 @@ Op de server, bij de hub of bij de methode, met een authorization policy. Een br
 
 Verzamel de posities en stuur om de paar seconden één bericht. Gebruik groepen per gebied, zodat een client alleen krijgt wat op zijn kaart zichtbaar is. Een positie die te laat komt, mag wegvallen, want de volgende is toch nieuwer.
 
+## Als de leerkracht het vraagt
+**Q.** Wat is gRPC, en wanneer gebruik je het?
+
+Met gRPC roept een service een methode van een andere aan, via een streng contract in een proto-bestand. De berichten zijn binair, dus klein en snel. Ik gebruik het tussen mijn eigen services, en niet voor een publieke API of een browser.
+
+**Q.** Wat is SignalR?
+
+Een bibliotheek waarmee de server berichten naar de browser kan sturen, zonder dat de browser erom vraagt. Ze werkt meestal via een WebSocket. Ik gebruik ze voor live updates, zoals het aantal vrije fietsen. De waarheid blijft in de database, want gemiste berichten komen niet opnieuw.
+
+**Q.** Wat is het verschil tussen een WebSocket en een gewoon verzoek?
+
+Een gewoon verzoek is een brief: één vraag, één antwoord, en het is voorbij. Een WebSocket is een telefoongesprek. De lijn blijft open, en beide kanten kunnen praten wanneer ze willen.
+
 ```quiz
 ? Wat betekent het getal achter een veld in een proto-bestand?
 + De identiteit van het veld in het binaire bericht

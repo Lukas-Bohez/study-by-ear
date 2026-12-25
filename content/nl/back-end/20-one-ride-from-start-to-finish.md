@@ -81,6 +81,19 @@ Meer dan het lijkt. Een rit krijgt pauzes, met een begin en een einde, dus er is
 
 Vertel het verhaal van één rit, in de volgorde van deze les. Noem bij elke stap één beslissing en de reden ervoor: de unieke regel voor twee klanten tegelijk, de eigenaar in de query, de klok voor de tests en de outbox voor de factuur. Toon dan één verzoek dat lukt en één dat geweigerd wordt. Mensen onthouden een verhaal met redenen beter dan een lijst technologieën.
 
+## Als de leerkracht het vraagt
+**Q.** Wat is het outbox-patroon?
+
+Ik bewaar het bericht dat verstuurd moet worden in dezelfde transactie als de wijziging zelf. Een achtergrondproces verstuurt het daarna. Een crash ertussen kan het bericht dus niet laten verdwijnen.
+
+**Q.** Wat betekent idempotent?
+
+Dat een actie herhalen geen extra effect heeft. Twee keer op de knop van een lift drukken, brengt geen twee liften. Het is belangrijk omdat een netwerk kan uitvallen nadat het werk gedaan is, en de client dan opnieuw probeert.
+
+**Q.** Waarom berekent de server de prijs, en niet de app?
+
+Omdat ik niets kan vertrouwen dat van de client komt. Iemand kan de app veranderen, of een verzoek sturen zonder de app. Alles wat geld kost of toegang geeft, beslist dus de server.
+
 ```quiz
 ? Twee klanten ontgrendelen op hetzelfde moment dezelfde fiets. Wat voorkomt twee ritten?
 + Een unieke regel in de database

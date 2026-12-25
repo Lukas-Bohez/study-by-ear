@@ -94,6 +94,19 @@ Voeg het nieuwe veld toe naast het oude, en markeer het oude als deprecated, met
 
 Een subscription. De service publiceert een event als een rit begint of eindigt. De client laadt eerst de lijst met een query, en volgt daarna de wijzigingen. Na een verloren verbinding laadt hij de lijst opnieuw.
 
+## Als de leerkracht het vraagt
+**Q.** Wat is GraphQL?
+
+Een vraagtaal voor een API. Er is één adres, en de client zegt precies welke velden hij wil. Het schema beschrijft wat mogelijk is, met types. Dat is handig als verschillende clients andere gegevens nodig hebben.
+
+**Q.** Wat zijn een query, een mutation en een subscription?
+
+Een query leest, een mutation wijzigt iets, en een subscription houdt de lijn open, zodat de server nieuws kan sturen. In REST-termen zijn het een get, een post, en een live verbinding.
+
+**Q.** Wat lost een data loader op?
+
+Het N plus één probleem. Vragen twintig fietsen elk hun station op, dan verzamelt de data loader eerst alle id's, en haalt hij de stations daarna op in één query. Hij onthoudt ze ook tijdens dat verzoek.
+
 ```quiz
 ? Wat voorkomt `[UseProjection]`?
 + Dat ongebruikte kolommen uit de database opgehaald worden

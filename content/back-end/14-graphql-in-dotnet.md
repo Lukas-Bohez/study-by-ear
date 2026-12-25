@@ -94,6 +94,19 @@ Add the new field next to the old one, and mark the old one as deprecated, with 
 
 A subscription. The service publishes an event when a ride starts or ends. The client first loads the list with a query, then follows the changes. After a lost connection, it loads the list again.
 
+## If the teacher asks
+**Q.** What is GraphQL?
+
+A query language for an API. There is one address, and the client says exactly which fields it wants. The schema describes what is possible, with types. That is useful when different clients need different data.
+
+**Q.** What are a query, a mutation and a subscription?
+
+A query reads, a mutation changes something, and a subscription keeps the line open, so the server can send news. In REST terms, they are a get, a post, and a live connection.
+
+**Q.** What does a data loader solve?
+
+The N plus one problem. If twenty bikes each ask for their station, the data loader first collects all the ids, and then fetches the stations in one query. It also remembers them during that request.
+
 ```quiz
 ? What does `[UseProjection]` prevent?
 + That unused columns are fetched from the database

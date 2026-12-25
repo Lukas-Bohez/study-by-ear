@@ -98,6 +98,19 @@ They keep working, because each hash contains its own work factor. You cannot re
 
 Do not put the check on everything. Make a group of endpoints for devices and put the key check there. The endpoints for people use tokens. Give each lock its own key, so that you can block one stolen lock without stopping the others.
 
+## If the teacher asks
+**Q.** How do you store a password?
+
+I never store the password itself, but a hash from a slow algorithm that is made for it, such as BCrypt or Argon2. When somebody logs in, I let the library compare the attempt with that hash.
+
+**Q.** What is a salt?
+
+A random piece that is added to every password before hashing. Two people with the same password then get different hashes. A thief cannot use a list made beforehand, and has to attack each password separately.
+
+**Q.** Where do you keep secrets such as a connection string?
+
+Never in the code or in Git. During development I use user secrets, and on the server environment variables or a vault. If a secret has ever been in Git, I replace it, because the history remembers it.
+
 ```quiz
 ? Why is SHA-256 alone a poor choice for passwords?
 + It is so fast that an attacker can try huge numbers

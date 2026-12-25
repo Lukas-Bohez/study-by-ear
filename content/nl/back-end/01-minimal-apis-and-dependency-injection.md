@@ -29,7 +29,7 @@ Het eerste deel zet de services klaar. Na build beschrijf je wat de app doet met
 Het endpoint zelf is kort. Het ontvangt het verzoek, vraagt de service om een rit te starten, en vertaalt het resultaat naar HTTP. Is de fiets in gebruik, dan is het antwoord een conflict. Lukt het, dan is het antwoord created, met het adres van de nieuwe rit.
 
 ## Waar komen de parameters vandaan?
-Je haalt ze niet zelf op. Een naam in de route, zoals het id, komt uit het adres. Een eenvoudig type dat niet in de route staat, komt uit de querystring. Een klasse met gegevens komt uit de body, als JSON. Een geregistreerde service komt uit de container. Het cancellation token stopt als de client de verbinding verbreekt.
+Je haalt ze niet zelf op. Een naam in de route, zoals het id, komt uit het adres. Een eenvoudig type dat niet in de route staat, komt uit de querystring. Een klasse met gegevens komt uit de body, als JSON. Een geregistreerde service komt uit de container. Het cancellation token is een signaal. Het vertelt je code dat de client opgehangen heeft, zodat het werk mag stoppen. Er wordt zo vaak naar gevraagd dat het een eigen les heeft.
 
 ## Dependency injection
 Een klasse zegt in haar constructor wat ze nodig heeft, en iemand anders levert het. Die iemand is de container. Je registreert één keer welke klasse bij welke interface hoort.
@@ -92,6 +92,19 @@ In de configuratie, gelezen via options. De code gebruikt het optionsobject. Con
 **Q.** Alle endpoints hebben hetzelfde foutformaat nodig. Verander je elk endpoint?
 
 Nee. Gebruik één exception handler in de pipeline, en laat die antwoorden in het standaardformaat problem details. De endpoints geven alleen hun eigen verwachte resultaten terug. Log de volledige fout op de server, en stuur ze niet naar de client.
+
+## Als de leerkracht het vraagt
+**Q.** Wat is een endpoint?
+
+Een endpoint is één adres van mijn API samen met een HTTP-methode, zoals post op rides. Het ontvangt het verzoek, laat een service het werk doen, en vertaalt het resultaat naar een statuscode en JSON.
+
+**Q.** Wat is een minimal API, en wat is het verschil met controllers?
+
+In een minimal API koppel ik een adres rechtstreeks aan een functie. Bij controllers zijn de endpoints methodes in een klasse, met attributen. Beide gebruiken dezelfde routing, middleware en dependency injection. Minimal is korter, en controllers geven meer vaste structuur.
+
+**Q.** Hoe weet .NET waar een parameter vandaan komt?
+
+Aan de naam en het type. Een naam uit de route wordt uit het adres gelezen, en andere eenvoudige types komen uit de querystring. Een klasse komt uit de body als JSON. Een geregistreerde service komt uit de container, en het cancellation token komt van het verzoek zelf.
 
 ```quiz
 ? Welke levensduur past bij een databasecontext?
