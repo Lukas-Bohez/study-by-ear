@@ -64,6 +64,64 @@
     ]
   },
   {
+    "id": "typescript", "title": "TypeScript for JavaScript Developers", "group": "code", "level": "Beginner",
+    "about": "Types that find mistakes before your users do: shapes, unions, generics, data from outside, and moving a real project over.",
+    "search": "Learn TypeScript by listening: free audio course",
+    "description": "Six free audio lessons on TypeScript for people who know some JavaScript: types, unions, narrowing, generics, validating API data and moving a project over.",
+    "learn": [
+      "Say what a function expects, and let the editor check it",
+      "Describe your data, including what may be missing",
+      "Make impossible states impossible with unions",
+      "Read and write generics without fear",
+      "Check data from a server at the door",
+      "Move a JavaScript project over, file by file"
+    ],
+    "faq": [
+      ["Do I need to know JavaScript first?", "Yes, the basics: variables, functions, objects and lists. Web Development from Zero gives you enough to begin."],
+      ["Which version of TypeScript is this?", "The course is about the parts that stay: shapes, unions, generics and checking data. The examples were checked with TypeScript 6."],
+      ["Can I follow this without looking at the code?", "The explanation is made for your ears. Look at the code on the page afterwards, and try it in the free playground of TypeScript."]
+    ]
+  },
+  {
+    "id": "go", "title": "Go for Developers", "group": "code", "level": "Beginner",
+    "about": "A small language for programs that run for years: structs, slices, errors, interfaces, goroutines, a web server and stopping in time.",
+    "search": "Learn Go (golang) by listening: free audio course",
+    "description": "Eight free audio lessons on Go: structs, slices and maps, errors, interfaces, goroutines, a web server with the standard library, and context.",
+    "learn": [
+      "Write, format, test and build a Go program",
+      "Know when you hold a copy and when the real thing",
+      "Avoid the surprise that every slice has in store",
+      "Handle errors so that you can find the cause",
+      "Run many things at once without losing any",
+      "Build a web server and close it politely"
+    ],
+    "faq": [
+      ["Is Go good as a first language?", "It can be, because it is small. This course does expect that you have seen variables, functions and loops before. Python for Beginners is a gentle start."],
+      ["Is it Go or Golang?", "The name is Go. People say Golang because it is easier to search for."],
+      ["What is Go used for?", "Mostly servers, tools for the command line and systems in the cloud. Docker and Kubernetes are written in it, and the server of this website too."],
+      ["Which version do I need?", "The examples were run with Go 1.27. Most of them work with older versions as well. The short way to start a wait group needs 1.25."]
+    ]
+  },
+  {
+    "id": "rust", "title": "Rust Without Fear", "group": "code", "level": "Intermediate",
+    "about": "The strict language, explained calmly: owning, lending, enums, errors, traits, threads, and a tool that you build yourself.",
+    "search": "Learn Rust by listening: ownership explained simply",
+    "description": "Eight free audio lessons on Rust: ownership, borrowing, enums and match, errors, traits, threads and async, and a command-line tool you build yourself.",
+    "learn": [
+      "Explain ownership with a library book",
+      "Lend a value for reading or for writing",
+      "Handle every case with match, without null",
+      "Pass errors on with one sign",
+      "Share behaviour with traits",
+      "Use threads that cannot damage each other’s data"
+    ],
+    "faq": [
+      ["Is Rust hard to learn?", "The start is harder than in Python or Go, because the compiler is strict. Three rules about owning and lending explain most of it, and this course takes its time for those."],
+      ["Do I need to know C?", "No. You should know one other language, so that a function and a loop are no news."],
+      ["Does the code in the lessons work?", "Yes. The examples were compiled and run, and the ones that should fail really do. The one with a network request needs an extra package."]
+    ]
+  },
+  {
     "id": "ai-agents", "title": "Building AI Agents", "group": "code", "level": "Intermediate",
     "about": "How a language model becomes a program that does things: the loop, tools, context, MCP, safety and tests.",
     "search": "Building AI agents: free audio course on tools, MCP and evals",
@@ -107,6 +165,25 @@
     "faq": [
       ["Can you learn about rocks by listening?", "Very well, because every stone is a story. After that, pick one up and look for the three signs from the first lesson."],
       ["Do I need tools?", "A fingernail, a steel nail and an unglazed tile are enough to begin."]
+    ]
+  },
+  {
+    "id": "space", "title": "Space: from the Moon to the Beginning", "group": "world", "level": "Beginner",
+    "about": "Why there are seasons, how a star dies, what light can tell you, and whether anybody else is out there. Good company for an evening walk.",
+    "search": "Astronomy for beginners: free audio course about space",
+    "description": "Six free audio lessons on astronomy for beginners: the moon and seasons, the planets, the life of stars, reading light, the Big Bang and life elsewhere.",
+    "learn": [
+      "Explain the seasons and the phases of the moon",
+      "Picture the real distances between the planets",
+      "Tell how stars are born, live and die",
+      "Understand how we know what a star is made of",
+      "Say what the Big Bang is, and what it is not",
+      "Weigh the chances of life elsewhere"
+    ],
+    "faq": [
+      ["Do I need mathematics?", "No. There are a few large numbers, and each comes with a picture that you can imagine."],
+      ["Do I need a telescope?", "No. The first lesson needs only the moon. For later, simple binoculars already show you a lot."],
+      ["How sure is all this?", "Most of it is very well tested. Where nobody knows the answer, such as with dark matter, the lesson says so."]
     ]
   },
   {
@@ -157,15 +234,16 @@
     "id": "web-choices", "title": "Choices in Web Development", "group": "deeper", "level": "Intermediate",
     "about": "How to pick your stack without hype: Vanilla JS vs Vue vs React, JSX vs TSX, Go vs Python vs Rust, SQL vs NoSQL, and monoliths vs microservices.",
     "search": "Web development choices: React vs Vue, TSX, Go vs Rust",
-    "description": "Eight free audio lessons comparing real web development choices: Vanilla vs Vue vs React, JS vs TS vs JSX vs TSX, Go vs Python vs Rust, SQL vs NoSQL, and hosting.",
-    "questionList": {"title": "{n} web architecture questions with answers", "description": "Practise {n} web development trade-off questions out loud: React vs Vue, JSX vs TSX, Go vs Python vs Rust, SSR vs SSG, SQL vs NoSQL, and APIs. Free cards, no account.", "whole": []},
+    "description": "Twelve free audio lessons comparing web development choices: vanilla, Vue or React, JS, TS, JSX or TSX, Go, Python, Rust, Node or Java, SQL or NoSQL, and hosting.",
+    "questionList": {"title": "{n} web architecture questions with answers", "description": "Practise {n} web development trade-off questions out loud: React vs Vue, JSX vs TSX, Go vs Python vs Rust, SSR vs SSG, SQL vs NoSQL, and APIs. Free cards, no account.", "whole": ["defend-your-choice"]},
     "learn": [
       "Tell a UI library from a framework, and know when plain JavaScript wins",
       "Explain JS, TS, JSX, and TSX clearly in one breath",
       "Compare Go, Python, and Rust honestly for back-end work",
       "Choose between static sites, server rendering, and single-page apps",
       "Pick between PostgreSQL, MongoDB, SQLite, and Redis",
-      "Choose between plain CSS, Tailwind, and component kits, plus REST, GraphQL, gRPC, and WebSockets"
+      "Choose between plain CSS, Tailwind, and component kits, plus REST, GraphQL, gRPC, and WebSockets",
+      "Explain and defend a technical choice in half a minute"
     ],
     "faq": [
       ["Does this course tell me one single best stack?", "No. Every tool solves one pain while creating another. The goal is to understand the trade-offs so you can choose calmly for the project in front of you."],

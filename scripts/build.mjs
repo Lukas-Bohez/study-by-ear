@@ -310,6 +310,14 @@ ${courses.filter((c) => c.group === group).map((course) => `<section class="cour
 <ol>${course.lessons.map((l) => `<li><a href="${l.path}" data-path="${l.path}"><span>${escapeHtml(l.title)}</span><small>${minutes(length(l))} min</small></a></li>`).join('')}</ol></details>
 </section>`).join('\n')}
 </div>`).join('\n'))
+    // Courses that only exist in English are named here too, so nobody has to find that out by accident.
+    .replace('{{elsewhere}}', () => {
+      const more = loadCourses('en').filter((course) => !byLanguage[language].has(course.id))
+      return more.length ? `<h2 class="group" id="elsewhere">${t.elsewhere}</h2>
+<div class="courses">
+${more.map((course) => `<section class="course" lang="en"><h3><a href="${folder ? '../' : ''}${course.id}/" hreflang="en">${escapeHtml(course.title)}</a></h3><p>${escapeHtml(course.about)}</p></section>`).join('\n')}
+</div>` : ''
+    })
   put('', lessons.map((l) => l.when.last).sort().at(-1))
   writeFileSync(join(out, 'index.html'), page({ language, title: `${t.tagline} · ${NAME}`, description: t.siteDescription, base: './', data: homeData(courses, language, base, t.siteDescription), body: home }))
   writeFileSync(join(out, '404.html'), page({ language, title: `${t.notFound} · ${NAME}`, description: t.notFoundTitle, base: './', noindex: true, body: `<article class="lesson"><h1>${t.notFoundTitle}</h1><p>${fill(t.notFoundText, { link: `<a href="./">${t.notFoundLink}</a>` })}</p></article>` }))

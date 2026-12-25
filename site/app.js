@@ -679,7 +679,7 @@ document.addEventListener('click', (event) => {
   const shown = event.target.closest('.show-answer')
   if (shown) return shown.parentElement.classList.remove('hidden-answer')
   const link = event.target.closest('a[href]')
-  if (link?.hreflang) { store.set('language', link.hreflang); return } // Another language is another set of texts: load it whole.
+  if (link?.hreflang) { if (link.closest('#language-links')) store.set('language', link.hreflang); return } // Another language is another set of texts: load it whole.
   if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || link.target) return
   const url = new URL(link.href)
   if (url.origin !== site.origin || !url.pathname.startsWith(site.pathname) || (url.pathname === location.pathname && url.hash)) return
