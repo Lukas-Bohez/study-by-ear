@@ -14,6 +14,7 @@
   },
   {
     "id": "japanese", "title": "Japans voor beginners", "group": "languages", "speaks": "ja", "level": "Beginner",
+    "games": [["Kana Lanterns", "https://quizthespire.com/games/hiragana", "Leer hiragana en katakana lezen, vijf tekens per keer, door lantaarns aan te steken. In het Engels."]],
     "about": "Spreken vanaf de eerste les. Een Japanse stem zegt elke zin traag en op gewone snelheid, en geeft je tijd om hem na te zeggen.",
     "search": "Japans leren door te luisteren: gratis audiocursus",
     "description": "Een gratis cursus Japans die je met je oren volgt. Twaalf korte lessen, elke zin traag en op gewone snelheid, in Japans schrift en in onze letters.",
@@ -27,6 +28,7 @@
   },
   {
     "id": "kanji", "title": "Kanji: hoe ze werken", "group": "languages", "speaks": "ja", "level": "Beginner",
+    "games": [["Kana Lanterns", "https://quizthespire.com/games/hiragana", "Nog niet zeker van hiragana en katakana? Leer ze vijf per keer door lantaarns aan te steken. In het Engels."]],
     "about": "Hoe Japanse tekens gebouwd zijn, waarom één teken twee klanken heeft, en de populaire kanji op straat, op menukaarten en in anime.",
     "search": "Hoe kanji werken: populaire kanji voor beginners, met geluid",
     "description": "Een gratis cursus kanji met geluid. Leer hoe de tekens gebouwd zijn, waarom ze twee lezingen hebben, en meer dan honderd populaire kanjiwoorden van borden, menukaarten en anime.",
@@ -77,6 +79,7 @@
   },
   {
     "id": "history", "title": "Wereldgeschiedenis", "group": "world", "level": "Beginner",
+    "games": [["Time Line-Up", "https://quizthespire.com/games/timeline", "Leg acht gebeurtenissen in de juiste volgorde. Elke dag nieuwe kaarten, voor iedereen dezelfde. In het Engels."], ["Alle jaartallen op één pagina", "https://quizthespire.com/games/timeline/dates", "Zo’n 150 jaartallen, elk met één zin om ze te onthouden. Verberg de jaren om jezelf te testen. In het Engels."]],
     "about": "Van de eerste boeren tot de val van de Berlijnse Muur, en hoe we dat weten. Acht verhalen, elk met een raadsel om op te lossen.",
     "search": "Wereldgeschiedenis om te beluisteren: acht gratis lessen",
     "description": "Wereldgeschiedenis in acht gratis audiolessen: de eerste steden, Grieken en Romeinen, de middeleeuwen, 1492, de revoluties, twee wereldoorlogen en de Koude Oorlog.",
