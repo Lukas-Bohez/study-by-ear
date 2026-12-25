@@ -1,5 +1,5 @@
 # Wat er gebeurt als je een pagina opent
-% Wat gebeurt er als je een webpagina opent? Uitgelegd om te beluisteren
+% Wat gebeurt er als je een webpagina opent?
 > Je typt een adres en een seconde later lees je een pagina. In die seconde voeren twee computers een kort en heel beleefd gesprek.
 
 ## Twee computers

@@ -1,5 +1,5 @@
 # Waar hoort de code?
-% Lagen in een .NET back-end uitgelegd: van endpoint tot repository
+% Lagen in een .NET back-end: van endpoint tot repository
 > Endpoint, service, repository, entity, DTO. De namen zijn makkelijk, maar wat hoort waar? Eén vraag helpt je telkens: waardoor zou deze code moeten veranderen?
 
 ## Het hotel

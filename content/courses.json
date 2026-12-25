@@ -112,7 +112,7 @@
   {
     "id": "interaction-design", "title": "Interaction Design", "group": "deeper", "level": "Intermediate",
     "about": "From a user’s problem to an interface that is clear, accessible and pleasant to use, built with modern CSS and React.",
-    "search": "Interaction design course: free audio lessons on UX, CSS and React",
+    "search": "Interaction design course: free lessons on UX, CSS and React",
     "description": "Nine free audio lessons on interaction design: from the problem of a user to accessible interfaces, modern CSS, motion, charts and React.",
     "questionList": {"title": "{n} interaction design questions with answers", "description": "Practise {n} questions about UX, accessibility, CSS, motion, charts and React out loud, with a short answer to each. Free cards, no account.", "whole": "all"},
     "learn": ["Turn a problem into a prototype that you can test", "Use hierarchy, space and colour with a reason", "Build interfaces that work for everybody", "Write layouts and CSS that adapt", "Use motion and charts that explain something"],

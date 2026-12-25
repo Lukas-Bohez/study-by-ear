@@ -112,7 +112,7 @@
   {
     "id": "interaction-design", "title": "Interaction Design", "group": "deeper", "level": "Gevorderd",
     "about": "Van het probleem van een gebruiker tot een interface die duidelijk, toegankelijk en prettig is, gebouwd met moderne CSS en React.",
-    "search": "Interaction design leren: gratis audiolessen over UX, CSS en React",
+    "search": "Interaction design leren: gratis lessen over UX, CSS en React",
     "description": "Negen gratis audiolessen over interaction design: van het probleem van een gebruiker tot toegankelijke interfaces, moderne CSS, beweging, grafieken en React.",
     "questionList": {"title": "{n} vragen over interaction design, met antwoord", "description": "Oefen {n} vragen over UX, toegankelijkheid, CSS, beweging, grafieken en React hardop, met een kort antwoord op elk. Gratis kaartjes, zonder account.", "whole": "all"},
     "learn": ["Van een probleem een prototype maken dat je kunt testen", "Hiërarchie, ruimte en kleur met een reden gebruiken", "Interfaces bouwen die voor iedereen werken", "Layouts en CSS schrijven die zich aanpassen", "Beweging en grafieken gebruiken die iets uitleggen"],
