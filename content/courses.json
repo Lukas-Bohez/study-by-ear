@@ -210,5 +210,24 @@
       ["Do I need advanced maths first?", "No. Every concept starts from everyday examples like lockers, dictionaries, café plates, and road maps."],
       ["Why is this course only in English?", "New courses are published in English first so we can build a wider library without slowing down recording."]
     ]
+  },
+  {
+    "id": "shipping-software", "title": "Git, Testing, and Shipping Code", "group": "code", "level": "Intermediate",
+    "about": "How teams turn working code into reliable software: Git snapshots, rebase vs merge, kind reviews, systematic debugging, useful tests, and calm deploys.",
+    "search": "Git, testing, and shipping software: free audio course",
+    "description": "Six free audio lessons on professional software workflows: Git commits and branches, merge vs rebase, code review, systematic debugging, testing, and safe deploys.",
+    "learn": [
+      "Picture Git snapshots, branches, bisect, and clean commit history",
+      "Choose calmly between merge and rebase and untangle conflicts safely",
+      "Write small, clear pull requests and kind, high-signal reviews",
+      "Debug systematically by reproducing, reading traces, and halving assumptions",
+      "Test real behaviour across unit, integration, and browser layers",
+      "Ship safely with CI, atomic swaps, expand-and-contract migrations, and feature flags"
+    ],
+    "faq": [
+      ["Do I need to work on a big team to benefit from this course?", "No. Solo developers benefit just as much from clean Git history, fast debugging habits, regression tests, and reversible deployments."],
+      ["Who is this course for?", "For students, interns, and self-taught developers who can write code and want the everyday engineering habits that make projects stay healthy."],
+      ["Why is this course only in English?", "New courses are published in English first so we can grow the library quickly without doubling recording time."]
+    ]
   }
 ]
