@@ -4,7 +4,7 @@ Free courses that you follow by listening: French, Japanese and kanji, Python an
 
 Listen at [quizthespire.com/learn](https://quizthespire.com/learn/).
 
-- **114 lessons in twelve courses:** French, Japanese and kanji; Python, web development from zero and building AI agents; world history, geography and geology; and, for developers, interaction design, full stack and back-end development.
+- **116 lessons in twelve courses:** French, Japanese and kanji; Python, web development from zero and building AI agents; world history, geography and geology; and, for developers, interaction design, full stack and back-end development.
 - **Listen only to what you need.** One course, one lesson or one part of a lesson, on repeat.
 - **French and Japanese in a voice of their own,** also made by a computer. You hear every phrase slowly and at normal speed, with a silence to say it back.
 - **A phrase list with practice cards.** Tap a phrase to hear it. The cards you miss come back soon, the ones you know come back later.

@@ -28,7 +28,7 @@ You cannot record? Send the text anyway. A lesson without an up-to-date recordin
 
 ## Exam questions
 
-The questions under the heading `## If the teacher asks` (`## Als de leerkracht het vraagt` in Dutch) also become cards on the page `questions/` of the course. The answer is what somebody could say out loud: what it is, why you use it, and when you do not. `questionList` in `courses.json` gives that page its title, and names the lessons of which every question counts.
+The questions under the heading `## If the teacher asks` (`## Als de leerkracht het vraagt` in Dutch) also become cards on the page `questions/` of the course. The answer is what somebody could say out loud: what it is, why you use it, and when you do not. `questionList` in `courses.json` gives that page its title, and names the lessons of which every question counts. With `"whole": "all"` that is every question in the course, so write each one so that it makes sense without the lesson around it.
 
 ## French in a lesson
 

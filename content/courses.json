@@ -113,7 +113,8 @@
     "id": "interaction-design", "title": "Interaction Design", "group": "deeper", "level": "Intermediate",
     "about": "From a user’s problem to an interface that is clear, accessible and pleasant to use, built with modern CSS and React.",
     "search": "Interaction design course: free audio lessons on UX, CSS and React",
-    "description": "Eight free audio lessons on interaction design: from the problem of a user to accessible interfaces, modern CSS, motion, charts and React.",
+    "description": "Nine free audio lessons on interaction design: from the problem of a user to accessible interfaces, modern CSS, motion, charts and React.",
+    "questionList": {"title": "{n} interaction design questions with answers", "description": "Practise {n} questions about UX, accessibility, CSS, motion, charts and React out loud, with a short answer to each. Free cards, no account.", "whole": "all"},
     "learn": ["Turn a problem into a prototype that you can test", "Use hierarchy, space and colour with a reason", "Build interfaces that work for everybody", "Write layouts and CSS that adapt", "Use motion and charts that explain something"],
     "faq": [
       ["Who is this course for?", "For students and developers who already know some HTML and CSS. Are you new? Then begin with Web Development from Zero."],
@@ -124,7 +125,8 @@
     "id": "full-stack", "title": "Full Stack Development", "group": "deeper", "level": "Intermediate",
     "about": "One feature through every layer: Vue, GraphQL, NestJS, MongoDB, permissions, real time and Docker.",
     "search": "Full stack course: Vue, GraphQL, NestJS and MongoDB by ear",
-    "description": "Nine free audio lessons that follow one feature through every layer: Vue, Pinia, GraphQL, NestJS, MongoDB, logins, real time, Docker and pipelines.",
+    "description": "Ten free audio lessons that follow one feature through every layer: Vue, Pinia, GraphQL, NestJS, MongoDB, logins, real time, Docker and pipelines.",
+    "questionList": {"title": "{n} full stack questions with answers", "description": "Practise {n} questions about Vue, GraphQL, NestJS, MongoDB, logins and Docker out loud, with a short answer to each. Free cards, no account.", "whole": "all"},
     "learn": ["Follow one click from the screen to the database and back", "Build a client with Vue and Pinia", "Design a GraphQL API with NestJS", "Avoid slow queries in MongoDB", "Handle logins, permissions and live updates", "Test and ship with Docker and a pipeline"],
     "faq": [
       ["Who is this course for?", "For people who can already build a small website and want to understand the whole system. Are you new? Then begin with Web Development from Zero."],

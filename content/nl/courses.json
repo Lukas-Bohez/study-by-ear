@@ -113,7 +113,8 @@
     "id": "interaction-design", "title": "Interaction Design", "group": "deeper", "level": "Gevorderd",
     "about": "Van het probleem van een gebruiker tot een interface die duidelijk, toegankelijk en prettig is, gebouwd met moderne CSS en React.",
     "search": "Interaction design leren: gratis audiolessen over UX, CSS en React",
-    "description": "Acht gratis audiolessen over interaction design: van het probleem van een gebruiker tot toegankelijke interfaces, moderne CSS, beweging, grafieken en React.",
+    "description": "Negen gratis audiolessen over interaction design: van het probleem van een gebruiker tot toegankelijke interfaces, moderne CSS, beweging, grafieken en React.",
+    "questionList": {"title": "{n} vragen over interaction design, met antwoord", "description": "Oefen {n} vragen over UX, toegankelijkheid, CSS, beweging, grafieken en React hardop, met een kort antwoord op elk. Gratis kaartjes, zonder account.", "whole": "all"},
     "learn": ["Van een probleem een prototype maken dat je kunt testen", "Hiërarchie, ruimte en kleur met een reden gebruiken", "Interfaces bouwen die voor iedereen werken", "Layouts en CSS schrijven die zich aanpassen", "Beweging en grafieken gebruiken die iets uitleggen"],
     "faq": [
       ["Voor wie is dit vak?", "Voor studenten en ontwikkelaars die al wat HTML en CSS kennen. Ben je nieuw? Begin dan met Webontwikkeling vanaf nul."],
@@ -124,7 +125,8 @@
     "id": "full-stack", "title": "Full Stack Development", "group": "deeper", "level": "Gevorderd",
     "about": "Eén functie door elke laag: Vue, GraphQL, NestJS, MongoDB, rechten, realtime en Docker.",
     "search": "Full stack leren: Vue, GraphQL, NestJS en MongoDB met je oren",
-    "description": "Negen gratis audiolessen die één functie door elke laag volgen: Vue, Pinia, GraphQL, NestJS, MongoDB, logins, realtime, Docker en pipelines.",
+    "description": "Tien gratis audiolessen die één functie door elke laag volgen: Vue, Pinia, GraphQL, NestJS, MongoDB, logins, realtime, Docker en pipelines.",
+    "questionList": {"title": "{n} vragen over full stack, met antwoord", "description": "Oefen {n} vragen over Vue, GraphQL, NestJS, MongoDB, logins en Docker hardop, met een kort antwoord op elk. Gratis kaartjes, zonder account.", "whole": "all"},
     "learn": ["Eén klik volgen van het scherm tot de database en terug", "Een client bouwen met Vue en Pinia", "Een GraphQL-API ontwerpen met NestJS", "Trage query’s in MongoDB vermijden", "Logins, rechten en live updates regelen", "Testen en uitbrengen met Docker en een pipeline"],
     "faq": [
       ["Voor wie is dit vak?", "Voor wie al een kleine website kan bouwen en het hele systeem wil begrijpen. Ben je nieuw? Begin dan met Webontwikkeling vanaf nul."],

@@ -171,9 +171,9 @@ function phrasesOf(lesson, seen) {
   })
 }
 
-// The questions a teacher asks, with a short answer to say out loud: the part of a lesson with that heading, or a whole lesson.
+// The questions a teacher asks, with a short answer to say out loud: the part of a lesson with that heading, a whole lesson, or every question of the course (whole: "all").
 function questionsOf(lesson, course) {
-  const whole = course.questionList?.whole.includes(lesson.slug), { script: said, audio } = lesson, found = []
+  const list = course.questionList, whole = list?.whole === 'all' || list?.whole.includes(lesson.slug), { script: said, audio } = lesson, found = []
   let here = whole
   said.forEach((chunk, i) => {
     if (chunk.kind === 'heading') here = whole || chunk.text === strings[lesson.language].askHeading
