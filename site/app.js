@@ -680,7 +680,7 @@ function startQuiz(box, items, onlyMissed = false) {
     if (onwards) buttons.append(el('a', { className: again ? 'second' : 'primary', href: onwards.href, textContent: t('nextLesson') }))
     buttons.append(el('button', { type: 'button', textContent: t('startAgain'), onclick: () => startQuiz(box, items) }))
     // The quiz game is a page of the site around the lessons, not of the lessons themselves.
-    if ($('.site-head') && language === 'en') buttons.append(el('a', { href: `/games/quiz-climb?course=${path.split('/')[0]}`, textContent: t('climb') }))
+    if ($('.site-head')) buttons.append(el('a', { href: `/games/quiz-climb?course=${path.split('/')[0]}${language === 'nl' ? '&lang=nl' : ''}`, textContent: t('climb') }))
     const result = onlyMissed ? [] : [el('p', { className: 'quiz-stars' }, starRow(stars)), el('p', { className: 'quiz-total', textContent: t('points', { n: points }) }), el('p', { className: 'quiz-best', textContent: record ? t('newBest') : t('best', { n: old.p }) })]
     box.style.minHeight = `${box.offsetHeight}px` // The end is shorter than a question, and what follows stays where it is.
     replace(box, el('div', { className: 'quiz-end' }, ...result, el('p', { className: 'score', tabIndex: -1, textContent: t('score', { right, all: order.length }) }), buttons))
