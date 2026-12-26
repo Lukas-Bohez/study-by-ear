@@ -100,7 +100,7 @@ function lessonBody(lesson, index, lessons, course) {
     ? `<aside class="try"><h2>${t.tryTitle}</h2><p>${escapeHtml(example[lesson.language] ?? example.try)}</p><p class="actions">${appBuilt ? `<a href="${top}studyhub/${example.page}" target="_blank">${t.openApp}</a>` : ''}<a href="${REPO}/blob/main/examples/studyhub/${example.code}">${t.readCode}</a></p></aside>`
     : ''
   return `<article class="lesson">
-<p class="crumb"><a href="${base}${lesson.course}/">${escapeHtml(lesson.courseTitle)}</a> · ${minutes(length(lesson))} min</p>
+<div class="crumb crumb--pick"><a href="${base}${lesson.course}/">${escapeHtml(lesson.courseTitle)}</a><details class="drop"><summary>${fill(t.lessonOf, { n: course.lessons.indexOf(lesson) + 1, all: course.lessons.length })}</summary>${lessonList(course.lessons, base, lesson)}</details><span>${minutes(length(lesson))} min</span></div>
 <h1>${title}</h1>
 <p class="summary">${summary}</p>
 <div class="actions"><button type="button" class="primary" data-play disabled>${t.app.listen}</button><button type="button" id="answer-first" aria-pressed="false" disabled>${t.app.answerFirst}</button></div>
@@ -110,6 +110,11 @@ ${tryIt}
 ${quiz}
 <nav class="turn" aria-label="${t.lessonsNav}">${previous ? `<a href="${base}${previous.path}" rel="prev"><small>${t.previous}</small>${escapeHtml(previous.title)}</a>` : '<span></span>'}<a href="${base}${next.path}" rel="next"><small>${index + 1 === lessons.length ? t.again : t.next}</small>${escapeHtml(next.title)}</a></nav>
 </article>`
+}
+
+// The lessons of a course as a menu. It opens over the page, so nothing under it moves (style.css, .drop).
+function lessonList(lessons, base, here) {
+  return `<ol>${lessons.map((l) => `<li><a href="${base}${l.path}" data-path="${l.path}"${l === here ? ' aria-current="page"' : ''}><span>${escapeHtml(l.title)}</span><small>${minutes(length(l))} min</small></a></li>`).join('')}</ol>`
 }
 
 // Everything somebody wants to know before the first lesson, and the place the lessons link back to.
@@ -308,8 +313,7 @@ ${courses.filter((c) => c.group === group).map((course) => `<section class="cour
 <h3><a href="${course.id}/">${escapeHtml(course.title)}</a></h3>
 <p>${escapeHtml(course.about)}</p>
 <p class="actions"><a class="only" href="${course.lessons[0].path}" data-play data-then="course">${t.onlyCourse}</a>${course.speaks ? `<a href="${course.id}/phrases/">${t.practise}</a>` : ''}${course.questions.length ? `<a href="${course.id}/questions/">${t.askPractise}</a>` : ''}</p>
-<details><summary>${fill(t.size, { n: course.lessons.length, minutes: minutes(course.seconds) })}<span class="count"></span></summary>
-<ol>${course.lessons.map((l) => `<li><a href="${l.path}" data-path="${l.path}"><span>${escapeHtml(l.title)}</span><small>${minutes(length(l))} min</small></a></li>`).join('')}</ol></details>
+<details class="drop"><summary>${fill(t.size, { n: course.lessons.length, minutes: minutes(course.seconds) })}<span class="count"></span></summary>${lessonList(course.lessons, '')}</details>
 </section>`).join('\n')}
 </div>`).join('\n'))
     // Courses that only exist in English are named here too, so nobody has to find that out by accident.
@@ -333,6 +337,12 @@ ${more.map((course) => `<section class="course" lang="en"><h3><a href="${folder 
     return sections
   })))
   writeFileSync(join(out, 'lessons.json'), JSON.stringify(lessons.map((l) => ({ path: l.path, title: l.title, course: l.courseTitle }))))
+  // Every question and every phrase in one file, for the quiz game of the site. The right answer stands first.
+  writeFileSync(join(out, 'quiz.json'), JSON.stringify({ courses: courses.map((course) => ({
+    id: course.id, title: course.title, group: course.group,
+    lessons: course.lessons.filter((l) => l.quiz.length).map((l) => ({ path: l.path, title: l.title, quiz: l.quiz.map((q) => [inlineHtml(q.question), q.options.map(inlineHtml), inlineHtml(q.why)]) })),
+    ...course.speaks ? { pairs: course.lessons.flatMap((l) => l.phrases.map((p) => [p.html, p.meaning, ...p.times ? [`${l.audioBase}.mp3?${l.hash}`, ...p.times.slice(2)] : []])) } : {},
+  })) }))
   contentHash += home + JSON.stringify(t) + lessons.map((l) => l.hash + JSON.stringify(l.quiz) + JSON.stringify(l.blocks)).join('')
   const recorded = lessons.filter((l) => l.audio).length
   console.log(`${LANGUAGES[language].name}: ${lessons.length} lessons, ${Math.round(total / 60)} minutes, ${recorded} recorded`)

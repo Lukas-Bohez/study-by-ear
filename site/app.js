@@ -647,6 +647,11 @@ function answerFirst(on) {
 
 /* ---------- quiz ---------- */
 
+// A small game: every right answer scores, and one after another scores more. The best round is kept, for the stars in the menus.
+const BASE = 10, EXTRA = 5
+const starsFor = (right, all) => right === all ? 3 : right * 3 >= all * 2 ? 2 : right ? 1 : 0
+const starRow = (n) => { const row = el('span', { className: 'stars', textContent: '★'.repeat(n) + '☆'.repeat(3 - n) }); row.setAttribute('role', 'img'); row.setAttribute('aria-label', t('starsGot', { n })); return row }
+
 function startQuiz(box, items, onlyMissed = false) {
   const path = player.lesson
   const missed = () => new Set(store.get('missed', {})[path] ?? [])
@@ -658,39 +663,106 @@ function startQuiz(box, items, onlyMissed = false) {
     store.set('missed', all)
   }
   const order = items.map((item, n) => ({ ...item, n })).filter(({ n }) => !onlyMissed || missed().has(n))
-  let at = 0, right = 0
+  const marks = []
+  let at = 0, points = 0, row = 0
+  const head = () => {
+    const pips = el('span', { className: 'pips' }, ...order.map((_, i) => el('i', { className: marks[i] === undefined ? i === at ? 'now' : '' : marks[i] ? 'on' : 'off' })))
+    pips.setAttribute('aria-hidden', 'true')
+    return el('p', { className: 'quiz-head' }, el('span', { textContent: t('question', { n: Math.min(at + 1, order.length), all: order.length }) }), pips, el('span', { className: 'quiz-points' }, row > 1 ? el('b', { className: 'combo', textContent: t('combo', { n: row }) }) : '', el('strong', { textContent: t('points', { n: points }) })))
+  }
+  const finish = () => {
+    const right = marks.filter(Boolean).length, stars = starsFor(right, order.length), again = missed().size, all = store.get('quiz', {}), old = all[path]
+    const record = !onlyMissed && (!old || points > old.p)
+    if (!onlyMissed) store.set('quiz', { ...all, [path]: { s: Math.max(stars, old?.s ?? 0), p: Math.max(points, old?.p ?? 0) } })
+    const buttons = el('p', { className: 'actions' })
+    const onwards = $('.turn [rel=next]')
+    if (again) buttons.append(el('button', { type: 'button', className: 'primary', textContent: t('repeatMissed', { n: again }), onclick: () => startQuiz(box, items, true) }))
+    if (onwards) buttons.append(el('a', { className: again ? 'second' : 'primary', href: onwards.href, textContent: t('nextLesson') }))
+    buttons.append(el('button', { type: 'button', textContent: t('startAgain'), onclick: () => startQuiz(box, items) }))
+    // The quiz game is a page of the site around the lessons, not of the lessons themselves.
+    if ($('.site-head') && language === 'en') buttons.append(el('a', { href: `/games/quiz-climb?course=${path.split('/')[0]}`, textContent: t('climb') }))
+    const result = onlyMissed ? [] : [el('p', { className: 'quiz-stars' }, starRow(stars)), el('p', { className: 'quiz-total', textContent: t('points', { n: points }) }), el('p', { className: 'quiz-best', textContent: record ? t('newBest') : t('best', { n: old.p }) })]
+    box.style.minHeight = `${box.offsetHeight}px` // The end is shorter than a question, and what follows stays where it is.
+    replace(box, el('div', { className: 'quiz-end' }, ...result, el('p', { className: 'score', tabIndex: -1, textContent: t('score', { right, all: order.length }) }), buttons))
+    paintStars()
+    $('.score', box).focus({ preventScroll: true })
+  }
   const show = () => {
-    if (at === order.length) {
-      const again = missed().size
-      const buttons = el('p', { className: 'actions' }, el('button', { type: 'button', textContent: t('startAgain'), onclick: () => startQuiz(box, items) }))
-      if (again) buttons.prepend(el('button', { type: 'button', className: 'primary', textContent: t('repeatMissed', { n: again }), onclick: () => startQuiz(box, items, true) }))
-      replace(box, el('p', { className: 'score', tabIndex: -1, textContent: t('score', { right, all: order.length }) }), buttons)
-      return $('.score', box).focus()
-    }
+    if (at === order.length) return finish()
     const item = order[at]
     const question = el('p', { className: 'quiz-question', tabIndex: -1, innerHTML: item.question })
     const list = el('div', { className: 'options' })
     const options = item.options.map((html, n) => ({ html, good: n === 0 })).sort(() => Math.random() - 0.5)
     const result = el('div', { className: 'result' })
     result.setAttribute('role', 'status')
+    const next = el('button', { type: 'button', className: 'primary quiz-next', disabled: true, textContent: t(at + 1 === order.length ? 'seeScore' : 'nextQuestion'), onclick: () => { at++; show() } })
     for (const option of options) {
       list.append(el('button', { type: 'button', innerHTML: option.html, onclick: (event) => {
         const buttons = $$('button', list)
         buttons.forEach((button, n) => { button.disabled = true; if (options[n].good) button.classList.add('good') })
         if (!option.good) event.currentTarget.classList.add('bad')
-        else right++
+        marks[at] = option.good
+        row = option.good ? row + 1 : 0
+        const won = option.good ? BASE + EXTRA * (row - 1) : 0
+        points += won
         remember(item.n, !option.good)
-        replace(result, el('p', { innerHTML: `<strong>${t(option.good ? 'right' : 'wrong')}</strong> ${item.why}` }))
-        const next = el('button', { type: 'button', className: 'primary', textContent: t(at + 1 === order.length ? 'seeScore' : 'nextQuestion'), onclick: () => { at++; show() } })
-        result.after(next)
+        $('.quiz-head', box).replaceWith(head())
+        replace(result, el('p', { innerHTML: `<strong>${t(option.good ? 'right' : 'wrong')}</strong> ${won ? `<b class="won">+${won}</b> ` : ''}${item.why}` }))
+        next.disabled = false
         next.focus({ preventScroll: true })
       } }))
     }
-    replace(box, el('p', { className: 'crumb', textContent: t('question', { n: at + 1, all: order.length }) }), question, list, result)
+    const help = el('small', { className: 'quiz-keys', textContent: t('keysHelp', { n: options.length }) })
+    replace(box, head(), question, list, el('div', { className: 'quiz-foot' }, result, next), help)
     if (at > 0 || onlyMissed) question.focus({ preventScroll: true })
   }
   show()
 }
+// The number keys answer while the quiz is in view.
+addEventListener('keydown', (event) => {
+  if (!/^[1-9]$/.test(event.key) || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input, textarea, select, [role=listbox], dialog')) return
+  const list = $('#quiz .options'), box = list?.getBoundingClientRect()
+  if (!box || box.bottom < 0 || box.top > innerHeight) return
+  const button = $$('button', list)[Number(event.key) - 1]
+  if (button && !button.disabled) { event.preventDefault(); button.click() }
+})
+
+/* ---------- lesson menus ---------- */
+
+// What is finished, and how many stars its quiz gave, in every list of lessons on the page.
+function paintStars() {
+  const done = new Set(store.get('done', [])), quiz = store.get('quiz', {})
+  for (const link of $$('#main [data-path]')) {
+    const { path } = link.dataset, stars = quiz[path]?.s ?? 0
+    link.classList.toggle('done', done.has(path))
+    $('.stars', link)?.remove()
+    if (stars) $('small', link).prepend(starRow(stars), ' ')
+  }
+}
+// One menu at a time, and it closes like every other menu. It opens upwards when there is no room below.
+const drops = () => $$('details.drop[open]')
+document.addEventListener('toggle', (event) => {
+  const drop = event.target
+  if (!drop.matches?.('details.drop') || !drop.open) return
+  for (const other of drops()) if (other !== drop) other.open = false
+  const box = $('summary', drop).getBoundingClientRect(), floor = innerHeight - (bar.hidden ? 0 : bar.offsetHeight)
+  const below = floor - box.bottom, above = box.top
+  const up = below < 260 && above > below
+  drop.classList.toggle('up', up)
+  $('ol', drop).style.maxHeight = `${Math.max(180, Math.min(420, (up ? above : below) - 16))}px`
+  $('[aria-current]', drop)?.scrollIntoView({ block: 'nearest' })
+}, true)
+document.addEventListener('click', (event) => {
+  for (const drop of drops()) if (!drop.contains(event.target) || event.target.closest('a')) drop.open = false
+})
+addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return
+  const [drop] = drops()
+  if (!drop) return
+  event.stopImmediatePropagation()
+  drop.open = false
+  $('summary', drop).focus()
+}, true)
 
 /* ---------- pages ---------- */
 
@@ -721,7 +793,6 @@ function setup() {
     if (quiz) startQuiz($('#quiz'), JSON.parse(quiz.textContent))
   } else {
     const done = new Set(store.get('done', []))
-    for (const link of $$('[data-path]', main)) link.classList.toggle('done', done.has(link.dataset.path))
     for (const count of $$('.course .count', main)) {
       const links = $$('[data-path]', count.closest('.course')), finished = links.filter((link) => done.has(link.dataset.path)).length
       if (finished) count.textContent = ` · ${t('progress', { n: finished, all: links.length })}`
@@ -738,6 +809,7 @@ function setup() {
       }).catch(() => { again.hidden = true })
     }
   }
+  paintStars()
   // These are off in the HTML: a click before the script is there would do nothing.
   for (const button of $$('button[data-play], #answer-first, [data-share], [data-copy], .hear, #practise', main)) button.disabled = false
   if ($('.talk', main)) voicePage().then((page) => { if (main.isConnected) page.start() })

@@ -114,7 +114,15 @@
       "hearQuestion": "Hear this question",
       "answerOut": "Answer out loud",
       "knownQuestions": "You know {n} of the {all} answers.",
-      "noQuestionDue": "Nothing to repeat right now. The next questions come back {when}."
+      "noQuestionDue": "Nothing to repeat right now. The next questions come back {when}.",
+      "points": "{n} points",
+      "combo": "{n} in a row",
+      "best": "Your best: {n} points",
+      "newBest": "New best score",
+      "starsGot": "{n} of 3 stars",
+      "nextLesson": "Next lesson",
+      "climb": "Take these questions up the tower",
+      "keysHelp": "Keys 1 to {n} answer, Enter goes on."
     },
     "size": "{n} lessons, {minutes} minutes",
     "allCourses": "All courses",
@@ -145,7 +153,8 @@
     "askPractise": "Practise the questions",
     "askHelp": "Read a question, answer it out loud, and compare. Tap one to hear the question and the answer. Tap again to hear only the answer.",
     "askPractiseHelp": "You see a question and answer it out loud, as if a teacher stands in front of you. Then you see a good answer. What you know comes back later, what you missed comes back soon.",
-    "elsewhere": "Only in English"
+    "elsewhere": "Only in English",
+    "lessonOf": "Lesson {n} of {all}"
   },
   "nl": {
     "tagline": "Gratis audiocursussen: talen, code en de wereld",
@@ -262,7 +271,15 @@
       "hearQuestion": "Hoor deze vraag",
       "answerOut": "Antwoord hardop",
       "knownQuestions": "Je kent {n} van de {all} antwoorden.",
-      "noQuestionDue": "Er valt nu niets te herhalen. De volgende vragen komen {when} terug."
+      "noQuestionDue": "Er valt nu niets te herhalen. De volgende vragen komen {when} terug.",
+      "points": "{n} punten",
+      "combo": "{n} op een rij",
+      "best": "Je beste: {n} punten",
+      "newBest": "Nieuw record",
+      "starsGot": "{n} van de 3 sterren",
+      "nextLesson": "Volgende les",
+      "climb": "Klim met deze vragen de toren op",
+      "keysHelp": "Toetsen 1 tot {n} antwoorden, Enter gaat verder."
     },
     "size": "{n} lessen, {minutes} minuten",
     "allCourses": "Alle cursussen",
@@ -293,6 +310,7 @@
     "askPractise": "Oefen de vragen",
     "askHelp": "Lees een vraag, antwoord hardop en vergelijk. Tik er een aan om de vraag en het antwoord te horen. Tik nog eens voor alleen het antwoord.",
     "askPractiseHelp": "Je ziet een vraag en antwoordt hardop, alsof er een leerkracht voor je staat. Daarna zie je een goed antwoord. Wat je kent, komt later terug, wat je miste al snel.",
-    "elsewhere": "Alleen in het Engels"
+    "elsewhere": "Alleen in het Engels",
+    "lessonOf": "Les {n} van {all}"
   }
 }
