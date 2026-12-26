@@ -6,6 +6,8 @@ const top = new URL($('#main').dataset.top, location.href)
 const language = document.documentElement.lang
 const strings = JSON.parse($('#strings').textContent)
 const t = (key, values = {}) => strings[key].replace(/\{(\w+)\}/g, (_, name) => values[name])
+// Only the lesson is swapped when you walk on, so a link around it may not lean on the address of the first page.
+for (const link of $$('a[href]:not([href^="#"])')) if (!link.closest('#main')) link.href = link.href
 const local = ['localhost', '127.0.0.1'].includes(location.hostname)
 
 const store = {
@@ -39,8 +41,7 @@ function streak() {
 
 /* ---------- player ---------- */
 
-const audio = new Audio()
-audio.preload = 'auto'
+let audio = new Audio()
 const player = { playing: false, index: 0, chunks: [], mode: 'recorded', run: 0, waiting: false, lesson: '' }
 let lessonsList
 const lessons = () => {
@@ -153,6 +154,7 @@ bar.innerHTML = `
 <div class="controls">
 <button type="button" data-do="back" aria-label="${t('backLabel')}">${t('back')}</button>
 <button type="button" data-do="toggle" class="primary">${t('play')}</button>
+<button type="button" data-do="stop" aria-label="${t('stopLabel')}" title="${t('stopLabel')}">${t('stopNow')}</button>
 <button type="button" data-do="forward" aria-label="${t('skipLabel')}">${t('skipOne')}</button>
 <p class="now"><strong></strong><span role="status"></span></p>
 <button type="button" id="settings" aria-expanded="false">${t('settings')}</button>
@@ -186,22 +188,25 @@ volume.value = String(Math.round(store.get('volume', 1) * 100))
 const loudness = () => Number(volume.value) / 100
 // Past 100%, and on phones that keep the volume of a page to themselves, the recording goes through an amplifier.
 const deaf = (() => { const probe = new Audio(); probe.volume = 0.5; return probe.volume !== 0.5 })()
-let amplifier = null
+const Context = window.AudioContext ?? window.webkitAudioContext
+let amplifier = null, tooLoud = false
 function setVolume(clicked = false) {
   const v = loudness()
   $('#percent').textContent = `${volume.value}%`
   volume.setAttribute('aria-valuetext', `${volume.value}%`)
-  if (!amplifier && clicked && (v > 1 || (deaf && v !== 1)) && 'AudioContext' in window) {
+  if (!amplifier && !tooLoud && clicked && (v > 1 || (deaf && v !== 1)) && Context) {
     amplifier = 'loading'
+    const context = new Context() // Made here, in the press itself: Safari keeps one that is made later silent.
+    context.resume().catch(() => {})
     import(new URL('voice/louder.js', top).href).then(({ louder }) => {
-      const context = new AudioContext(), out = louder(context, loudness())
+      const out = louder(context, loudness())
       context.createMediaElementSource(audio).connect(out.input)
       amplifier = { context, out }
-      context.resume()
+      context.resume().catch(() => {})
       setVolume()
     }).catch(() => { amplifier = null; audio.volume = Math.min(1, loudness()) })
   }
-  if (amplifier?.out) { audio.volume = 1; amplifier.out.volume = v; if (clicked) amplifier.context.resume() }
+  if (amplifier?.out) { audio.volume = 1; amplifier.out.volume = v; if (clicked) amplifier.context.resume().catch(() => {}) }
   else audio.volume = Math.min(1, v)
 }
 setVolume()
@@ -209,6 +214,7 @@ then.value = store.get('then', 'all')
 if (!then.value) then.value = 'all'
 if (!speed.value) speed.value = '1'
 
+let dragging = false
 const say = (text) => { $('.now span', bar).textContent = text }
 const cue = (i) => Number(player.chunks[i]?.dataset.t)
 const isQuestion = (i) => Boolean(player.chunks[i]?.closest('.question'))
@@ -262,7 +268,10 @@ function listVoices() {
   const want = chosen === 'browser' ? bestVoice(list)?.voiceURI ?? 'auto' : chosen
   voice.value = voice.has(want) ? want : (recorded() || !list.length ? 'auto' : bestVoice(list).voiceURI)
 }
-if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', listVoices)
+if ('speechSynthesis' in window) {
+  if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', listVoices)
+  else speechSynthesis.onvoiceschanged = listVoices // Safari
+}
 
 // Both languages have the same blocks but not the same sentences, so a block is the place they share.
 const BLOCK = 'h1, h2, p, li'
@@ -274,16 +283,20 @@ function savedIndex(place) {
   return place.index < player.chunks.length ? place.index : 0
 }
 
+// Whoever scrolls to another line is looking for something: the page does not pull them back while they do.
+let lookedAt = -8000
+for (const name of ['wheel', 'touchmove']) addEventListener(name, () => { lookedAt = performance.now() }, { passive: true })
+
 function mark(i, scroll = true) {
   $('.say.now-said')?.classList.remove('now-said')
   player.index = i
   const chunk = player.chunks[i]
   if (!chunk) return
   chunk.classList.add('now-said')
-  seek.value = String(i)
+  if (!dragging) seek.value = String(i)
   seek.setAttribute('aria-valuetext', t('sentence', { n: i + 1, all: player.chunks.length }))
   store.set('place', { path: player.lesson, index: i, language, block: blocks().indexOf(chunk.closest(BLOCK)) })
-  if (scroll && player.playing) {
+  if (scroll && player.playing && performance.now() - lookedAt > 8000) {
     const { top, bottom } = chunk.getBoundingClientRect()
     if (top < 90 || bottom > innerHeight - bar.offsetHeight - 40) chunk.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
@@ -299,14 +312,33 @@ function paint() {
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = player.playing ? 'playing' : 'paused'
 }
 
+let cancelledAt = -1000
 function halt() {
   player.run++
   player.playing = false
+  clearTimeout(retry)
+  retry = 0
   audio.pause()
-  if ('speechSynthesis' in window) speechSynthesis.cancel()
+  if (!('speechSynthesis' in window)) return
+  if (speechSynthesis.speaking || speechSynthesis.pending) { cancelledAt = performance.now(); speechSynthesis.cancel() }
 }
 
 function pause() { halt(); say(t('paused')); paint() }
+
+// Done with listening: the sound, the marked line and the bar go, and the lesson is a text to read. Your place is kept.
+function stop() {
+  halt()
+  player.waiting = false
+  audio.removeAttribute('src')
+  audio.load()
+  $('.say.now-said')?.classList.remove('now-said')
+  closePickers()
+  bar.hidden = true
+  document.body.classList.remove('has-player')
+  paint()
+  if ('mediaSession' in navigator) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none' }
+  $('#main [data-play]')?.focus({ preventScroll: true })
+}
 
 function waitForAnswer() {
   const next = player.index + 1
@@ -338,22 +370,58 @@ function play(i = player.index) {
   paint()
 }
 
-function playRecording(i) {
+let missed = 0 // How often this place was lost in a row.
+let last = { at: 0, clock: 0 } // Where the recording was, and when.
+const trust = (at) => { last = { at, clock: performance.now() } }
+let retry = 0
+function lost() {
+  if (retry) return
+  if (missed++ > 4) return recordingFailed(player.run)
   const run = player.run
+  audio.muted = true
+  audio.pause()
+  // A moment to settle, longer every time; from the third time on with the file opened anew.
+  retry = setTimeout(() => {
+    retry = 0
+    if (run !== player.run) return
+    if (amplifier?.out) return withoutAmplifier()
+    if (missed > 2) audio.removeAttribute('src')
+    play(player.index)
+  }, 150 * missed)
+}
+function playRecording(i) {
+  const run = player.run, from = cue(i)
   const url = new URL($('#main').dataset.audio, location.href).href
   if (audio.src !== url) audio.src = url
-  const start = () => {
-    if (run !== player.run) return
-    audio.currentTime = cue(i)
-    audio.playbackRate = audio.defaultPlaybackRate = Number(speed.value)
-    audio.play().catch((error) => {
-      if (run !== player.run || error.name === 'AbortError') return
-      if (error.name === 'NotAllowedError') { pause(); say(t('pressPlay')) }
-      else recordingFailed(run)
-    })
+  audio.playbackRate = audio.defaultPlaybackRate = Number(speed.value)
+  const begin = () => audio.play().catch((error) => {
+    if (run !== player.run || error.name === 'AbortError') return
+    if (error.name === 'NotAllowedError') { pause(); say(t('pressPlay')) }
+    else recordingFailed(run)
+  })
+  // Still, jump, wait, and only then sound. WebKit loses the place, or all sound, when it has to jump and play at once.
+  const jump = () => {
+    const arrived = () => {
+      clearTimeout(late)
+      audio.removeEventListener('seeked', arrived)
+      if (run !== player.run) return
+      if (Math.abs(audio.currentTime - from) > 1) return lost()
+      audio.muted = false
+      trust(from)
+      begin()
+    }
+    const late = setTimeout(arrived, 2000)
+    audio.pause()
+    audio.addEventListener('seeked', arrived)
+    audio.currentTime = from
   }
-  if (audio.readyState >= 1) start()
-  else audio.addEventListener('loadedmetadata', start, { once: true })
+  if (audio.readyState >= 2) return jump()
+  // The file is not there yet. It is asked to play in the press itself, because Safari allows nothing later;
+  // nobody has to hear the beginning while the place is looked up.
+  audio.muted = from > 0
+  trust(0)
+  if (from > 0) audio.addEventListener('playing', () => setTimeout(() => { if (run === player.run) jump() }, 80), { once: true }) // Any sooner and WebKit loses the place.
+  begin()
 }
 
 function recordingFailed(run) {
@@ -364,11 +432,14 @@ function recordingFailed(run) {
   audio.pause()
   playSentences(player.index)
 }
-audio.addEventListener('error', () => recordingFailed(player.run))
-
-audio.addEventListener('timeupdate', () => {
+const heardSoFar = () => {
   if (!player.playing || player.mode !== 'recorded' || audio.seeking) return
   const now = audio.currentTime
+  if (audio.muted) return // Still on its way to the place.
+  // Further than the clock allows: the browser lost the place.
+  if (now > last.at + (performance.now() - last.clock) / 1000 * audio.playbackRate + 4) return lost()
+  trust(now)
+  if (now > cue(player.index) + 0.3) missed = 0
   let i = player.index
   if (asksHere(i) && now >= cue(i + 1) - 0.95) return waitForAnswer()
   while (i + 1 < player.chunks.length && now >= cue(i + 1) - 0.05) {
@@ -376,8 +447,42 @@ audio.addEventListener('timeupdate', () => {
     i++
   }
   if (i !== player.index) mark(i)
-})
-audio.addEventListener('ended', () => { if (player.playing && player.mode === 'recorded') finished() })
+}
+const ended = () => {
+  if (!player.playing || player.mode !== 'recorded') return
+  // An end in the middle of the lesson is a jump that went wrong, not an end.
+  if (player.index + 2 < player.chunks.length) return lost()
+  finished()
+}
+function listenTo(sound) {
+  sound.preload = 'auto'
+  for (const [name, run] of [['timeupdate', heardSoFar], ['ended', ended], ['error', () => recordingFailed(player.run)]]) sound.addEventListener(name, () => { if (sound === audio) run() })
+}
+listenTo(audio)
+
+// Not every browser can amplify a recording: some stand still at the first jump. Then it goes on at 100%, on another player.
+function withoutAmplifier() {
+  const old = audio
+  tooLoud = true
+  amplifier.context.close().catch(() => {})
+  amplifier = null
+  audio = new Audio()
+  listenTo(audio)
+  old.pause()
+  old.removeAttribute('src')
+  old.load()
+  volume.value = String(Math.min(100, Number(volume.value)))
+  play(player.index)
+}
+let stoodAt = -1, stood = 0
+setInterval(() => {
+  const now = audio.currentTime
+  const still = player.playing && player.mode === 'recorded' && !audio.paused && now === stoodAt
+  const here = still && Array.from({ length: audio.buffered.length }, (_, n) => n).some((n) => audio.buffered.start(n) <= now && audio.buffered.end(n) > now + 1) // Waiting for the network is something else.
+  stood = here ? stood + 1 : 0
+  stoodAt = now
+  if (stood > (amplifier?.out ? 2 : 6)) { stood = 0; lost() }
+}, 500)
 
 async function playSentences(from) {
   const run = player.run
@@ -450,17 +555,27 @@ function speakPart(text, tongue) {
     if (!('speechSynthesis' in window)) return failed()
     let current = null, at = 0
     const end = (settle) => { if (sayRest === rest) sayRest = null; settle() }
+    let tries = 0
     const start = () => {
+      let started = false
       const line = current = new SpeechSynthesisUtterance(text.slice(at)), from = at
       const voices = spoken(tongue)
       line.voice = voices.find((v) => v.voiceURI === voice.value) ?? bestVoice(voices)
       line.lang = line.voice?.lang ?? { en: 'en-GB', ja: 'ja-JP', fr: 'fr-FR' }[tongue] ?? tongue
       line.rate = Number(speed.value)
       line.volume = Math.min(1, loudness()) // A browser's own voice goes no louder than this.
-      line.onboundary = (event) => { if (current === line && event.name !== 'sentence') at = from + event.charIndex }
+      line.onstart = () => { started = true }
+      line.onboundary = (event) => { started = true; if (current === line && event.name !== 'sentence') at = from + event.charIndex }
       line.onend = () => { if (current === line) end(done) }
       line.onerror = (event) => { if (current === line) end(['canceled', 'interrupted'].includes(event.error) ? done : failed) }
+      speechSynthesis.resume() // Chrome can be left on pause.
       speechSynthesis.speak(line)
+      // A browser may swallow a line, or have no voice and say nothing about it: once more, and then it is told.
+      setTimeout(() => {
+        if (current !== line || started || run !== player.run || speechSynthesis.speaking && spoken(tongue).length) return
+        if (tries++) end(failed)
+        else rest()
+      }, 3000)
     }
     const rest = () => {
       if (run !== player.run) return
@@ -469,7 +584,9 @@ function speakPart(text, tongue) {
       setTimeout(() => { if (run === player.run) start(); else end(done) }, 40) // Right after a cancel, some browsers drop a new line.
     }
     sayRest = rest
-    start()
+    // Right after a cancel some browsers drop a new line. Without one it has to be now: phones want the press itself.
+    if (performance.now() - cancelledAt < 100) setTimeout(() => { if (run === player.run) start(); else end(done) }, 60)
+    else start()
   })
 }
 
@@ -493,15 +610,18 @@ async function finished() {
 
 const actions = {
   toggle: () => player.playing ? pause() : play(),
+  stop,
   back: () => play(Math.max(0, player.index - 1)),
   forward: () => endsPart(player.index) ? again(partOf(player.index).from) : player.index + 1 < player.chunks.length ? play(player.index + 1) : finished(),
 }
 bar.addEventListener('click', (event) => actions[event.target.closest('[data-do]')?.dataset.do]?.())
-seek.addEventListener('change', () => player.playing ? play(Number(seek.value)) : mark(Number(seek.value), false))
+// While the thumb is held, the voice reads on and leaves it alone.
+seek.addEventListener('input', () => { dragging = true })
+seek.addEventListener('change', () => { dragging = false; if (player.playing) play(Number(seek.value)); else mark(Number(seek.value), false) })
 volume.addEventListener('input', () => { store.set('volume', loudness()); setVolume(true); if (heard !== Math.min(1, loudness())) { heard = Math.min(1, loudness()); sayAgain() } })
 let heard = Math.min(1, loudness())
 if ('mediaSession' in navigator) {
-  for (const [name, run] of [['play', () => play()], ['pause', pause], ['previoustrack', actions.back], ['nexttrack', actions.forward]]) {
+  for (const [name, run] of [['play', () => play()], ['pause', pause], ['previoustrack', actions.back], ['nexttrack', actions.forward], ['stop', stop], ['seekto', ({ seekTime }) => play(Math.max(0, player.chunks.filter((_, i) => cue(i) <= seekTime).length - 1))]]) {
     try { navigator.mediaSession.setActionHandler(name, run) } catch { /* not every browser knows every action */ }
   }
 }
@@ -687,10 +807,34 @@ document.addEventListener('click', (event) => {
   finder.close()
   go(url)
 })
-document.addEventListener('dblclick', (event) => {
-  const chunk = event.target.closest('.say')
-  if (chunk) { getSelection()?.removeAllRanges(); play(Number(chunk.dataset.i)) }
-})
+// Twice on a line plays from there, also beside the words: the sentence that is nearest counts.
+function playLine(target, x, y) {
+  const lesson = target.closest?.('.lesson')
+  if (!lesson || target.closest('a, button, input, figure, .quiz, .more, .try, .actions, .turn, .crumb')) return false
+  let chunk = target.closest('.say')
+  if (!chunk) {
+    let nearest = 48
+    for (const line of player.chunks) for (const box of line.getClientRects()) {
+      const down = Math.max(box.top - y, 0, y - box.bottom), aside = Math.max(box.left - x, 0, x - box.right)
+      if (down < 48 && down * 20 + aside < nearest * 20) { nearest = down + aside / 20; chunk = line }
+    }
+  }
+  if (!chunk) return false
+  getSelection()?.removeAllRanges()
+  lookedAt = -8000
+  play(Number(chunk.dataset.i))
+  return true
+}
+document.addEventListener('dblclick', (event) => { playLine(event.target, event.clientX, event.clientY) })
+// Phones: not every one reports a double tap, and some zoom in on it. So the two taps are counted here.
+let touch = null, tap = null
+document.addEventListener('touchstart', (event) => { const { clientX: x, clientY: y } = event.changedTouches[0]; touch = event.touches.length === 1 ? { x, y } : null }, { passive: true })
+document.addEventListener('touchend', (event) => {
+  const { clientX: x, clientY: y } = event.changedTouches[0], now = performance.now()
+  if (!touch || event.touches.length || Math.hypot(x - touch.x, y - touch.y) > 12) { tap = null; return }
+  if (tap && now - tap.at < 450 && Math.hypot(x - tap.x, y - tap.y) < 32) { tap = null; if (playLine(event.target, x, y)) event.preventDefault() }
+  else tap = { x, y, at: now }
+}, { passive: false })
 
 // The address without what a link may have added to it.
 async function shareThis(button) {
@@ -770,7 +914,7 @@ addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); return $('#open-search').click() }
   if (event.ctrlKey || event.metaKey || event.altKey || $('dialog[open]') || event.target.closest('input, select, textarea, button, a, pre')) return
   if (!player.lesson) return
-  const key = { ' ': 'toggle', ArrowLeft: 'back', ArrowRight: 'forward' }[event.key]
+  const key = { ' ': 'toggle', ArrowLeft: 'back', ArrowRight: 'forward', Escape: player.playing ? 'stop' : undefined }[event.key]
   if (key) { event.preventDefault(); actions[key]() }
 })
 
