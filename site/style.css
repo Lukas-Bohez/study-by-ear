@@ -153,6 +153,36 @@ code { font: .88em/1.4 var(--mono); background: var(--code); padding: .1em .35em
 .options .good::after { content: " ✓"; }
 .options .bad { border-color: var(--bad); color: var(--bad) !important; }
 .options .bad::after { content: " ✗"; }
+.options { counter-reset: key; }
+.options button { counter-increment: key; display: flex; gap: .7rem; align-items: baseline; }
+.options button::before { content: counter(key); flex: none; min-width: 1.5em; color: var(--soft); font-size: .85em; font-variant-numeric: tabular-nums; }
+.options button::after { margin-left: auto; }
+.quiz-head { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; min-height: 2.2rem; margin: 0 0 .8rem; color: var(--soft); }
+.lesson .quiz-head { font: 600 .95rem/1.5 var(--sans); }
+.pips { display: inline-flex; gap: .3rem; }
+.pips i { width: .8rem; height: .8rem; border: 2px solid var(--line); border-radius: 3px; transform: skewX(-8deg); }
+.pips .now { border-color: var(--green); }
+.pips .on { background: var(--green); border-color: var(--green); }
+.pips .off { background: var(--bad); border-color: var(--bad); }
+.quiz-points { display: inline-flex; align-items: center; gap: .6rem; margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+.combo { padding: .1rem .55rem; border-radius: 4px; background: var(--marker); color: var(--ink); transform: skewX(-6deg); animation: pop .3s ease-out; }
+.won { color: var(--green); }
+@keyframes pop { from { transform: skewX(-6deg) scale(.6); } 60% { transform: skewX(-6deg) scale(1.15); } }
+/* Room for the explanation from the start, so the page does not jump when an answer is given. */
+.quiz-foot { display: grid; grid-template-columns: 1fr auto; gap: .8rem 1.2rem; align-items: start; min-height: 6.4rem; }
+.quiz-foot .result p { margin: 0; }
+.quiz-next:disabled { visibility: hidden; }
+.quiz-keys { color: var(--soft); }
+@media (hover: none) { .quiz-keys, .options button::before { display: none; } }
+@media (max-width: 40rem) { .quiz-foot { grid-template-columns: 1fr; min-height: 9rem; align-content: space-between; } }
+.quiz-end { text-align: center; }
+.score:focus, .quiz-question:focus { outline: none; }
+.quiz-end .actions { justify-content: center; align-items: center; }
+.quiz-stars { margin: 0; }
+.lesson .quiz-stars { font-size: 3rem; line-height: 1.1; }
+.quiz-stars .stars { display: inline-block; animation: pop .45s ease-out; }
+.lesson .quiz-total { margin: .2rem 0 0; font: 800 2rem/1.2 var(--sans); }
+.lesson .quiz-best { margin: 0 0 .6rem; color: var(--soft); }
 
 .turn { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; }
 .turn a { padding: 1rem 0; border-top: 1px solid var(--line); text-decoration: none; font-weight: 650; }
@@ -179,11 +209,30 @@ code { font: .88em/1.4 var(--mono); background: var(--code); padding: .1em .35em
 .course .only { padding: .3rem .9rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--card); color: inherit; font-weight: 650; text-decoration: none; }
 .course > .actions { color: var(--ink); }
 .course .only:hover { border-color: var(--green); }
-.course ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.course li a { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
-.course li a:hover span { text-decoration: underline; }
-.course small { flex: none; color: var(--soft); }
-.course .done small::before { content: "✓ "; color: var(--green); }
+
+/* A menu of lessons. The list lies over the page, so opening it moves nothing. */
+.drop { position: relative; }
+.drop summary { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; cursor: pointer; list-style: none; }
+.drop summary::-webkit-details-marker { display: none; }
+.drop summary::after { content: ""; flex: none; width: .5rem; height: .5rem; margin: -.25rem .2rem 0 auto; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s ease; }
+.drop[open] summary::after { transform: translateY(.25rem) rotate(225deg); }
+.drop ol { position: absolute; top: calc(100% + .3rem); left: 0; right: 0; z-index: 30; max-height: 26rem; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: .35rem; list-style: none; background: var(--card); color: var(--ink); border: 2px solid var(--green); border-radius: .7rem; box-shadow: 0 12px 28px rgb(0 0 0 / .28); }
+.drop.up ol { top: auto; bottom: calc(100% + .3rem); }
+.drop.drop li { margin: 0; font: inherit; }
+.drop li a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 2.75rem; padding: .4rem .7rem; border-radius: .45rem; color: inherit; font: 500 1rem/1.35 var(--sans); text-decoration: none; }
+.drop li a:hover, .drop li a:focus-visible { background: var(--code); }
+.drop li a[aria-current] { background: var(--green); color: var(--on-green); font-weight: 700; }
+.drop li small { flex: none; color: var(--soft); font-size: .86rem; }
+.drop [aria-current] small, .drop [aria-current] .stars { color: inherit; }
+.drop .done small::before { content: "✓ "; color: var(--green); }
+.drop .done[aria-current] small::before { color: inherit; }
+.course:has(.drop[open]) { position: relative; z-index: 20; }
+.crumb--pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; position: relative; z-index: 5; }
+.crumb--pick .drop { position: static; }
+.crumb--pick .drop summary { padding: 0 .3rem 0 .8rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--card); min-height: 2.4rem; }
+.crumb--pick .drop ol { right: auto; width: min(26rem, 100%); }
+.stars { color: #a8650a; letter-spacing: .05em; white-space: nowrap; }
+:root[data-theme=dark] .stars { color: #ffcd5c; }
 .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2.2rem clamp(1.5rem, 4vw, 3rem); }
 .notes h2 { font-size: 1.15rem; margin: 0 0 .3rem; letter-spacing: 0; }
 .notes p { margin: 0; color: var(--soft); }
