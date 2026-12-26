@@ -303,6 +303,7 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
   const total = lessons.reduce((sum, lesson) => sum + length(lesson), 0)
   const home = readFileSync(join(root, 'content', folder, 'home.html'), 'utf8')
     .replace('{{lessons}}', lessons.length)
+    .replace('{{count}}', courses.length)
     .replace('{{time}}', fill(t.time, { hours: Math.floor(total / 3600), minutes: Math.round((total % 3600) / 60) }))
     .replaceAll('{{first}}', lessons[0].path)
     .replace('{{taste}}', taste(courses, folder ? '../' : ''))
