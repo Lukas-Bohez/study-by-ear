@@ -32,7 +32,9 @@ for line in sys.stdin:
     job = json.loads(line)
     text = job["text"]
     # A loose word needs a full stop, or it sounds as if the rest of the sentence is still to come.
-    way, said = ways.get(text, {}), text if text[-1] in ".?!" else f"{text}."
+    way = ways.get(text, {})
+    spoken = way.get("say", text)
+    said = spoken if spoken[-1] in ".?!" else f"{spoken}."
     if way.get("lead"):
         said = f"{way['lead']} {said[0].upper()}{said[1:]}"
     sound, _ = voice.create(said, voice=sys.argv[3], speed=way.get("speed", job["speed"]), lang="fr-fr")

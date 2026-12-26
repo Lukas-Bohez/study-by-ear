@@ -142,7 +142,8 @@
     "askLink": "Practise {n} exam questions",
     "askPractise": "Practise the questions",
     "askHelp": "Read a question, answer it out loud, and compare. Tap one to hear the question and the answer. Tap again to hear only the answer.",
-    "askPractiseHelp": "You see a question and answer it out loud, as if a teacher stands in front of you. Then you see a good answer. What you know comes back later, what you missed comes back soon."
+    "askPractiseHelp": "You see a question and answer it out loud, as if a teacher stands in front of you. Then you see a good answer. What you know comes back later, what you missed comes back soon.",
+    "elsewhere": "Only in English"
   },
   "nl": {
     "tagline": "Gratis audiocursussen: talen, code en de wereld",
@@ -287,6 +288,7 @@
     "askLink": "Oefen {n} examenvragen",
     "askPractise": "Oefen de vragen",
     "askHelp": "Lees een vraag, antwoord hardop en vergelijk. Tik er een aan om de vraag en het antwoord te horen. Tik nog eens voor alleen het antwoord.",
-    "askPractiseHelp": "Je ziet een vraag en antwoordt hardop, alsof er een leerkracht voor je staat. Daarna zie je een goed antwoord. Wat je kent, komt later terug, wat je miste al snel."
+    "askPractiseHelp": "Je ziet een vraag en antwoordt hardop, alsof er een leerkracht voor je staat. Daarna zie je een goed antwoord. Wat je kent, komt later terug, wat je miste al snel.",
+    "elsewhere": "Alleen in het Engels"
   }
 }

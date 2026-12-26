@@ -18,12 +18,16 @@ function el(tag, props = {}, ...children) {
   node.append(...children)
   return node
 }
+function replace(node, ...children) {
+  node.textContent = ''
+  node.append(...children)
+}
 
 // The days on which somebody finished a lesson or a round of practice. They stay in this browser.
 const dayName = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
 function active() {
   const days = store.get('days', []), today = dayName(new Date())
-  if (days.at(-1) !== today) store.set('days', [...days, today].slice(-400))
+  if (days[days.length - 1] !== today) store.set('days', [...days, today].slice(-400))
 }
 function streak() {
   const days = new Set(store.get('days', [])), date = new Date()
@@ -39,7 +43,108 @@ const audio = new Audio()
 audio.preload = 'auto'
 const player = { playing: false, index: 0, chunks: [], mode: 'recorded', run: 0, waiting: false, lesson: '' }
 let lessonsList
-const lessons = () => lessonsList ??= fetch(new URL('lessons.json', site)).then((r) => r.json())
+const lessons = () => {
+  if (!lessonsList) lessonsList = fetch(new URL('lessons.json', site)).then((r) => r.json())
+  return lessonsList
+}
+
+// In-DOM picker instead of native <select> popups, which fail to open or dismiss immediately in fixed bottom bars on older Linux Chromium / Wayland.
+const pickers = []
+function closePickers(except = null) {
+  for (const p of pickers) if (p !== except) p.close()
+}
+function makePicker(id, labelText, alignRight, onChange) {
+  let options = [], current = ''
+  const labelId = `lbl-${id}`
+  const label = el('span', { className: 'setting__label', id: labelId, textContent: labelText })
+  const text = el('span', { className: 'picker__val' })
+  const btn = el('button', { type: 'button', id, className: 'picker__btn' }, text)
+  btn.setAttribute('aria-haspopup', 'listbox')
+  btn.setAttribute('aria-expanded', 'false')
+  btn.setAttribute('aria-labelledby', `${labelId} ${id}`)
+  const menu = el('div', { className: `picker__menu${alignRight ? ' picker__menu--end' : ''}`, hidden: true })
+  menu.setAttribute('role', 'listbox')
+  menu.setAttribute('aria-labelledby', labelId)
+  const wrap = el('span', { className: 'picker' }, btn, menu)
+  const root = el('div', { className: 'setting' }, label, wrap)
+
+  const sync = () => {
+    const found = options.find((o) => o.value === current) || options[0]
+    current = found ? found.value : ''
+    text.textContent = found ? found.label : ''
+    for (const opt of $$('.picker__opt', menu)) {
+      opt.setAttribute('aria-selected', String(opt.dataset.value === current))
+    }
+  }
+  const open = () => {
+    closePickers(api)
+    menu.hidden = false
+    btn.setAttribute('aria-expanded', 'true')
+    const sel = menu.querySelector('[aria-selected="true"]') || menu.firstElementChild
+    if (sel) sel.focus({ preventScroll: true })
+  }
+  const close = (refocus = false) => {
+    if (menu.hidden) return
+    menu.hidden = true
+    btn.setAttribute('aria-expanded', 'false')
+    if (refocus) btn.focus({ preventScroll: true })
+  }
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation()
+    if (menu.hidden) open()
+    else close()
+  })
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open() }
+  })
+  menu.addEventListener('click', (e) => {
+    e.stopPropagation()
+    const opt = e.target.closest('.picker__opt')
+    if (!opt) return
+    const next = opt.dataset.value
+    const changed = next !== current
+    current = next
+    sync()
+    close(true)
+    if (changed) onChange(current)
+  })
+  menu.addEventListener('keydown', (e) => {
+    const items = $$('.picker__opt', menu)
+    const idx = items.indexOf(document.activeElement)
+    if (e.key === 'Escape') { e.preventDefault(); close(true) }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); items[(idx + 1) % items.length]?.focus() }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(idx - 1 + items.length) % items.length]?.focus() }
+    else if (e.key === 'Home') { e.preventDefault(); items[0]?.focus() }
+    else if (e.key === 'End') { e.preventDefault(); items[items.length - 1]?.focus() }
+    else if (e.key === 'Tab') { close() }
+  })
+  const api = {
+    root, btn, close,
+    get value() { return current },
+    set value(v) {
+      const want = String(v ?? '')
+      current = options.some((o) => o.value === want) ? want : (options[0]?.value ?? '')
+      sync()
+    },
+    has(v) { return options.some((o) => o.value === String(v ?? '')) },
+    setOptions(list) {
+      options = list.map((o) => ({ value: String(o.value), label: String(o.label) }))
+      replace(menu, ...options.map((o) => {
+        const b = el('button', { type: 'button', className: 'picker__opt', textContent: o.label })
+        b.dataset.value = o.value
+        b.setAttribute('role', 'option')
+        b.setAttribute('aria-selected', 'false')
+        return b
+      }))
+      sync()
+    },
+  }
+  pickers.push(api)
+  return api
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.picker')) closePickers()
+})
 
 const bar = el('section', { className: 'player', hidden: true })
 bar.setAttribute('aria-label', t('player'))
@@ -51,15 +156,31 @@ bar.innerHTML = `
 <button type="button" data-do="forward" aria-label="${t('skipLabel')}">${t('skipOne')}</button>
 <p class="now"><strong></strong><span role="status"></span></p>
 <button type="button" id="settings" aria-expanded="false">${t('settings')}</button>
-<label>${t('speed')} <select id="speed">${[0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2].map((v) => `<option value="${v}">${v}×</option>`).join('')}</select></label>
 <label class="volume">${t('volume')} <input type="range" id="volume" min="0" max="800" step="10"> <output id="percent"></output></label>
-<label>${t('voice')} <select id="voice"></select></label>
-<label>${t('then')} <select id="then">${['all', 'course', 'lesson', 'part', 'stop'].map((v) => `<option value="${v}">${t(v)}</option>`).join('')}</select></label>
 </div>`
+const controlsEl = $('.controls', bar)
+const speed = makePicker('speed', t('speed'), false, () => {
+  store.set('speed', Number(speed.value))
+  audio.playbackRate = audio.defaultPlaybackRate = Number(speed.value)
+  sayAgain()
+})
+speed.setOptions([0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2].map((v) => ({ value: v, label: `${v}×` })))
+const voice = makePicker('voice', t('voice'), true, () => {
+  store.set('voice', voice.value)
+  if (player.playing) play()
+})
+const then = makePicker('then', t('then'), true, () => setThen(then.value))
+then.setOptions(['all', 'course', 'lesson', 'part', 'stop'].map((v) => ({ value: v, label: t(v) })))
+controlsEl.insertBefore(speed.root, $('.volume', controlsEl))
+controlsEl.append(voice.root, then.root)
 document.body.append(bar)
 // On a phone the settings stay folded away, so that the lesson keeps the screen.
-$('#settings').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-expanded', String(bar.classList.toggle('open'))))
-const seek = $('#seek'), speed = $('#speed'), voice = $('#voice'), then = $('#then'), volume = $('#volume')
+$('#settings').addEventListener('click', (e) => {
+  const open = bar.classList.toggle('open')
+  e.currentTarget.setAttribute('aria-expanded', String(open))
+  if (!open) closePickers()
+})
+const seek = $('#seek'), volume = $('#volume')
 speed.value = String(store.get('speed', 1))
 volume.value = String(Math.round(store.get('volume', 1) * 100))
 const loudness = () => Number(volume.value) / 100
@@ -131,11 +252,15 @@ const spoken = (tongue = language) => 'speechSynthesis' in window ? speechSynthe
 const bestVoice = (list) => list.find((v) => /natural/i.test(v.name)) ?? list.find((v) => v.default) ?? list[0] ?? null
 function listVoices() {
   const list = spoken()
-  voice.replaceChildren(...(recorded() || !list.length ? [new Option(t('recorded'), 'auto')] : []), ...list.map((v) => new Option(v.name.replace(/^(Microsoft|Google) | Online.*$/g, ''), v.voiceURI)))
+  const opts = [
+    ...(recorded() || !list.length ? [{ value: 'auto', label: t('recorded') }] : []),
+    ...list.map((v) => ({ value: v.voiceURI, label: v.name.replace(/^(Microsoft|Google) | Online.*$/g, '') })),
+  ]
+  voice.setOptions(opts)
   // "browser" is what an earlier version kept.
   const chosen = store.get('voice', 'auto')
-  voice.value = chosen === 'browser' ? bestVoice(list)?.voiceURI ?? 'auto' : chosen
-  if (voice.selectedIndex < 0) voice.value = recorded() || !list.length ? 'auto' : bestVoice(list).voiceURI
+  const want = chosen === 'browser' ? bestVoice(list)?.voiceURI ?? 'auto' : chosen
+  voice.value = voice.has(want) ? want : (recorded() || !list.length ? 'auto' : bestVoice(list).voiceURI)
 }
 if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', listVoices)
 
@@ -373,11 +498,8 @@ const actions = {
 }
 bar.addEventListener('click', (event) => actions[event.target.closest('[data-do]')?.dataset.do]?.())
 seek.addEventListener('change', () => player.playing ? play(Number(seek.value)) : mark(Number(seek.value), false))
-speed.addEventListener('change', () => { store.set('speed', Number(speed.value)); audio.playbackRate = audio.defaultPlaybackRate = Number(speed.value); sayAgain() })
 volume.addEventListener('input', () => { store.set('volume', loudness()); setVolume(true); if (heard !== Math.min(1, loudness())) { heard = Math.min(1, loudness()); sayAgain() } })
 let heard = Math.min(1, loudness())
-voice.addEventListener('change', () => { store.set('voice', voice.value); if (player.playing) play() })
-then.addEventListener('change', () => setThen(then.value))
 if ('mediaSession' in navigator) {
   for (const [name, run] of [['play', () => play()], ['pause', pause], ['previoustrack', actions.back], ['nexttrack', actions.forward]]) {
     try { navigator.mediaSession.setActionHandler(name, run) } catch { /* not every browser knows every action */ }
@@ -422,7 +544,7 @@ function startQuiz(box, items, onlyMissed = false) {
       const again = missed().size
       const buttons = el('p', { className: 'actions' }, el('button', { type: 'button', textContent: t('startAgain'), onclick: () => startQuiz(box, items) }))
       if (again) buttons.prepend(el('button', { type: 'button', className: 'primary', textContent: t('repeatMissed', { n: again }), onclick: () => startQuiz(box, items, true) }))
-      box.replaceChildren(el('p', { className: 'score', tabIndex: -1, textContent: t('score', { right, all: order.length }) }), buttons)
+      replace(box, el('p', { className: 'score', tabIndex: -1, textContent: t('score', { right, all: order.length }) }), buttons)
       return $('.score', box).focus()
     }
     const item = order[at]
@@ -438,13 +560,13 @@ function startQuiz(box, items, onlyMissed = false) {
         if (!option.good) event.currentTarget.classList.add('bad')
         else right++
         remember(item.n, !option.good)
-        result.replaceChildren(el('p', { innerHTML: `<strong>${t(option.good ? 'right' : 'wrong')}</strong> ${item.why}` }))
+        replace(result, el('p', { innerHTML: `<strong>${t(option.good ? 'right' : 'wrong')}</strong> ${item.why}` }))
         const next = el('button', { type: 'button', className: 'primary', textContent: t(at + 1 === order.length ? 'seeScore' : 'nextQuestion'), onclick: () => { at++; show() } })
         result.after(next)
         next.focus({ preventScroll: true })
       } }))
     }
-    box.replaceChildren(el('p', { className: 'crumb', textContent: t('question', { n: at + 1, all: order.length }) }), question, list, result)
+    replace(box, el('p', { className: 'crumb', textContent: t('question', { n: at + 1, all: order.length }) }), question, list, result)
     if (at > 0 || onlyMissed) question.focus({ preventScroll: true })
   }
   show()
@@ -517,11 +639,12 @@ async function go(url, { listen = false, push = true } = {}) {
     return false
   }
   halt()
+  closePickers()
   if ($('.talk')) voicePage().then((page) => page.stop())
   if ($('[data-card]')) practicePage().then((page) => page.stop())
   if (push) history.pushState({}, '', url)
   document.title = next.title
-  $('#languages').replaceWith(document.adoptNode($('#languages', next)))
+  $('#language-links').replaceWith(document.adoptNode($('#language-links', next)))
   $('#main').replaceWith(document.adoptNode($('#main', next)))
   setup()
   if (listen) { player.index = 0; scrollTo(0, 0); play(0) }
@@ -556,7 +679,7 @@ document.addEventListener('click', (event) => {
   const shown = event.target.closest('.show-answer')
   if (shown) return shown.parentElement.classList.remove('hidden-answer')
   const link = event.target.closest('a[href]')
-  if (link?.hreflang) { store.set('language', link.hreflang); return } // Another language is another set of texts: load it whole.
+  if (link?.hreflang) { if (link.closest('#language-links')) store.set('language', link.hreflang); return } // Another language is another set of texts: load it whole.
   if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || link.target) return
   const url = new URL(link.href)
   if (url.origin !== site.origin || !url.pathname.startsWith(site.pathname) || (url.pathname === location.pathname && url.hash)) return
@@ -585,7 +708,8 @@ async function copyText(button, text) {
     document.execCommand('copy')
     field.remove()
   }
-  const name = button.dataset.name ??= button.textContent
+  if (!button.dataset.name) button.dataset.name = button.textContent
+  const name = button.dataset.name
   button.style.minWidth = `${button.offsetWidth}px`
   button.textContent = t('copied')
   setTimeout(() => { button.textContent = name }, 1600)
@@ -604,9 +728,9 @@ const words = (text) => text.toLowerCase().match(/[\p{L}\p{N}#+]+/gu) ?? []
 
 async function find() {
   const query = words($('#query').value), box = $('#found')
-  if (!query.length) return box.replaceChildren()
-  try { index ??= await fetch(new URL('search.json', site)).then((r) => r.json()) }
-  catch { return box.replaceChildren(el('li', { textContent: t('searchOffline') })) }
+  if (!query.length) return replace(box)
+  try { if (!index) index = await fetch(new URL('search.json', site)).then((r) => r.json()) }
+  catch { return replace(box, el('li', { textContent: t('searchOffline') })) }
   const hits = index.map((section) => {
     const title = `${section.heading || section.lesson}`.toLowerCase(), text = section.text.toLowerCase()
     let score = 0
@@ -617,8 +741,8 @@ async function find() {
     }
     return { section, score }
   }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 12)
-  if (!hits.length) return box.replaceChildren(el('li', { textContent: t('nothing') }))
-  box.replaceChildren(...hits.map(({ section }) => {
+  if (!hits.length) return replace(box, el('li', { textContent: t('nothing') }))
+  replace(box, ...hits.map(({ section }) => {
     const at = Math.max(0, section.text.toLowerCase().indexOf(query[0]) - 40)
     return el('li', {}, el('a', { href: new URL(section.url, site).href }, el('strong', { textContent: section.heading || section.lesson }), el('small', { textContent: section.heading ? section.lesson : t('inLesson') }), el('span', { textContent: `${at ? '…' : ''}${section.text.slice(at, at + 130).trim()}…` })))
   }))
@@ -628,26 +752,30 @@ $('#open-search').addEventListener('click', () => { finder.showModal(); $('#quer
 
 /* ---------- theme and keys ---------- */
 
+// A site around these pages may bring a switch of its own.
 const theme = $('#theme')
-const dark = () => (document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'
-const nameTheme = () => { theme.textContent = t(dark() ? 'light' : 'dark') }
-theme.addEventListener('click', () => {
-  document.documentElement.dataset.theme = dark() ? 'light' : 'dark'
-  try { localStorage.setItem('sbe:theme', document.documentElement.dataset.theme) } catch { /* not remembered */ }
+if (theme) {
+  const dark = () => (document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'
+  const nameTheme = () => { theme.textContent = t(dark() ? 'light' : 'dark') }
+  theme.addEventListener('click', () => {
+    document.documentElement.dataset.theme = dark() ? 'light' : 'dark'
+    try { localStorage.setItem('sbe:theme', document.documentElement.dataset.theme) } catch { /* not remembered */ }
+    nameTheme()
+  })
   nameTheme()
-})
-nameTheme()
+}
 
 addEventListener('keydown', (event) => {
+  if (event.defaultPrevented) return
   if (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); return $('#open-search').click() }
-  if (event.ctrlKey || event.metaKey || event.altKey || finder.open || event.target.closest('input, select, textarea, button, a, pre')) return
+  if (event.ctrlKey || event.metaKey || event.altKey || $('dialog[open]') || event.target.closest('input, select, textarea, button, a, pre')) return
   if (!player.lesson) return
   const key = { ' ': 'toggle', ArrowLeft: 'back', ArrowRight: 'forward' }[event.key]
   if (key) { event.preventDefault(); actions[key]() }
 })
 
 // English is the default. Whoever chose another language before gets it again on the first page.
-const chosen = $(`#languages [hreflang="${store.get('language', 'en')}"]`)
+const chosen = $(`#language-links [hreflang="${store.get('language', 'en')}"]`)
 if (chosen && !player.lesson && language === 'en' && !document.referrer.startsWith(site.href)) location.replace(chosen.href)
 
 setup()

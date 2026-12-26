@@ -44,7 +44,8 @@ for (const language of Object.keys(LANGUAGES).filter((id) => id !== 'en')) test(
     blocks: lesson.blocks.map((b) => b.type === 'code' ? code(lesson, b.code) : `${b.type}${b.items?.length ?? ''}`),
     quiz: lesson.quiz.map((q) => q.options.length),
   })
-  assert.deepEqual(lessonsIn(language).map(shape), lessons.map(shape))
+  const translated = new Set(loadCourses(language).map((c) => c.id))
+  assert.deepEqual(lessonsIn(language).map(shape), lessons.filter((l) => translated.has(l.course)).map(shape))
 })
 
 test('every language has every text of the interface', () => {

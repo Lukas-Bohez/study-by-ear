@@ -3,6 +3,7 @@ import { LOUDEST } from './louder.js'
 import { stretched } from './stretch.js'
 
 const $ = (id) => document.getElementById(id)
+const replace = (node, ...kids) => { node.textContent = ''; node.append(...kids) }
 const MB = (bytes) => (bytes / 1e6).toFixed(0)
 const SPEEDS = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2]
 // The same places as the lessons use: a speed and a volume chosen there count here too.
@@ -16,10 +17,10 @@ export function start() {
   const text = $('talk-text'), who = $('talk-voice'), pace = $('talk-speed'), loud = $('talk-volume'), again = $('talk-again')
   const button = $('talk-go'), status = $('talk-status'), result = $('talk-result'), bar = $('talk-progress')
   let made
-  who.replaceChildren(...VOICES.map((v) => new Option(v.name, v.id)))
+  replace(who, ...VOICES.map((v) => new Option(v.name, v.id)))
   who.value = store.get('talkVoice', VOICES[0].id)
   if (!who.value) who.value = VOICES[0].id
-  pace.replaceChildren(...SPEEDS.map((v) => new Option(`${v}×`, v)))
+  replace(pace, ...SPEEDS.map((v) => new Option(`${v}×`, v)))
   pace.value = String(store.get('speed', 1))
   if (!pace.value) pace.value = '1'
   loud.max = LOUDEST * 100
@@ -37,7 +38,7 @@ export function start() {
   async function read() {
     if (!text.value.trim()) { status.textContent = 'Type something first'; return text.focus() }
     replay?.stop()
-    voice ??= new Voice()
+    if (!voice) voice = new Voice()
     voice.onProgress = ({ loaded, total }) => {
       bar.hidden = false
       bar.max = total
