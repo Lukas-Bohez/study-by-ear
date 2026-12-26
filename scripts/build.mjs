@@ -223,6 +223,8 @@ writeFileSync(join(dist, 'voice', 'index.html'), page({
 }))
 
 const everything = [], pages = new Map()
+const byLanguage = Object.fromEntries(Object.keys(LANGUAGES).map((id) => [id, new Set(loadCourses(id).map((c) => c.id))]))
+const courseFolders = (courseId) => Object.fromEntries(Object.keys(LANGUAGES).filter((id) => byLanguage[id].has(courseId)).sort().map((id) => [id, LANGUAGES[id].folder]))
 const put = (here, last, folders = Object.fromEntries(Object.entries(LANGUAGES).map(([id, l]) => [id, l.folder]))) =>
   pages.set(here, { here, folders, last: [last, pages.get(here)?.last ?? ''].sort().at(-1) })
 // A search result has room for some sixty signs. The name of the site only joins in when it fits.
@@ -254,13 +256,15 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
     }
     mkdirSync(join(out, lesson.path), { recursive: true })
     const course = courses.find((c) => c.id === lesson.course)
-    put(lesson.path, lesson.when.last)
+    const folders = courseFolders(course.id), translated = Object.keys(folders).length > 1
+    put(lesson.path, lesson.when.last, folders)
     writeFileSync(join(out, lesson.path, 'index.html'), page({
       language,
       title: titled(lesson.search),
       description: brief(lesson.about),
       base: '../../',
       here: lesson.path,
+      translated,
       card: course.card,
       audio: lesson.audio && `${SITE}${lesson.audioBase}.mp3`,
       data: lessonData(lesson, course, language, base, lesson.about, lesson.when),
@@ -272,20 +276,21 @@ for (const [language, { folder }] of Object.entries(LANGUAGES)) {
   for (const course of courses) {
     const last = course.lessons.map((l) => l.when.last).sort().at(-1), recorded = course.lessons.filter((l) => l.audio)
     const feed = recorded.length ? { title: course.title, url: `${base}${course.id}/podcast.xml` } : undefined
-    put(`${course.id}/`, last)
-    writeFileSync(join(out, course.id, 'index.html'), page({ language, title: titled(course.search), description: course.description, base: '../', here: `${course.id}/`, card: course.card, feed, data: coursePageData(course, language, base), body: courseBody(course, language, courses) }))
+    const folders = courseFolders(course.id), translated = Object.keys(folders).length > 1
+    put(`${course.id}/`, last, folders)
+    writeFileSync(join(out, course.id, 'index.html'), page({ language, title: titled(course.search), description: course.description, base: '../', here: `${course.id}/`, translated, card: course.card, feed, data: coursePageData(course, language, base), body: courseBody(course, language, courses) }))
     if (feed) writeFileSync(join(out, course.id, 'podcast.xml'), podcast(course, language, base, recorded))
     if (course.questions.length) {
       const name = questionTitle(course)
-      put(`${course.id}/questions/`, last)
+      put(`${course.id}/questions/`, last, folders)
       mkdirSync(join(out, course.id, 'questions'), { recursive: true })
-      writeFileSync(join(out, course.id, 'questions', 'index.html'), page({ language, title: titled(name), description: fill(course.questionList.description, { n: course.questions.length }), base: '../../', here: `${course.id}/questions/`, card: course.card, data: listPageData(course, name, base, 'questions'), body: questionBody(course, language) }))
+      writeFileSync(join(out, course.id, 'questions', 'index.html'), page({ language, title: titled(name), description: fill(course.questionList.description, { n: course.questions.length }), base: '../../', here: `${course.id}/questions/`, translated, card: course.card, data: listPageData(course, name, base, 'questions'), body: questionBody(course, language) }))
     }
     if (!course.speaks) continue
     const name = phraseTitle(course, language)
-    put(`${course.id}/phrases/`, last)
+    put(`${course.id}/phrases/`, last, folders)
     mkdirSync(join(out, course.id, 'phrases'), { recursive: true })
-    writeFileSync(join(out, course.id, 'phrases', 'index.html'), page({ language, title: titled(name), description: fill(course.phraseList?.description ?? t.phraseDescription, { n: course.phrases.length, language: t.tongues[course.speaks] }), base: '../../', here: `${course.id}/phrases/`, card: course.card, data: listPageData(course, name, base, 'phrases'), body: phraseBody(course, language) }))
+    writeFileSync(join(out, course.id, 'phrases', 'index.html'), page({ language, title: titled(name), description: fill(course.phraseList?.description ?? t.phraseDescription, { n: course.phrases.length, language: t.tongues[course.speaks] }), base: '../../', here: `${course.id}/phrases/`, translated, card: course.card, data: listPageData(course, name, base, 'phrases'), body: phraseBody(course, language) }))
   }
 
   const total = lessons.reduce((sum, lesson) => sum + length(lesson), 0)
@@ -305,6 +310,14 @@ ${courses.filter((c) => c.group === group).map((course) => `<section class="cour
 <ol>${course.lessons.map((l) => `<li><a href="${l.path}" data-path="${l.path}"><span>${escapeHtml(l.title)}</span><small>${minutes(length(l))} min</small></a></li>`).join('')}</ol></details>
 </section>`).join('\n')}
 </div>`).join('\n'))
+    // Courses that only exist in English are named here too, so nobody has to find that out by accident.
+    .replace('{{elsewhere}}', () => {
+      const more = loadCourses('en').filter((course) => !byLanguage[language].has(course.id))
+      return more.length ? `<h2 class="group" id="elsewhere">${t.elsewhere}</h2>
+<div class="courses">
+${more.map((course) => `<section class="course" lang="en"><h3><a href="${folder ? '../' : ''}${course.id}/" hreflang="en">${escapeHtml(course.title)}</a></h3><p>${escapeHtml(course.about)}</p></section>`).join('\n')}
+</div>` : ''
+    })
   put('', lessons.map((l) => l.when.last).sort().at(-1))
   writeFileSync(join(out, 'index.html'), page({ language, title: `${t.tagline} · ${NAME}`, description: t.siteDescription, base: './', data: homeData(courses, language, base, t.siteDescription), body: home }))
   writeFileSync(join(out, '404.html'), page({ language, title: `${t.notFound} · ${NAME}`, description: t.notFoundTitle, base: './', noindex: true, body: `<article class="lesson"><h1>${t.notFoundTitle}</h1><p>${fill(t.notFoundText, { link: `<a href="./">${t.notFoundLink}</a>` })}</p></article>` }))

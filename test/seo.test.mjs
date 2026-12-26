@@ -31,12 +31,15 @@ test('every page has a title and a description of its own that fit in a search r
 })
 
 test('every page names its own address, its twins and a picture that exists', () => {
+  const translated = new Set(loadCourses('nl').map((c) => c.id))
+  const isTranslated = (here) => here === '' || here === 'nl/' || translated.has(here.replace(/^nl\//, '').split('/')[0])
   for (const { name, html } of open) {
     const here = name.replace(/index\.html$/, '')
     assert.equal(one(html, /<link rel="canonical" href="([^"]+)"/g, name), SITE + here)
     for (const [, url] of html.matchAll(/<link rel="alternate"[^>]* href="([^"]+)"/g)) assert.ok(exists(url.slice(SITE.length)), `${name}: ${url}`)
     const twins = [...html.matchAll(/hreflang="([\w-]+)" href="https/g)].map((m) => m[1])
-    if (here !== 'voice/') assert.deepEqual(twins, [...Object.keys(LANGUAGES), 'x-default'], name)
+    if (isTranslated(here)) assert.deepEqual(twins, [...Object.keys(LANGUAGES), 'x-default'], name)
+    else assert.deepEqual(twins, [], name)
     const image = one(html, /<meta property="og:image" content="([^"]+)"/g, name)
     assert.ok(exists(image.slice(SITE.length)), `${name}: ${image}`)
   }
@@ -80,8 +83,11 @@ test('a podcast holds every recorded lesson, with a sound that exists', () => {
 })
 
 test('the courses are described the same way in every language', () => {
-  const shape = (language) => loadCourses(language).map(({ id, speaks, learn, faq, search, description, level, title, about }) => ({ id, speaks, learn: learn.length, faq: faq.length, complete: Boolean(search && description && level && title && about) }))
-  for (const language of Object.keys(LANGUAGES)) assert.deepEqual(shape(language), shape('en'))
+  const shape = ({ id, speaks, learn, faq, search, description, level, title, about }) => ({ id, speaks, learn: learn.length, faq: faq.length, complete: Boolean(search && description && level && title && about) })
+  const english = new Map(loadCourses('en').map((c) => [c.id, shape(c)]))
+  for (const language of Object.keys(LANGUAGES)) for (const course of loadCourses(language)) {
+    assert.deepEqual(shape(course), english.get(course.id), `${language} ${course.id}`)
+  }
 })
 
 test('everything the offline mode wants to keep exists', () => {

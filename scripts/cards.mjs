@@ -27,6 +27,14 @@ const SAID = {
   'interaction-design': { en: ['Interaction', 'Design'], nl: ['Interaction', 'Design'], line: '.card:has(:checked)', code: true },
   'full-stack': { en: ['Full Stack', 'Development'], nl: ['Full Stack', 'Development'], line: 'Vue → GraphQL → MongoDB', code: true },
   'back-end': { en: ['Back-End', 'Development'], nl: ['Back-End', 'Development'], line: 'app.MapGet("/bikes")', code: true },
+  typescript: { en: ['TypeScript', 'by listening'], line: "type Status = 'open' | 'paid'", code: true },
+  go: { en: ['Go for', 'developers'], line: 'go func() { … }()', code: true },
+  rust: { en: ['Rust', 'without fear'], line: 'let mut stock = 12;', code: true },
+  space: { en: ['Space: from', 'moon to start'], line: '13 800 000 000' },
+  'web-choices': { en: ['Choices in', 'Web Dev'], line: 'JSX · TSX · Go · Rust', code: true },
+  'linux-and-networking': { en: ['Linux, Servers', '& the Network'], line: 'curl -I https://...', code: true },
+  'how-computers-think': { en: ['Algorithms &', 'Data Structures'], line: 'O(1) · O(log n) · O(n)', code: true },
+  'shipping-software': { en: ['Git, Testing &', 'Shipping Code'], line: 'git bisect · test · ship', code: true },
 }
 const FOOT = { en: (n) => `${n} free audio lessons`, nl: (n) => `${n} gratis audiolessen` }
 
@@ -55,7 +63,7 @@ footer{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-b
 function shoot(source, file, width, height) {
   const page = join(work, 'page.html')
   writeFileSync(page, source)
-  execFileSync(chromium, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', `--user-data-dir=${join(work, 'profile')}`, `--window-size=${width},${height + 200}`, '--default-background-color=00000000', `--screenshot=${file}`, `file://${page}`], { stdio: 'ignore', timeout: 120_000 })
+  execFileSync(chromium, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-3d-apis', '--disable-dev-shm-usage', '--hide-scrollbars', `--user-data-dir=${join(work, 'profile')}`, `--window-size=${width},${height + 200}`, '--default-background-color=00000000', `--screenshot=${file}`, `file://${page}`], { stdio: 'ignore', timeout: 120_000 })
 }
 // The window is higher than the picture, because part of it belongs to the browser itself.
 const small = (from, to, ...filter) => execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', from, ...filter, to])
