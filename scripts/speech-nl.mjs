@@ -23,6 +23,7 @@ const NUMBER = /(?<![\p{L}\p{N}.])\d+(?:\.\d+)?(?![\p{L}\p{N}])/gu
 export const speakLabelNl = (text) => text.replace(NUMBER, number)
 
 const WORDS = {
+  queue: 'kjoew', source: 'soors', 'race condition': 'rees kondisjun', thread: 'thredd', threads: 'thredds', retry: 'rie traaj', retries: 'rietrais', backoff: 'bek off', tracking: 'trekking', mock: 'mokk', 'save changes': 'seef cheenges',
   api: 'ee pie aai', "api's": 'ee pie aais', app: 'ep', apps: 'eps', async: 'eesink', audience: 'ordiejens', await: 'eweet', backend: 'bek end', 'back-end': 'bek end',
   bcrypt: 'bie kript', cache: 'kesj', cachen: 'keshen', caching: 'keshing', client: 'klaajent', clients: 'klaajents', code: 'koode', cookie: 'koekie', cookies: 'koekies',
   cors: 'kors', create: 'kriejeet', csrf: 'see es er ef', css: 'see es es', database: 'deetabees', databases: 'deetabeezes', dataloader: 'deeta loder', delete: 'dieliet',
