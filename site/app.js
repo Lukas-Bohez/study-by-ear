@@ -1,3 +1,5 @@
+import { louder } from './voice/louder.js'
+
 const $ = (selector, from = document) => from.querySelector(selector)
 const $$ = (selector, from = document) => [...from.querySelectorAll(selector)]
 // `site` holds the pages of this language, `top` the files that every language shares.
@@ -152,6 +154,7 @@ bar.setAttribute('aria-label', t('player'))
 bar.innerHTML = `
 <input type="range" id="seek" min="0" value="0" aria-label="${t('place')}">
 <div class="controls">
+<button type="button" data-do="restart" aria-label="${t('fromStartLabel')}" title="${t('fromStartLabel')}" hidden>${t('fromStart')}</button>
 <button type="button" data-do="back" aria-label="${t('backLabel')}">${t('back')}</button>
 <button type="button" data-do="toggle" class="primary">${t('play')}</button>
 <button type="button" data-do="stop" aria-label="${t('stopLabel')}" title="${t('stopLabel')}">${t('stopNow')}</button>
@@ -195,19 +198,24 @@ function setVolume(clicked = false) {
   $('#percent').textContent = `${volume.value}%`
   volume.setAttribute('aria-valuetext', `${volume.value}%`)
   if (!amplifier && !tooLoud && clicked && (v > 1 || (deaf && v !== 1)) && Context) {
-    amplifier = 'loading'
-    const context = new Context() // Made here, in the press itself: Safari keeps one that is made later silent.
-    context.resume().catch(() => {})
-    import(new URL('voice/louder.js', top).href).then(({ louder }) => {
-      const out = louder(context, loudness())
+    try {
+      const context = new Context() // Created synchronously inside the user gesture so Chromium/Safari never silence it.
+      const out = louder(context, v)
       context.createMediaElementSource(audio).connect(out.input)
       amplifier = { context, out }
       context.resume().catch(() => {})
-      setVolume()
-    }).catch(() => { amplifier = null; audio.volume = Math.min(1, loudness()) })
+    } catch {
+      amplifier = null
+      audio.volume = Math.min(1, v)
+    }
   }
-  if (amplifier?.out) { audio.volume = 1; amplifier.out.volume = v; if (clicked) amplifier.context.resume().catch(() => {}) }
-  else audio.volume = Math.min(1, v)
+  if (amplifier?.out) {
+    audio.volume = 1
+    amplifier.out.volume = v
+    if (clicked || amplifier.context.state === 'suspended') amplifier.context.resume().catch(() => {})
+  } else {
+    audio.volume = Math.min(1, v)
+  }
 }
 setVolume()
 then.value = store.get('then', 'all')
@@ -307,6 +315,11 @@ function paint() {
   button.textContent = player.playing ? t('pause') : player.waiting ? t('hearAnswer') : t('play')
   const listen = $('[data-play]')
   if (listen && player.lesson) listen.textContent = player.playing ? t('pause') : player.index > 0 ? t('keepListening') : t('listen')
+  const showRestart = Boolean(player.lesson && player.index > 0)
+  const pageRestart = $('[data-restart]')
+  if (pageRestart) pageRestart.hidden = !showRestart
+  const barRestart = $('[data-do=restart]', bar)
+  if (barRestart) barRestart.hidden = !showRestart
   const part = then.value === 'part' ? partOf(player.index).from : -1
   for (const button of $$('.only-part')) button.setAttribute('aria-pressed', String(Number($('.say', button.parentElement).dataset.i) === part))
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = player.playing ? 'playing' : 'paused'
@@ -384,7 +397,8 @@ function lost() {
   retry = setTimeout(() => {
     retry = 0
     if (run !== player.run) return
-    if (amplifier?.out) return withoutAmplifier()
+    if (amplifier?.context?.state === 'suspended') amplifier.context.resume().catch(() => {})
+    if (amplifier?.out && missed >= 3) return withoutAmplifier()
     if (missed > 2) audio.removeAttribute('src')
     play(player.index)
   }, 150 * missed)
@@ -481,7 +495,7 @@ setInterval(() => {
   const here = still && Array.from({ length: audio.buffered.length }, (_, n) => n).some((n) => audio.buffered.start(n) <= now && audio.buffered.end(n) > now + 1) // Waiting for the network is something else.
   stood = here ? stood + 1 : 0
   stoodAt = now
-  if (stood > (amplifier?.out ? 2 : 6)) { stood = 0; lost() }
+  if (stood > 6) { stood = 0; lost() }
 }, 500)
 
 async function playSentences(from) {
@@ -610,6 +624,7 @@ async function finished() {
 
 const actions = {
   toggle: () => player.playing ? pause() : play(),
+  restart: () => { scrollTo(0, 0); again(0) },
   stop,
   back: () => play(Math.max(0, player.index - 1)),
   forward: () => endsPart(player.index) ? again(partOf(player.index).from) : player.index + 1 < player.chunks.length ? play(player.index + 1) : finished(),
@@ -618,7 +633,9 @@ bar.addEventListener('click', (event) => actions[event.target.closest('[data-do]
 // While the thumb is held, the voice reads on and leaves it alone.
 seek.addEventListener('input', () => { dragging = true })
 seek.addEventListener('change', () => { dragging = false; if (player.playing) play(Number(seek.value)); else mark(Number(seek.value), false) })
-volume.addEventListener('input', () => { store.set('volume', loudness()); setVolume(true); if (heard !== Math.min(1, loudness())) { heard = Math.min(1, loudness()); sayAgain() } })
+const onVolume = () => { if (loudness() > 1) tooLoud = false; store.set('volume', loudness()); setVolume(true); if (heard !== Math.min(1, loudness())) { heard = Math.min(1, loudness()); sayAgain() } }
+volume.addEventListener('input', onVolume)
+volume.addEventListener('change', onVolume)
 let heard = Math.min(1, loudness())
 if ('mediaSession' in navigator) {
   for (const [name, run] of [['play', () => play()], ['pause', pause], ['previoustrack', actions.back], ['nexttrack', actions.forward], ['stop', stop], ['seekto', ({ seekTime }) => play(Math.max(0, player.chunks.filter((_, i) => cue(i) <= seekTime).length - 1))]]) {
@@ -850,6 +867,10 @@ async function go(url, { listen = false, push = true } = {}) {
 }
 
 document.addEventListener('click', (event) => {
+  if (event.target.closest('[data-restart]')) {
+    scrollTo(0, 0)
+    return again(0)
+  }
   if (event.target.closest('[data-play]')) {
     const link = event.target.closest('a[data-play]')
     if (!link) return actions.toggle()
