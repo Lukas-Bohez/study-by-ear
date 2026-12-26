@@ -830,7 +830,7 @@ document.addEventListener('dblclick', (event) => { playLine(event.target, event.
 let touch = null, tap = null
 document.addEventListener('touchstart', (event) => { const { clientX: x, clientY: y } = event.changedTouches[0]; touch = event.touches.length === 1 ? { x, y } : null }, { passive: true })
 document.addEventListener('touchend', (event) => {
-  const { clientX: x, clientY: y } = event.changedTouches[0], now = performance.now()
+  const { clientX: x, clientY: y } = event.changedTouches[0], now = event.timeStamp
   if (!touch || event.touches.length || Math.hypot(x - touch.x, y - touch.y) > 12) { tap = null; return }
   if (tap && now - tap.at < 450 && Math.hypot(x - tap.x, y - tap.y) < 32) { tap = null; if (playLine(event.target, x, y)) event.preventDefault() }
   else tap = { x, y, at: now }
