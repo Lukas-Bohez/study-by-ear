@@ -103,7 +103,7 @@ function lessonBody(lesson, index, lessons, course) {
 <div class="crumb crumb--pick"><a href="${base}${lesson.course}/">${escapeHtml(lesson.courseTitle)}</a><details class="drop"><summary>${fill(t.lessonOf, { n: course.lessons.indexOf(lesson) + 1, all: course.lessons.length })}</summary>${lessonList(course.lessons, base, lesson)}</details><span>${minutes(length(lesson))} min</span></div>
 <h1>${title}</h1>
 <p class="summary">${summary}</p>
-<div class="actions"><button type="button" class="primary" data-play disabled>${t.app.listen}</button><button type="button" id="answer-first" aria-pressed="false" disabled>${t.app.answerFirst}</button></div>
+<div class="actions"><button type="button" class="primary" data-play disabled>${t.app.listen}</button><button type="button" data-restart hidden>${t.app.fromStart}</button><button type="button" id="answer-first" aria-pressed="false" disabled>${t.app.answerFirst}</button></div>
 ${blocks}
 <aside class="more"><p class="actions"><button type="button" data-share disabled>${t.app.share}</button>${lesson.audio ? `<a href="${top}${lesson.audioBase}.mp3" download="${lesson.course}-${lesson.slug}.mp3">${t.download}</a>` : ''}${course.speaks ? `<a href="${base}${course.id}/phrases/">${fill(t.phraseLink, { n: course.phrases.length })}</a>` : ''}${course.questions.length ? `<a href="${base}${course.id}/questions/">${fill(t.askLink, { n: course.questions.length })}</a>` : ''}</p></aside>
 ${tryIt}
