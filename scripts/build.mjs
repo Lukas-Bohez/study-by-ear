@@ -124,6 +124,8 @@ function courseBody(course, language, courses) {
 <ul class="learn">${course.learn.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
 <h2>${t.theLessons}</h2>
 <ol class="lessons">${course.lessons.map((l) => `<li><a href="../${l.path}" data-path="${l.path}"><strong>${escapeHtml(l.title)}</strong><small>${minutes(length(l))} min</small><span>${escapeHtml(l.about)}</span></a></li>`).join('')}</ol>
+${course.games ? `<h2>${t.withGames}</h2>
+<ul class="others">${course.games.map(([name, href, about]) => `<li><a href="${href}">${escapeHtml(name)}</a><span>${escapeHtml(about)}</span></li>`).join('')}</ul>` : ''}
 <h2>${t.asPodcast}</h2>
 <p>${t.podcastHelp}</p>
 <p class="feed"><input type="text" readonly value="${SITE}${LANGUAGES[language].folder}${course.id}/podcast.xml" aria-label="${t.feedAddress}"><button type="button" data-copy disabled>${t.app.copy}</button></p>
@@ -171,9 +173,9 @@ function phrasesOf(lesson, seen) {
   })
 }
 
-// The questions a teacher asks, with a short answer to say out loud: the part of a lesson with that heading, or a whole lesson.
+// The questions a teacher asks, with a short answer to say out loud: the part of a lesson with that heading, a whole lesson, or every question of the course (whole: "all").
 function questionsOf(lesson, course) {
-  const whole = course.questionList?.whole.includes(lesson.slug), { script: said, audio } = lesson, found = []
+  const list = course.questionList, whole = list?.whole === 'all' || list?.whole.includes(lesson.slug), { script: said, audio } = lesson, found = []
   let here = whole
   said.forEach((chunk, i) => {
     if (chunk.kind === 'heading') here = whole || chunk.text === strings[lesson.language].askHeading

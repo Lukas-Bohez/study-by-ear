@@ -14,6 +14,7 @@
   },
   {
     "id": "japanese", "title": "Japans voor beginners", "group": "languages", "speaks": "ja", "level": "Beginner",
+    "games": [["Kana Lanterns", "https://quizthespire.com/games/hiragana", "Leer hiragana en katakana lezen, vijf tekens per keer, door lantaarns aan te steken. In het Engels."], ["Oefenbladen om te printen", "https://quizthespire.com/games/hiragana/practice-sheets", "Elk teken om over te trekken en na te schrijven, met een geheugensteuntje. In het Engels."]],
     "about": "Spreken vanaf de eerste les. Een Japanse stem zegt elke zin traag en op gewone snelheid, en geeft je tijd om hem na te zeggen.",
     "search": "Japans leren door te luisteren: gratis audiocursus",
     "description": "Een gratis cursus Japans die je met je oren volgt. Twaalf korte lessen, elke zin traag en op gewone snelheid, in Japans schrift en in onze letters.",
@@ -27,6 +28,7 @@
   },
   {
     "id": "kanji", "title": "Kanji: hoe ze werken", "group": "languages", "speaks": "ja", "level": "Beginner",
+    "games": [["Kana Lanterns", "https://quizthespire.com/games/hiragana", "Nog niet zeker van hiragana en katakana? Leer ze vijf per keer door lantaarns aan te steken. In het Engels."]],
     "about": "Hoe Japanse tekens gebouwd zijn, waarom één teken twee klanken heeft, en de populaire kanji op straat, op menukaarten en in anime.",
     "search": "Hoe kanji werken: populaire kanji voor beginners, met geluid",
     "description": "Een gratis cursus kanji met geluid. Leer hoe de tekens gebouwd zijn, waarom ze twee lezingen hebben, en meer dan honderd populaire kanjiwoorden van borden, menukaarten en anime.",
@@ -77,6 +79,7 @@
   },
   {
     "id": "history", "title": "Wereldgeschiedenis", "group": "world", "level": "Beginner",
+    "games": [["Time Line-Up", "https://quizthespire.com/games/timeline", "Leg acht gebeurtenissen in de juiste volgorde. Elke dag nieuwe kaarten, voor iedereen dezelfde. In het Engels."], ["Alle jaartallen op één pagina", "https://quizthespire.com/games/timeline/dates", "Zo’n 150 jaartallen, elk met één zin om ze te onthouden. Verberg de jaren om jezelf te testen. In het Engels."]],
     "about": "Van de eerste boeren tot de val van de Berlijnse Muur, en hoe we dat weten. Acht verhalen, elk met een raadsel om op te lossen.",
     "search": "Wereldgeschiedenis om te beluisteren: acht gratis lessen",
     "description": "Wereldgeschiedenis in acht gratis audiolessen: de eerste steden, Grieken en Romeinen, de middeleeuwen, 1492, de revoluties, twee wereldoorlogen en de Koude Oorlog.",
@@ -89,6 +92,7 @@
   },
   {
     "id": "geography", "title": "Aardrijkskunde: waarom daar?", "group": "world", "level": "Beginner",
+    "games": [["Pin Drop", "https://quizthespire.com/games/pin-drop", "Waar ligt het? Elke dag vijf plaatsen op één wereldkaart, voor iedereen dezelfde. In het Engels."], ["Hoofdsteden van de wereld", "https://quizthespire.com/games/pin-drop/capitals", "Alle 197 landen per werelddeel. Verberg de hoofdsteden om jezelf te testen. In het Engels."]],
     "about": "Waarom er woestijnen zijn, waarom steden liggen waar ze liggen en waarom grenzen recht zijn. De kaart, uitgelegd.",
     "search": "Aardrijkskunde uitgelegd: gratis audiolessen voor iedereen",
     "description": "Zes gratis audiolessen over aardrijkskunde: kaarten, seizoenen en wind, rivieren en ijs, steden, grenzen en wereldhandel. Je leert waarom dingen liggen waar ze liggen.",
@@ -112,8 +116,9 @@
   {
     "id": "interaction-design", "title": "Interaction Design", "group": "deeper", "level": "Gevorderd",
     "about": "Van het probleem van een gebruiker tot een interface die duidelijk, toegankelijk en prettig is, gebouwd met moderne CSS en React.",
-    "search": "Interaction design leren: gratis audiolessen over UX, CSS en React",
-    "description": "Acht gratis audiolessen over interaction design: van het probleem van een gebruiker tot toegankelijke interfaces, moderne CSS, beweging, grafieken en React.",
+    "search": "Interaction design leren: gratis lessen over UX, CSS en React",
+    "description": "Negen gratis audiolessen over interaction design: van het probleem van een gebruiker tot toegankelijke interfaces, moderne CSS, beweging, grafieken en React.",
+    "questionList": {"title": "{n} vragen over interaction design, met antwoord", "description": "Oefen {n} vragen over UX, toegankelijkheid, CSS, beweging, grafieken en React hardop, met een kort antwoord op elk. Gratis kaartjes, zonder account.", "whole": "all"},
     "learn": ["Van een probleem een prototype maken dat je kunt testen", "Hiërarchie, ruimte en kleur met een reden gebruiken", "Interfaces bouwen die voor iedereen werken", "Layouts en CSS schrijven die zich aanpassen", "Beweging en grafieken gebruiken die iets uitleggen"],
     "faq": [
       ["Voor wie is dit vak?", "Voor studenten en ontwikkelaars die al wat HTML en CSS kennen. Ben je nieuw? Begin dan met Webontwikkeling vanaf nul."],
@@ -124,7 +129,8 @@
     "id": "full-stack", "title": "Full Stack Development", "group": "deeper", "level": "Gevorderd",
     "about": "Eén functie door elke laag: Vue, GraphQL, NestJS, MongoDB, rechten, realtime en Docker.",
     "search": "Full stack leren: Vue, GraphQL, NestJS en MongoDB met je oren",
-    "description": "Negen gratis audiolessen die één functie door elke laag volgen: Vue, Pinia, GraphQL, NestJS, MongoDB, logins, realtime, Docker en pipelines.",
+    "description": "Tien gratis audiolessen die één functie door elke laag volgen: Vue, Pinia, GraphQL, NestJS, MongoDB, logins, realtime, Docker en pipelines.",
+    "questionList": {"title": "{n} vragen over full stack, met antwoord", "description": "Oefen {n} vragen over Vue, GraphQL, NestJS, MongoDB, logins en Docker hardop, met een kort antwoord op elk. Gratis kaartjes, zonder account.", "whole": "all"},
     "learn": ["Eén klik volgen van het scherm tot de database en terug", "Een client bouwen met Vue en Pinia", "Een GraphQL-API ontwerpen met NestJS", "Trage query’s in MongoDB vermijden", "Logins, rechten en live updates regelen", "Testen en uitbrengen met Docker en een pipeline"],
     "faq": [
       ["Voor wie is dit vak?", "Voor wie al een kleine website kan bouwen en het hele systeem wil begrijpen. Ben je nieuw? Begin dan met Webontwikkeling vanaf nul."],

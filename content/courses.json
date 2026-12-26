@@ -14,6 +14,7 @@
   },
   {
     "id": "japanese", "title": "Japanese for Beginners", "group": "languages", "speaks": "ja", "level": "Beginner",
+    "games": [["Kana Lanterns", "https://quizthespire.com/games/hiragana", "Learn to read hiragana and katakana, five signs at a time, by lighting lanterns."], ["Practice sheets to print", "https://quizthespire.com/games/hiragana/practice-sheets", "Every sign to trace and copy, with a hint to remember it by."]],
     "about": "Speak from the first lesson. A Japanese voice says every phrase slowly and at normal speed, and leaves you time to repeat it.",
     "search": "Learn Japanese by listening: free audio course for beginners",
     "description": "A free Japanese course you follow with your ears. Twelve short lessons with every phrase spoken slowly and at normal speed, in Japanese writing and in our letters.",
@@ -27,6 +28,7 @@
   },
   {
     "id": "kanji", "title": "Kanji: How They Work", "group": "languages", "speaks": "ja", "level": "Beginner",
+    "games": [["Kana Lanterns", "https://quizthespire.com/games/hiragana", "Not sure about hiragana and katakana yet? Learn them five signs at a time by lighting lanterns."]],
     "about": "How Japanese signs are built, why one sign has two sounds, and the popular kanji on streets, menus and in anime.",
     "search": "How kanji work: popular kanji for beginners, with audio",
     "description": "A free kanji course with sound. Learn how the signs are built, why they have two readings, and more than a hundred popular kanji words from street signs, menus and anime.",
@@ -135,6 +137,7 @@
   },
   {
     "id": "history", "title": "World History", "group": "world", "level": "Beginner",
+    "games": [["Time Line-Up", "https://quizthespire.com/games/timeline", "Put eight events in the right order. New cards every day, the same for everyone."], ["All dates on one page", "https://quizthespire.com/games/timeline/dates", "About 150 dates, each with one line to remember it by. Hide the years to test yourself."]],
     "about": "From the first farmers to the fall of the Berlin Wall, and how we know it. Eight stories, each with a riddle to solve.",
     "search": "World history podcast course: eight free audio lessons",
     "description": "World history in eight free audio lessons: the first cities, Greece and Rome, the Middle Ages, 1492, the revolutions, two world wars and the Cold War.",
@@ -147,6 +150,7 @@
   },
   {
     "id": "geography", "title": "Geography: Why There?", "group": "world", "level": "Beginner",
+    "games": [["Pin Drop", "https://quizthespire.com/games/pin-drop", "Where in the world is it? Five places a day on one map, the same for everyone."], ["Capitals of the world", "https://quizthespire.com/games/pin-drop/capitals", "All 197 countries by continent. Hide the capitals to test yourself."]],
     "about": "Why there are deserts, why cities lie where they lie and why borders are straight. The map, explained.",
     "search": "Geography explained: free audio lessons for everybody",
     "description": "Six free audio lessons on geography: maps, seasons and wind, rivers and ice, cities, borders and world trade. You learn why things are where they are.",
@@ -189,8 +193,9 @@
   {
     "id": "interaction-design", "title": "Interaction Design", "group": "deeper", "level": "Intermediate",
     "about": "From a user’s problem to an interface that is clear, accessible and pleasant to use, built with modern CSS and React.",
-    "search": "Interaction design course: free audio lessons on UX, CSS and React",
-    "description": "Eight free audio lessons on interaction design: from the problem of a user to accessible interfaces, modern CSS, motion, charts and React.",
+    "search": "Interaction design course: free lessons on UX, CSS and React",
+    "description": "Nine free audio lessons on interaction design: from the problem of a user to accessible interfaces, modern CSS, motion, charts and React.",
+    "questionList": {"title": "{n} interaction design questions with answers", "description": "Practise {n} questions about UX, accessibility, CSS, motion, charts and React out loud, with a short answer to each. Free cards, no account.", "whole": "all"},
     "learn": ["Turn a problem into a prototype that you can test", "Use hierarchy, space and colour with a reason", "Build interfaces that work for everybody", "Write layouts and CSS that adapt", "Use motion and charts that explain something"],
     "faq": [
       ["Who is this course for?", "For students and developers who already know some HTML and CSS. Are you new? Then begin with Web Development from Zero."],
@@ -201,7 +206,8 @@
     "id": "full-stack", "title": "Full Stack Development", "group": "deeper", "level": "Intermediate",
     "about": "One feature through every layer: Vue, GraphQL, NestJS, MongoDB, permissions, real time and Docker.",
     "search": "Full stack course: Vue, GraphQL, NestJS and MongoDB by ear",
-    "description": "Nine free audio lessons that follow one feature through every layer: Vue, Pinia, GraphQL, NestJS, MongoDB, logins, real time, Docker and pipelines.",
+    "description": "Ten free audio lessons that follow one feature through every layer: Vue, Pinia, GraphQL, NestJS, MongoDB, logins, real time, Docker and pipelines.",
+    "questionList": {"title": "{n} full stack questions with answers", "description": "Practise {n} questions about Vue, GraphQL, NestJS, MongoDB, logins and Docker out loud, with a short answer to each. Free cards, no account.", "whole": "all"},
     "learn": ["Follow one click from the screen to the database and back", "Build a client with Vue and Pinia", "Design a GraphQL API with NestJS", "Avoid slow queries in MongoDB", "Handle logins, permissions and live updates", "Test and ship with Docker and a pipeline"],
     "faq": [
       ["Who is this course for?", "For people who can already build a small website and want to understand the whole system. Are you new? Then begin with Web Development from Zero."],

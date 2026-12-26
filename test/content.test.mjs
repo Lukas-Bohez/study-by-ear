@@ -67,3 +67,11 @@ test('the exam questions have an answer of a few sentences, in every lesson of t
     for (const { text } of answers) assert.ok(text.length > 90 && text.length < 480, `${language} ${lesson.path}: ${text.length} signs: ${text}`)
   }
 })
+
+test('a course of which every question counts has enough of them, each with an answer', () => {
+  for (const language of Object.keys(LANGUAGES)) for (const course of loadCourses(language).filter((c) => c.questionList?.whole === 'all')) {
+    const blocks = course.lessons.flatMap((l) => l.blocks)
+    assert.ok(blocks.filter((b) => b.type === 'question').length >= 30, `${language} ${course.id}`)
+    for (const { text } of blocks.filter((b) => b.type === 'answer')) assert.ok(text.length > 20 && text.length < 480, `${language} ${course.id}: ${text.length} signs: ${text}`)
+  }
+})
