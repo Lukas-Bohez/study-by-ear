@@ -31,6 +31,8 @@ const SAID = {
   go: { en: ['Go for', 'developers'], line: 'go func() { … }()', code: true },
   rust: { en: ['Rust', 'without fear'], line: 'let mut stock = 12;', code: true },
   space: { en: ['Space: from', 'moon to start'], line: '13 800 000 000' },
+  memory: { en: ['Learning', 'how to learn'], line: '1 day · 3 days · 1 week' },
+  body: { en: ['The human', 'body'], line: '30 000 000 000 000 cells' },
   'web-choices': { en: ['Choices in', 'Web Dev'], line: 'JSX · TSX · Go · Rust', code: true },
   'linux-and-networking': { en: ['Linux, Servers', '& the Network'], line: 'curl -I https://...', code: true },
   'how-computers-think': { en: ['Algorithms &', 'Data Structures'], line: 'O(1) · O(log n) · O(n)', code: true },

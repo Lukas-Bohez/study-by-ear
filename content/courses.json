@@ -191,6 +191,44 @@
     ]
   },
   {
+    "id": "memory", "title": "Learning How to Learn", "group": "world", "level": "Beginner",
+    "about": "Why you forget, and what to do about it. Six lessons on memory that make every other course here easier.",
+    "search": "Learning how to learn: free audio course on memory and study",
+    "description": "Six free audio lessons on how memory works and how to study: active recall, spaced repetition, memory palaces, focus, sleep and a plan you can keep.",
+    "learn": [
+      "Explain how a memory is made, and why you forget",
+      "Test yourself instead of reading it all again",
+      "Choose when to repeat something so that it stays",
+      "Remember lists, names and a talk with pictures",
+      "Study with less effort, thanks to focus and sleep",
+      "Make a study plan that you can keep"
+    ],
+    "faq": [
+      ["Is there science behind this?", "Yes. Every method in the course has been tested in experiments, and the lessons name the best known ones. Where the evidence is weak, they say so."],
+      ["Which lesson do I need most?", "The second one, about testing yourself. If you have only ten minutes before you go and study, listen to that one."],
+      ["Does it work for school, and for work?", "Yes. It works for languages, theory, a talk and a new job, because your memory works in the same way for all of them."]
+    ]
+  },
+  {
+    "id": "body", "title": "The Human Body", "group": "world", "level": "Beginner",
+    "about": "What your heart, lungs, stomach and nerves do while you are busy with something else, and how your body wins most of its battles.",
+    "search": "Human body for beginners: free audio course on biology",
+    "description": "Six free audio lessons on the human body for beginners: cells and DNA, the heart, breathing and energy, digestion, brain and muscles, and the immune system.",
+    "learn": [
+      "Go from a cell to a whole person in four steps",
+      "Follow the blood through the heart and back",
+      "Explain why you breathe, and where fat goes",
+      "Trace what happens to a sandwich",
+      "Tell how a thought becomes a movement",
+      "Understand fever, antibiotics and vaccines"
+    ],
+    "faq": [
+      ["Do I need to know any biology?", "No. Every word is explained when it first comes up, with something from daily life beside it."],
+      ["Is this medical advice?", "No. The course tells how a healthy body works. If you have a complaint or a question about your own health, ask a doctor."],
+      ["Is it suited to school?", "Yes. It covers the main systems from biology at secondary school, and every lesson ends with a short quiz."]
+    ]
+  },
+  {
     "id": "interaction-design", "title": "Interaction Design", "group": "deeper", "level": "Intermediate",
     "about": "From a user’s problem to an interface that is clear, accessible and pleasant to use, built with modern CSS and React.",
     "search": "Interaction design course: free lessons on UX, CSS and React",
