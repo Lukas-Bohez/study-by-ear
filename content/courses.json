@@ -218,7 +218,7 @@
     "id": "back-end", "title": "Back-End Development", "group": "deeper", "level": "Intermediate",
     "about": "Services in .NET, explained slowly: async, cancellation tokens, databases, tests, messages, GraphQL, gRPC and security. With exam questions to answer out loud.",
     "search": "Back-end course in .NET: free audio lessons and exam questions",
-    "description": "Twenty-two free audio lessons on back-end development in .NET: async, cancellation tokens, Entity Framework, transactions, tests, queues, gRPC and security.",
+    "description": "Twenty-four free audio lessons on back-end development in .NET: async, cancellation tokens, Entity Framework, transactions, tests, queues, gRPC and security.",
     "questionList": {"title": "{n} back-end exam questions with answers", "description": "Practise {n} questions about .NET back ends out loud: async, cancellation tokens, dependency injection, EF Core, tests and security. Free cards, no account.", "whole": ["the-difference-between", "explain-it-out-loud"]},
     "learn": [
       "Explain async, cancellation tokens and dependency injection in your own words",
@@ -226,7 +226,7 @@
       "Work with a database, also when two people press the button at once",
       "Make an API fast, and keep it standing when another service falls",
       "Write tests that you can trust",
-      "Choose between REST, GraphQL, gRPC, SignalR and a queue",
+      "Explain how HTTP, WebSockets, SignalR, GraphQL and gRPC connect, and choose between them",
       "Protect passwords, tokens and input",
       "Answer the questions of a teacher or an interviewer out loud"
     ],

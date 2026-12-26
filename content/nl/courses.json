@@ -141,7 +141,7 @@
     "id": "back-end", "title": "Back-End Development", "group": "deeper", "level": "Gevorderd",
     "about": "Services in .NET, rustig uitgelegd: async, cancellation tokens, databases, tests, berichten, GraphQL, gRPC en beveiliging. Met examenvragen om hardop te beantwoorden.",
     "search": "Back-end leren in .NET: gratis audiolessen en examenvragen",
-    "description": "Tweeëntwintig gratis audiolessen over back-end in .NET: async, cancellation tokens, Entity Framework, transacties, tests, queues, gRPC en beveiliging.",
+    "description": "Vierentwintig gratis audiolessen over back-end in .NET: async, cancellation tokens, Entity Framework, transacties, tests, queues, gRPC en beveiliging.",
     "questionList": {"title": "{n} examenvragen over back-end, met antwoord", "description": "Oefen {n} vragen over back-end in .NET hardop: async, cancellation tokens, dependency injection, EF Core, tests en beveiliging. Gratis kaartjes, zonder account.", "whole": ["the-difference-between", "explain-it-out-loud"]},
     "learn": [
       "Async, cancellation tokens en dependency injection in je eigen woorden uitleggen",
@@ -149,7 +149,7 @@
       "Met een database werken, ook als twee mensen tegelijk op de knop drukken",
       "Een API snel maken, en overeind houden als een andere service valt",
       "Tests schrijven die je kunt vertrouwen",
-      "Kiezen tussen REST, GraphQL, gRPC, SignalR en een queue",
+      "Uitleggen hoe HTTP, WebSockets, SignalR, GraphQL en gRPC samenhangen, en ertussen kiezen",
       "Wachtwoorden, tokens en invoer beschermen",
       "De vragen van een leerkracht hardop beantwoorden"
     ],
