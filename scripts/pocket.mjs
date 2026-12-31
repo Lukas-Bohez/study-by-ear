@@ -76,8 +76,9 @@ export function trim(pcm, keep = 0.06) {
 
 // A clip that is far too short or too long lost words or started to babble.
 export function plausible(text, pcm) {
-  const seconds = pcm.length / 2 / RATE, count = words(text)
-  return seconds > count * 0.17 && seconds < 3 + count * 0.85
+  // "What do you want to know?" is six words and less than a second, so little words count by their letters.
+  const seconds = pcm.length / 2 / RATE, count = words(text), letters = text.match(/[\p{L}\p{N}]/gu)?.length ?? 0
+  return seconds > Math.min(count * 0.17, letters * 0.035) && seconds < 3 + count * 0.85
 }
 
 async function say(upstream, voice, text, signal = AbortSignal.timeout(600_000)) {
@@ -88,5 +89,5 @@ async function say(upstream, voice, text, signal = AbortSignal.timeout(600_000))
     pcm = trim(pcmFrom(Buffer.from(await response.arrayBuffer())))
     if (plausible(text, pcm)) return pcm
   }
-  throw new Error(`Pocket TTS could not say: ${text}`)
+  throw new Error(`Pocket TTS could not say (${(pcm.length / 2 / RATE).toFixed(1)} s): ${text}`)
 }

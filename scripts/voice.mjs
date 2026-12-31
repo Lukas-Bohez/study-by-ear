@@ -61,13 +61,15 @@ for (const [language, settings] of Object.entries(LANGUAGES)) {
   const workers = count ? [await startPocket(settings)] : []
   workers.push(...await Promise.all(Array.from({ length: count - workers.length }, () => startPocket(settings))))
   try {
-    let done = 0
+    let done = 0; const failed = []
     await Promise.all(workers.map(async (worker) => {
       for (let text; (text = queue.shift());) {
-        writeFileSync(clip(settings, text), await worker.say(text))
+        // One line that will not come out right does not keep the others waiting. A voice that has stopped does.
+        try { writeFileSync(clip(settings, text), await worker.say(text)) } catch (error) { if (!/could not say/.test(error.message)) throw error; failed.push(error.message); continue }
         if (++done % 50 === 0 || done === total) console.log(`${done}/${total}`)
       }
     }))
+    if (failed.length) throw new Error(failed.join('\n'))
   } finally { workers.forEach((w) => w.stop()) }
 }
 
