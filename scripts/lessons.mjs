@@ -10,7 +10,7 @@ export const root = fileURLToPath(new URL('..', import.meta.url))
 // "made" names the recordings: the voice, and a number that goes up when the same voice says things in a better way.
 export const GUESTS = {
   ja: { voice: 'jf_tebukuro', made: 'jf_tebukuro 2', program: 'japanese.py' },
-  fr: { voice: 'ff_siwis', made: 'ff_siwis', program: 'french.py' },
+  fr: { voice: 'ff_siwis', made: 'ff_siwis 2', program: 'french.py' },
 }
 
 // English is the default and lives at the root of the site. Another language gets its own folder everywhere.

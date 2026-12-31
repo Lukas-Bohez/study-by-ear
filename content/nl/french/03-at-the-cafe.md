@@ -9,6 +9,8 @@ Je kunt bijna alles vragen met {je voudrais|fr}. Het betekent ik zou graag. Noem
 @ {Je voudrais un thé, s'il vous plaît.|fr} Ik zou graag een thee willen, alstublieft.
 @ {Je voudrais une bière, s'il vous plaît.|fr} Ik zou graag een bier willen, alstublieft.
 
+Luister naar het eind van het woord {voudrais|fr}. Staat het alleen, dan hoor je de S nooit. Maar hier volgt een klinker, dus de S komt terug als een Z en schuift het volgende woord in. Zeg het in één adem, zonder gaatje.
+
 Je hoorde twee woorden voor een: in {un café|fr} en in {une bière|fr}. Elk Frans woord hoort bij een van twee groepen. Daarover gaat les vier. Zeg voorlopig gewoon na wat je hoort.
 
 ## Welke koffie

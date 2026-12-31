@@ -34,7 +34,13 @@ Een stille letter komt terug als het volgende woord met een klinker begint. In h
 @ {les amis|fr} De vrienden.
 @ {Vous avez un ami.|fr} U hebt een vriend.
 
-In de eerste zin hoor je een Z tussen de twee woorden. Ze hoort bij het eerste woord, maar je spreekt ze uit bij het tweede.
+In de eerste zin hoor je een Z tussen de twee woorden. De letter is een S, maar in een liaison klinkt een S als een Z. Ze staat aan het eind van het eerste woord, en je zegt ze aan het begin van het tweede. Stop dus niet na het eerste woord.
+
+Je hoort het ook als je iets bestelt. Let op de Z vlak voor het woordje een.
+
+@ {Je voudrais un café.|fr} Ik zou graag een koffie willen.
+
+Na een klein woord zoals de, mijn of u maken Fransen die verbinding altijd. Na een langer woord, zoals in de zin met de koffie, is het verzorgde, beleefde taal. In een vlot gesprek laten mensen ze ook weleens weg, en allebei is juist.
 
 ## De R en de melodie
 De Franse R maak je achter in je keel, heel zacht, alsof je een beetje gorgelt. En de klemtoon valt altijd aan het einde van een groepje woorden, nooit aan het begin.

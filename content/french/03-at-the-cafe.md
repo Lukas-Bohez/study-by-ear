@@ -9,6 +9,8 @@ You can ask for almost anything with {je voudrais|fr}. It means I would like. Na
 @ {Je voudrais un thé, s'il vous plaît.|fr} I would like a tea, please.
 @ {Je voudrais une bière, s'il vous plaît.|fr} I would like a beer, please.
 
+Listen to the end of the word {voudrais|fr}. On its own, you never hear its S. But here a vowel follows, so the S comes back as a Z and slides into the next word. Say it in one breath, without a gap.
+
 You heard two words for a: in {un café|fr} and in {une bière|fr}. Every French word belongs to one of two groups. Lesson four is about that. For now, just copy what you hear.
 
 ## Which coffee

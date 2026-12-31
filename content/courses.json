@@ -241,6 +241,45 @@
     ]
   },
   {
+    "id": "motion-design", "title": "Motion Design and After Effects", "group": "deeper", "level": "Beginner",
+    "about": "Make graphics move: keyframes, easing, shape layers, precomps and expressions in After Effects, then Lottie and Rive for the web.",
+    "search": "Motion design course: learn After Effects by listening, free",
+    "description": "Nine free audio lessons on motion design: After Effects basics, easing and the graph editor, track mattes, expressions, export, and Lottie or Rive on the web.",
+    "questionList": {"title": "{n} motion design and After Effects questions", "description": "Practise {n} questions about After Effects, easing, expressions, codecs, Lottie and Rive out loud, with a short answer to each. Free cards, no account.", "whole": "all"},
+    "learn": ["Tell motion design from editing, animation and visual effects", "Use keyframes, easing and the graph editor", "Build with shape layers, text animators, masks and track mattes", "Keep big projects tidy with parents, nulls and precomps", "Write the four expressions that save the most time", "Choose between Lottie, Rive, CSS and video for a website"],
+    "faq": [
+      ["Do I need After Effects for this course?", "Not to listen. To practise, any program with keyframes will do. The last lesson compares free ones such as Blender and Cavalry."],
+      ["Can I learn something visual by listening?", "You learn the ideas and the words, so that you know what to look for. Do the short exercises in the program afterwards."],
+      ["Why is this course only in English?", "New courses appear in English first, so that there can be more of them."]
+    ]
+  },
+  {
+    "id": "figma", "title": "Figma from Zero", "group": "deeper", "level": "Beginner",
+    "about": "Design interfaces that others can build: frames, auto layout, components, variables, prototypes, Dev Mode, and working with AI agents.",
+    "search": "Learn Figma: free audio course on auto layout and components",
+    "description": "Eight free audio lessons on Figma: frames, constraints, auto layout, components, variants, variables, design tokens, prototypes, Dev Mode, libraries and MCP.",
+    "questionList": {"title": "{n} Figma questions with short answers", "description": "Practise {n} questions about Figma out loud: auto layout, components, variables, design tokens, prototypes and handoff. Free cards, no account.", "whole": "all"},
+    "learn": ["Explain what Figma is next to Photoshop, Illustrator, Canva and Penpot", "Build screens that adapt with auto layout", "Keep a design in one hand with components and variants", "Use variables and tokens for light and dark", "Test an idea with a prototype and five people", "Hand over a design that can be built without guessing"],
+    "faq": [
+      ["Is Figma free?", "There is a free plan, and it is enough to learn with. Teams pay per seat. Prices change, so look at the page of Figma itself."],
+      ["Do I have to know how to program?", "No. If you know some CSS, auto layout will feel familiar. Interaction Design is a good course to take next."],
+      ["Why is this course only in English?", "New courses appear in English first, so that there can be more of them."]
+    ]
+  },
+  {
+    "id": "craft-apps", "title": "Craft Apps: Open Design Tools", "group": "deeper", "level": "Beginner",
+    "about": "What ArtCraft, FigCraft, EffectCraft and their family are, how they compare with Figma and Adobe, and how AI agents work in them.",
+    "search": "ArtCraft, FigCraft and EffectCraft explained: free course",
+    "description": "Six free audio lessons on the Craft apps: ArtCraft, FigCraft, EffectCraft and AniCraft compared with Figma and Adobe, with agents, MCP and open source licences.",
+    "questionList": {"title": "{n} questions about open creative tools", "description": "Practise {n} questions about ArtCraft, FigCraft, EffectCraft, open source and AI agents in design, with a short answer to each. Free, no account.", "whole": "all"},
+    "learn": ["Know which Craft app does which job, and who makes them", "Build a scene before a model makes the picture", "Compare FigCraft with Figma and Penpot", "Tell EffectCraft from AniCraft, and a tween from a keyframe", "Let a script or an AI agent design, with limits", "Decide calmly whether to change tools"],
+    "faq": [
+      ["Is this course made by the makers of the Craft apps?", "No. It is an independent explanation, based on their public project pages. They do not pay for it."],
+      ["Are these programs ready for real work?", "They are young and change every week. The last lesson shows how to test one with a small job before you rely on it."],
+      ["Why is this course only in English?", "New courses appear in English first, so that there can be more of them."]
+    ]
+  },
+  {
     "id": "full-stack", "title": "Full Stack Development", "group": "deeper", "level": "Intermediate",
     "about": "One feature through every layer: Vue, GraphQL, NestJS, MongoDB, permissions, real time and Docker.",
     "search": "Full stack course: Vue, GraphQL, NestJS and MongoDB by ear",

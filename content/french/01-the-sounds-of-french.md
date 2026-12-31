@@ -34,7 +34,13 @@ A silent letter comes back when the next word starts with a vowel. French people
 @ {les amis|fr} The friends.
 @ {Vous avez un ami.|fr} You have a friend.
 
-In the first phrase you hear a Z between the two words. It belongs to the first word, but it is spoken with the second.
+In the first phrase you hear a Z between the two words. The letter is an S, but in a liaison an S sounds like a Z. It is written on the first word and spoken at the start of the second. So do not stop after the first word.
+
+You also hear it when you order something. Listen for the Z just before the word for a.
+
+@ {Je voudrais un café.|fr} I would like a coffee.
+
+After a small word such as the, my or you, the French always make this link. After a longer word, as in the coffee sentence, it is careful, polite speech. In a quick chat you will also hear people leave it out, and both are correct.
 
 ## The R and the melody
 The French R is made at the back of your throat, very softly, as if you clear it a little. And the weight always falls at the end of a group of words, never at the start.
