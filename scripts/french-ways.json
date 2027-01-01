@@ -3,7 +3,7 @@
   "tu es": {"lead": "Bonjour !", "speed": 0.8},
   "tu": {"lead": "Bonjour !", "speed": 0.8},
   "un thé avec du lait": {"lead": "Bonjour ! Alors,", "speed": 0.85},
-  "l'eau": {"lead": "", "speed": 1.05},
+  "l'eau": {"lead": "", "speed": 0.9},
   "mon ami": {"lead": "", "speed": 0.8},
   "mes parents": {"lead": "", "speed": 1.05},
   "vingt-deux": {"lead": "", "speed": 1.05},
@@ -11,5 +11,18 @@
   "à gauche": {"lead": "", "speed": 1.05},
   "le menu": {"lead": "", "speed": 1.05},
   "Quelle cuisson?": {"lead": "Bonjour !", "speed": 0.8},
-  "à point": {"lead": "", "speed": 1.05}
+  "à point": {"lead": "", "speed": 1.05},
+  "ce train": {"lead": "", "speed": 0.8},
+  "À quelle heure?": {"lead": "", "speed": 1},
+  "trop cher": {"lead": "", "speed": 1},
+  "Vous êtes d'ici?": {"lead": "", "speed": 0.8},
+  "Devant la gare, à sept heures.": {"lead": "", "speed": 1},
+  "J'ai vingt ans.": {"lead": "", "speed": 1},
+  "plus cher": {"lead": "", "speed": 1},
+  "sans sucre": {"lead": "", "speed": 1},
+  "C'est trop cher": {"lead": "", "speed": 1},
+  "Tournez à droite.": {"lead": "Bonjour ! Alors,", "speed": 0.8},
+  "sept, huit, neuf, dix": {"lead": "", "speed": 0.8},
+  "une bière": {"lead": "", "speed": 1},
+  "vingt, trente, quarante": {"lead": "", "speed": 1}
 }
